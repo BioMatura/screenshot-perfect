@@ -14,3 +14,7 @@ Na iPhonie otwórz stronę w Safari, wybierz Udostępnij i Dodaj do ekranu pocz�
 2. Wklej JSON lub wybierz plik. Do aktualizacji używaj stałych ID lekcji i ćwiczeń. Dołączanie zachowa pominięte ćwiczenia. Zastąpienie usunie pominięte elementy wraz z ich wynikami.
 3. Zaznaczaj opanowane wymagania i samodzielnie oznaczaj ukończone lekcje. Usuń demo, jeśli nie chcesz go w wynikach. Seria obejmuje dni z rozwiązanymi ćwiczeniami. Ocena zadania otwartego zapisuje punkty, wpisany tekst pozostaje tylko na ekranie ćwiczenia.
 4. Regularnie pobieraj kopię w sekcji importu. Dane są lokalne dla bieżącego adresu i profilu przeglądarki. Przy zmianie urządzenia lub przejściu do aplikacji z ekranu początkowego użyj kopii. Przywracanie zastępuje cały stan. Plik zawiera Twoje dane, przechowuj go prywatnie.
+
+## Dźwięk zegara
+
+[Loopable Ticking Clock, OwlStorm](https://freesound.org/people/OwlStorm/sounds/212181/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Dwa odgłosy z nagrania zegara ściennego skrócono i zapisano w mono 24 kHz. Aplikacja odtwarza je naprzemiennie lokalnie.

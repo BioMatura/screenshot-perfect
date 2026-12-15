@@ -6,6 +6,7 @@ export type Focus = {
   minutes: number;
   plant: number;
   ticking: boolean;
+  volume?: number;
   chime: boolean;
   timer:
     | { state: "idle" | "finished" }
@@ -29,6 +30,7 @@ export function validFocus(raw: unknown): raw is Focus {
   const species = (n: number) => Number.isInteger(n) && n >= 0 && n < plants.length;
   if (
     !f ||
+    (f.volume !== undefined && (!Number.isInteger(f.volume) || f.volume < 0 || f.volume > 100)) ||
     !duration(f.minutes) ||
     !species(f.plant) ||
     typeof f.ticking !== "boolean" ||

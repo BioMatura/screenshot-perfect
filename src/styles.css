@@ -533,3 +533,181 @@
     opacity: 0;
   }
 }
+
+.zen {
+  --zen-sky: #d1e8e3;
+  --zen-haze: #fff1cd;
+  --zen-tint: transparent;
+}
+.dark .zen {
+  --zen-sky: #163237;
+  --zen-haze: #7b9183;
+  --zen-tint: #052b334d;
+}
+.zen-sky {
+  background: var(--zen-sky);
+}
+.clock-digits {
+  font-size: clamp(3.2rem, 14vw, 4.6rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  text-align: center;
+  line-height: 1.1;
+}
+.clock-picture {
+  overflow: hidden;
+}
+.landscape {
+  display: block;
+  width: 100%;
+  margin-top: -2%;
+}
+.growing {
+  transition: transform 1s linear;
+}
+.zen.in-session .clock-digits {
+  font-size: clamp(4rem, 18vw, 5.6rem);
+}
+.zen.in-session .clock-controls {
+  padding: 1rem;
+}
+.zen.in-session [role="progressbar"] > div {
+  transition: width 1s linear;
+}
+.zen.in-session .zen-sky {
+  padding-top: clamp(1rem, 5dvh, 3rem);
+}
+.zen.immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  max-width: none;
+  background: var(--background);
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body:has(.zen.immersive) {
+  overflow: hidden;
+}
+body:has(.zen.immersive) nav {
+  display: none;
+}
+.immersive > * {
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  flex-shrink: 0;
+}
+.immersive header {
+  margin-bottom: auto;
+}
+.immersive > :last-child {
+  margin-bottom: auto;
+}
+.immersive.in-session {
+  background: linear-gradient(180deg, var(--zen-sky), var(--background) 86%);
+}
+.immersive.in-session .timer-panel {
+  width: min(100%, 68dvh, 44rem);
+  border: none;
+  box-shadow: none;
+  background: none;
+  overflow: visible;
+}
+.immersive.in-session .zen-sky {
+  border-radius: 0 0 2rem 2rem;
+}
+.immersive.in-session .clock-digits {
+  font-size: min(21vw, 13dvh, 8rem);
+}
+.immersive.in-session .zen-sky {
+  padding-top: 0.5rem;
+  background: linear-gradient(transparent, var(--zen-sky) 70%);
+}
+.immersive.in-session .clock-controls {
+  max-width: 28rem;
+  margin: auto;
+  padding: 0.75rem 0 0;
+}
+.immersive.in-session .clock-controls > div:nth-child(2) {
+  justify-content: center;
+}
+.immersive.in-session .clock-controls [role="progressbar"] {
+  height: 0.38rem;
+}
+@media (height<760px) {
+  .zen {
+    gap: 0.5rem;
+  }
+  .zen:not(.in-session) .clock-picture {
+    max-height: 23dvh;
+    display: flex;
+    align-items: end;
+  }
+  .zen:not(.in-session) .landscape {
+    max-height: 26dvh;
+  }
+  .zen:not(.in-session) .clock-controls {
+    padding: 0.5rem;
+  }
+}
+@media (orientation: landscape) and (height<540px) {
+  .immersive.in-session {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-content: center;
+    align-items: center;
+  }
+  .immersive.in-session .timer-panel {
+    grid-row: 1/5;
+    grid-column: 1;
+    width: 100%;
+  }
+  .immersive.in-session .clock-picture {
+    display: none;
+  }
+  .immersive.in-session header {
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tree-breeze {
+    animation: breeze 6s ease-in-out infinite alternate;
+  }
+  .drift {
+    animation: drift 32s ease-in-out infinite alternate;
+  }
+  .still .drift,
+  .still .tree-breeze {
+    animation-play-state: paused;
+  }
+  .zen.immersive {
+    animation: zen-enter 0.3s ease-out;
+  }
+}
+@keyframes breeze {
+  from {
+    transform: rotate(-1.7deg);
+  }
+  to {
+    transform: rotate(1.7deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-22px);
+  }
+  to {
+    transform: translateX(38px);
+  }
+}
+@keyframes zen-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

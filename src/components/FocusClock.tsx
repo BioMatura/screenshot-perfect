@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { advance, displayTime, freshFocus, remaining, type Action, type Focus } from "@/lib/focus";
 import { getData, saveFocus, useAppData } from "@/lib/store";
-import { enableSound, ring, soundReady, tick } from "@/lib/clockAudio";
+import { enableSound, ring, soundReady, playClock, setVolume } from "@/lib/clockAudio";
 import { Pause, Play } from "lucide-react";
 
 const initial = freshFocus();
@@ -15,7 +15,11 @@ function useClockState() {
   async function unlock(preview = false) {
     const ok = await enableSound();
     setAudioOK(ok);
-    if (preview && ok) tick(0);
+    if (ok) {
+      const state = getData().focus ?? initial;
+      setVolume(state.volume ?? 55);
+      if (preview && state.ticking && state.timer.state !== "running") playClock();
+    }
   }
   function act(action: Action) {
     const time = Date.now(),
@@ -24,15 +28,36 @@ function useClockState() {
     setNow(time);
     saveFocus(advance(state, action, time));
   }
-  function settings(change: Partial<Pick<Focus, "minutes" | "plant" | "ticking" | "chime">>) {
+  function settings(
+    change: Partial<Pick<Focus, "minutes" | "plant" | "volume" | "ticking" | "chime">>,
+  ) {
     const state = getData().focus ?? initial;
     if (change.ticking || change.chime) void unlock(!!change.ticking);
     saveFocus({ ...state, ...change });
   }
   useEffect(() => {
+    setVolume(f.volume ?? 55);
+  }, [f.volume, audioOK]);
+  useEffect(() => {
+    if (f.timer.state !== "running" || !f.ticking || !audioOK) return;
+    const end = f.timer.end;
+    let stop = playClock(end);
+    function syncSound() {
+      if (!document.hidden) {
+        stop?.();
+        stop = playClock(end);
+      }
+    }
+    document.addEventListener("visibilitychange", syncSound);
+    return () => {
+      stop?.();
+      document.removeEventListener("visibilitychange", syncSound);
+    };
+  }, [f.timer, f.ticking, audioOK]);
+  useEffect(() => {
     if (f.timer.state !== "running") return;
     const end = f.timer.end;
-    let last = Math.ceil((end - Date.now()) / 1000);
+
     let timeout: number;
     function sync() {
       clearTimeout(timeout);
@@ -46,9 +71,6 @@ function useClockState() {
         if (state.chime && left > -5000) ring();
         return;
       }
-      const second = Math.ceil(left / 1000);
-      if (second !== last && state.ticking) tick(second);
-      last = second;
       setAudioOK(soundReady());
       timeout = window.setTimeout(sync, ((left - 1) % 1000) + 1);
     }
