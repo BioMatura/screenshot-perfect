@@ -17,4 +17,4 @@ Na iPhonie otwórz stronę w Safari, wybierz Udostępnij i Dodaj do ekranu pocz�
 
 ## Dźwięk zegara
 
-[Loopable Ticking Clock, OwlStorm](https://freesound.org/people/OwlStorm/sounds/212181/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Dwa odgłosy z nagrania zegara ściennego skrócono i zapisano w mono 24 kHz. Aplikacja odtwarza je naprzemiennie lokalnie.
+[Loopable Ticking Clock, OwlStorm](https://freesound.org/people/OwlStorm/sounds/212181/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Dwa odgłosy z nagrania zegara ściennego skrócono do 80 ms, złagodzono ich brzmienie i zapisano w mono 24 kHz. Aplikacja odtwarza je naprzemiennie lokalnie.

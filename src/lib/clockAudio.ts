@@ -2,7 +2,7 @@ import recording from "@/assets/wall-clock.wav?inline";
 let sample: Promise<AudioBuffer> | undefined;
 let gainNode: GainNode | undefined;
 function clock(context: AudioContext) {
-  // Two 400 ms samples padded to one second each, scheduled by the audio clock.
+  // Two 80 ms samples padded to one second each, scheduled by the audio clock.
   return (sample ??= fetch(recording)
     .then((res) => res.arrayBuffer())
     .then((raw) => context.decodeAudioData(raw))
