@@ -9,7 +9,7 @@ type Size = "md" | "lg";
 export function buttonClass(variant: Variant = "primary", size: Size = "lg", className?: string) {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-    size === "lg" ? "min-h-14 px-5 text-base" : "min-h-11 px-4 text-sm",
+    size === "lg" ? "min-h-12 px-4 text-sm sm:min-h-14 sm:px-5 sm:text-base" : "min-h-11 px-4 text-sm",
     variant === "primary" && "bg-primary text-primary-foreground shadow-soft hover:bg-primary/90",
     variant === "secondary" && "bg-secondary text-secondary-foreground hover:bg-secondary/70",
     variant === "outline" && "border border-border bg-card text-foreground hover:bg-secondary/60",

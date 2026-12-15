@@ -99,7 +99,7 @@ function Home() {
   return (
     <div className="stack">
       <header className="row justify-between">
-        <div className="row gap-2 font-display text-2xl font-bold tracking-tight">
+        <div className="row gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
           <Sprout size={29} className="text-primary" />
           BioMatura
         </div>
@@ -111,21 +111,21 @@ function Home() {
       <h1>{name ? "Cześć, " + name + "!" : "Dzień dobry!"}</h1>
       <button
         onClick={() => set(true)}
-        className="relative overflow-hidden rounded-3xl bg-(--hero) p-5 text-left text-[#fafbf7] sm:p-7"
+        className="relative overflow-hidden rounded-3xl bg-(--hero) p-4 text-left text-[#fafbf7] sm:p-7"
       >
         <Frond />
-        <div className="relative space-y-2">
+        <div className="relative space-y-1 sm:space-y-2">
           <div className="text-xs font-semibold tracking-widest uppercase text-[#e7efdf]">
             Matura z biologii
           </div>
-          <div className="font-display text-5xl font-semibold tracking-tight sm:text-6xl">
+          <div className="font-display text-[2.5rem] leading-none font-semibold tracking-tight sm:text-6xl">
             {days === 0 ? (
               "Dzisiaj"
             ) : days < 0 ? (
               "Po maturze"
             ) : (
               <>
-                {days} <span className="text-3xl">{days === 1 ? "dzień" : "dni"}</span>
+                {days} <span className="text-2xl sm:text-3xl">{days === 1 ? "dzień" : "dni"}</span>
               </>
             )}
           </div>
@@ -143,21 +143,21 @@ function Home() {
         <Link to="/powtorki" className="tile bg-secondary border-transparent">
           <div className="row">
             <Repeat2 />
-            <b className="text-2xl">{due}</b>
+            <b className="text-xl sm:text-2xl">{due}</b>
             <ChevronRight className="ml-auto" size={16} />
           </div>
-          <div className="mt-1 text-sm font-medium">Powtórki na dziś</div>
+          <div className="mt-1 text-[0.875rem] sm:text-sm font-medium">Powtórki na dziś</div>
         </Link>
         <Link to="/postepy" className="tile bg-muted border-transparent">
           <div className="row">
             <BookOpenCheck />
-            <b className="text-2xl">
+            <b className="text-xl sm:text-2xl">
               {stats.lessonsCompleted}
               <span className="text-base font-normal"> / {stats.lessonsTotal}</span>
             </b>
             <ChevronRight className="ml-auto" size={16} />
           </div>
-          <div className="mt-1 text-sm font-medium">Ukończone lekcje</div>
+          <div className="mt-1 text-[0.875rem] sm:text-sm font-medium">Ukończone lekcje</div>
         </Link>
       </div>
       {recent.length > 0 && (

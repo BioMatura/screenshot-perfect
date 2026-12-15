@@ -206,7 +206,7 @@
 }
 @layer components {
   .stack {
-    @apply flex flex-col gap-5 animate-in fade-in duration-200;
+    @apply flex flex-col gap-4 sm:gap-5 animate-in fade-in duration-200;
   }
   .row {
     @apply flex items-center gap-3;
@@ -221,7 +221,7 @@
     @apply block w-full min-w-0 rounded-2xl bg-card border p-3 text-base font-normal focus:outline-primary;
   }
   .tile {
-    @apply rounded-3xl border bg-card p-4 shadow-soft transition-colors hover:border-primary/50;
+    @apply rounded-3xl border bg-card p-3 sm:p-4 shadow-soft transition-colors hover:border-primary/50;
   }
   .stamp {
     @apply size-11 rounded-2xl grid place-items-center shrink-0 bg-secondary text-primary;
@@ -236,5 +236,45 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (width < 40rem) {
+  @layer base {
+    h1 {
+      font-size: 1.625rem;
+    }
+    h2 {
+      font-size: 1.25rem;
+    }
+    h3 {
+      font-size: 1.125rem;
+    }
+    html {
+      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+  }
+  @layer components {
+    .tile {
+      border-radius: 1.25rem;
+    }
+    .tile.row {
+      gap: 0.625rem;
+      font-size: 0.9375rem;
+    }
+    .tile .stamp {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.875rem;
+    }
+    .tile .stamp svg,
+    .tile .row > svg:first-child {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .tile .hint {
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
   }
 }
