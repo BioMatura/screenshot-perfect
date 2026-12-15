@@ -99,6 +99,7 @@ export type ItemProgress = {
 };
 
 export type AppData = {
+  focus?: import("./focus").Focus;
   lessons: Lesson[];
   progress: Record<string, ItemProgress>;
   masteredReqs: Record<string, true>;

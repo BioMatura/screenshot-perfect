@@ -154,3 +154,7 @@ export function backupJson(): string {
     2,
   );
 }
+
+export function saveFocus(focus: import("./focus").Focus) {
+  setData((d) => ({ ...d, focus }));
+}

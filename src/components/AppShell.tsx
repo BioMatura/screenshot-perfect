@@ -1,15 +1,24 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, House, Leaf, Repeat, TrendingUp } from "lucide-react";
+import { BookOpen, Sprout, House, Leaf, Repeat, TrendingUp } from "lucide-react";
+import { FocusClock, useClock } from "./FocusClock";
 import type { ReactNode } from "react";
 
 import { dueEntries, todayStr } from "@/lib/logic";
 import { useAppData } from "@/lib/store";
 
 const itemClass =
-  "flex min-h-12 sm:min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-medium text-muted-foreground transition-colors";
+  "flex min-h-12 sm:min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[clamp(0.65rem,3vw,0.8125rem)] font-medium text-muted-foreground transition-colors";
 const activeClass = "bg-secondary text-foreground";
 
 export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <FocusClock>
+      <Shell>{children}</Shell>
+    </FocusClock>
+  );
+}
+function Shell({ children }: { children: ReactNode }) {
+  const { active, time, f, act } = useClock();
   const { ready, data, saveError } = useAppData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const focus = pathname.startsWith("/cwiczenia");
@@ -28,6 +37,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             Nie udało się zapisać danych na tym urządzeniu. Zrób kopię zapasową w zakładce importu.
           </p>
         ) : null}
+        {pathname !== "/skupienie" && f.timer.state === "finished" && (
+          <div
+            role="status"
+            className="mb-3 flex items-center justify-between gap-2 rounded-2xl bg-secondary px-3 text-sm"
+          >
+            <Link className="plain" to="/skupienie">
+              <Sprout size={18} />
+              Sesja ukończona · Zobacz ogród
+            </Link>
+            <button className="min-h-11 font-semibold" onClick={() => act("reset")}>
+              OK
+            </button>
+          </div>
+        )}
         {ready ? (
           children
         ) : (
@@ -42,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Główna nawigacja"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
         >
-          <div className="mx-auto flex max-w-2xl gap-1 px-3 py-1.5 sm:py-2">
+          <div className="mx-auto flex max-w-2xl gap-0 px-1 py-1.5 sm:py-2">
             <Link
               to="/"
               activeOptions={{ exact: true }}
@@ -55,6 +78,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link to="/lekcje" className={itemClass} activeProps={{ className: activeClass }}>
               <BookOpen className="size-5" aria-hidden />
               Lekcje
+            </Link>
+            <Link to="/skupienie" className={itemClass} activeProps={{ className: activeClass }}>
+              <Sprout className="size-5" aria-hidden />
+              {active ? (
+                <span className="tabular-nums font-bold text-primary">
+                  <span className="sr-only">Skupienie </span>
+                  {f.timer.state === "paused" ? "Ⅱ " : ""}
+                  {time}
+                </span>
+              ) : (
+                "Skupienie"
+              )}
             </Link>
             <Link to="/powtorki" className={itemClass} activeProps={{ className: activeClass }}>
               <span className="relative">

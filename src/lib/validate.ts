@@ -1,3 +1,4 @@
+import { validFocus } from "./focus";
 // Walidacja formatu importu i kopii zapasowej. Komunikaty po polsku, bo czyta je użytkownik.
 import { INTERVALS, addDays } from "./logic";
 import {
@@ -361,6 +362,7 @@ export function readData(raw: unknown): BackupResult {
     ok: true,
     data: {
       lessons,
+      ...(validFocus(raw["focus"]) ? { focus: raw["focus"] } : {}),
       progress: readProgress(raw["progress"]),
       masteredReqs: flags(raw["masteredReqs"]),
       completed: flags(raw["completed"]),
@@ -401,6 +403,7 @@ export function parseBackup(text: string): BackupResult {
     typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
   if (
     !isObj(d) ||
+    (d["focus"] !== undefined && !validFocus(d["focus"])) ||
     !isObj(d["settings"]) ||
     !date(d["settings"]["examDate"]) ||
     typeof d["settings"]["name"] !== "string" ||

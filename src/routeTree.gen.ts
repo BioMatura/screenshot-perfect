@@ -16,6 +16,7 @@ import { Route as LekcjaRouteImport } from './routes/lekcja'
 import { Route as LekcjeRouteImport } from './routes/lekcje'
 import { Route as PostepyRouteImport } from './routes/postepy'
 import { Route as PowtorkiRouteImport } from './routes/powtorki'
+import { Route as SkupienieRouteImport } from './routes/skupienie'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const PowtorkiRoute = PowtorkiRouteImport.update({
   path: '/powtorki',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SkupienieRoute = SkupienieRouteImport.update({
+  id: '/skupienie',
+  path: '/skupienie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/lekcje': typeof LekcjeRoute
   '/postepy': typeof PostepyRoute
   '/powtorki': typeof PowtorkiRoute
+  '/skupienie': typeof SkupienieRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/lekcje': typeof LekcjeRoute
   '/postepy': typeof PostepyRoute
   '/powtorki': typeof PowtorkiRoute
+  '/skupienie': typeof SkupienieRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/lekcje': typeof LekcjeRoute
   '/postepy': typeof PostepyRoute
   '/powtorki': typeof PowtorkiRoute
+  '/skupienie': typeof SkupienieRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/lekcje'
     | '/postepy'
     | '/powtorki'
+    | '/skupienie'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/lekcje'
     | '/postepy'
     | '/powtorki'
+    | '/skupienie'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/lekcje'
     | '/postepy'
     | '/powtorki'
+    | '/skupienie'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   LekcjeRoute: typeof LekcjeRoute
   PostepyRoute: typeof PostepyRoute
   PowtorkiRoute: typeof PowtorkiRoute
+  SkupienieRoute: typeof SkupienieRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PowtorkiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/skupienie': {
+      id: '/skupienie'
+      path: '/skupienie'
+      fullPath: '/skupienie'
+      preLoaderRoute: typeof SkupienieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   LekcjeRoute: LekcjeRoute,
   PostepyRoute: PostepyRoute,
   PowtorkiRoute: PowtorkiRoute,
+  SkupienieRoute: SkupienieRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

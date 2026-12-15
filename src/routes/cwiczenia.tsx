@@ -1,3 +1,4 @@
+import { ExerciseClock } from "@/components/FocusClock";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Reward } from "@/components/Reward";
@@ -98,8 +99,9 @@ function Session({ id, mode }: { id: string; mode: string }) {
   const req = e.lesson.requirements.find((r) => r.id === e.item.requirementId);
   return (
     <div className="stack">
-      <div className="row justify-between">
+      <div className="row flex-wrap justify-between gap-2">
         <h2>{EXERCISE_LABELS[e.type]}</h2>
+        <ExerciseClock />
         <span className="ml-auto">
           {index + 1} / {queue.length}
         </span>
