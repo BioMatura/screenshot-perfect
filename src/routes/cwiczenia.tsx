@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { X, CircleCheck } from "lucide-react";
+import { Reward } from "@/components/Reward";
+import { X, Flame } from "lucide-react";
 import { Button, ProgressBar, buttonClass } from "@/components/ui-kit";
 import {
   FlashcardView,
@@ -56,6 +57,8 @@ function Session({ id, mode }: { id: string; mode: string }) {
   const [index, setIndex] = useState(0),
     [results, setResults] = useState<boolean[]>([]);
   const e = queue[index];
+  const streak = results.length - results.lastIndexOf(false) - 1;
+  const hits = results.filter(Boolean).length;
   const next = () => {
     setIndex(index + 1);
     window.scrollTo(0, 0);
@@ -64,12 +67,17 @@ function Session({ id, mode }: { id: string; mode: string }) {
   if (!e)
     return (
       <div className="stack text-center pt-14">
-        <CircleCheck size={50} className="mx-auto text-primary" />
+        {queue.length > 0 && <Reward />}
         <h1>{queue.length ? "Sesja ukończona" : "Brak ćwiczeń"}</h1>
         {queue.length > 0 && (
-          <p>
-            Opanowane w sesji: {results.filter(Boolean).length} / {results.length}
-          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-secondary p-4">
+              <b className="block text-3xl">{hits}</b>Opanowane
+            </div>
+            <div className="rounded-2xl bg-muted p-4">
+              <b className="block text-3xl">{results.length - hits}</b>Do powtórki
+            </div>
+          </div>
         )}
         <Link {...exit} replace className={buttonClass()}>
           {id ? "Wróć do lekcji" : "Wróć do powtórek"}
@@ -100,7 +108,17 @@ function Session({ id, mode }: { id: string; mode: string }) {
         </Link>
       </div>
       <ProgressBar value={results.length} max={queue.length} label="Sesja" />
-      <div role="group" key={index} className="stack">
+      <div role="group" key={index} className="stack question-step">
+        {streak >= 2 && (
+          <div
+            key={streak}
+            role="status"
+            className="score-pop flex items-center gap-1 self-start rounded-full bg-muted px-3 py-1 text-xs font-semibold"
+          >
+            <Flame size={16} />
+            Seria trafień: {streak}
+          </div>
+        )}
         <div className="hint">
           {e.lesson.topic}
           {req && (

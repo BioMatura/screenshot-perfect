@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import {
   ChevronRight,
   ChevronLeft,
-  CheckCheck,
+  Check,
+  Target,
   CircleCheck,
   X,
   Trash2,
@@ -16,7 +17,8 @@ import {
   ListOrdered,
   NotebookPen,
 } from "lucide-react";
-import { Button, Modal } from "@/components/ui-kit";
+import { StudyNote } from "@/components/StudyNote";
+import { Button, Modal, ProgressBar } from "@/components/ui-kit";
 import { Back } from "@/components/catalog";
 import {
   useAppData,
@@ -49,7 +51,7 @@ function Topic() {
   const l = data.lessons.find((x) => x.id === id);
   const [notes, setNotes] = useState(false);
   const [page, setPage] = useState(0);
-  const [reqs, setReqs] = useState(false);
+
   const [remove, set] = useState(false);
   useEffect(() => {
     if (l) touchLesson(l.id);
@@ -64,11 +66,20 @@ function Topic() {
   const kinds = EXERCISE_TYPES.filter((t) => l[t].length);
   const mastered = l.requirements.filter((r) => data.masteredReqs[itemKey(id, r.id)]).length;
   const n = l.notes[page];
+  const [category, ...subtitle] = l.topic.split(" • ");
   const done = !!data.completed[id];
   return (
-    <div className="stack gap-3">
+    <div className="stack gap-2.5">
       <div className="flex items-center justify-between">
         <Back />
+        <button
+          className="ml-auto mr-2 flex min-h-11 items-center gap-1.5 text-xs font-semibold text-primary"
+          aria-pressed={done}
+          onClick={() => toggleCompleted(id)}
+        >
+          <CircleCheck size={17} className={done ? "score-pop fill-primary text-background" : ""} />
+          {done ? "Cofnij ukończenie" : "Ukończ lekcję"}
+        </button>
         <button
           aria-label="Usuń lekcję"
           title="Usuń lekcję"
@@ -82,56 +93,93 @@ function Topic() {
         <div className="text-xs text-primary font-medium">
           {l.demo ? "Lekcja demonstracyjna" : "Moduł " + l.moduleNumber + " · " + l.moduleTitle}
         </div>
-        <h1 className="text-[1.3rem] sm:text-2xl leading-tight tracking-tight">{l.topic}</h1>
+        {subtitle.length > 0 && <p className="text-sm text-muted-foreground">{category}</p>}
+        <h1 className="text-[1.3rem] sm:text-2xl leading-tight tracking-tight">
+          {subtitle.join(" • ") || l.topic}
+        </h1>
       </div>
       {(kinds.length > 0 || l.notes.length > 0) && (
-        <section className="grid grid-cols-2 activity-grid min-[544px]:grid-cols-4 gap-2">
+        <section
+          aria-label="Materiały i ćwiczenia"
+          className="grid grid-cols-2 activity-grid min-[544px]:grid-cols-4 gap-2"
+        >
           {!!l.notes.length && (
             <button
               className="mini-card bg-secondary border-transparent"
               onClick={() => setNotes(true)}
             >
-              <span className="flex items-center justify-between text-primary text-xs">
+              <span className="activity-icon">
                 <BookText size={20} />
-                <span>{l.notes.length}</span>
               </span>
               <span>Notatki</span>
+              <small>{l.notes.length}</small>
             </button>
           )}
           {kinds.map((t) => {
             const Icon = icons[t];
             return (
               <Link key={t} to="/cwiczenia" search={{ id, mode: t }} className="mini-card">
-                <span className="flex items-center justify-between text-primary text-xs">
+                <span className="activity-icon">
                   <Icon size={20} />
-                  <span>{l[t].length}</span>
                 </span>
-                <span>{EXERCISE_LABELS[t]}</span>
+                <span>{t === "matching" ? "Połącz pary" : EXERCISE_LABELS[t]}</span>
+                <small>{l[t].length}</small>
               </Link>
             );
           })}
         </section>
       )}
-      <div className="flex gap-2">
-        {!!l.requirements.length && (
-          <button onClick={() => setReqs(true)} className="quick-action flex-1 border bg-card">
-            <CheckCheck size={17} className="max-[370px]:hidden" />
-            Wymagania {mastered}/{l.requirements.length}
-          </button>
-        )}
-        <button
-          aria-pressed={done}
-          onClick={() => toggleCompleted(id)}
-          className={
-            "quick-action flex-1 " + (done ? "bg-secondary" : "bg-primary text-primary-foreground")
-          }
+      {!!l.requirements.length && (
+        <section
+          aria-label="Wymagania BIOPoli"
+          className="rounded-2xl border bg-card px-3.5 pt-3 pb-1"
         >
-          <CircleCheck size={16} />
-          {done ? "Cofnij ukończenie" : "Ukończ lekcję"}
-        </button>
-      </div>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h2 className="flex items-center gap-2 text-base">
+              <Target className="text-primary" size={19} />
+              Wymagania
+            </h2>
+            <span role="status" className="text-xs font-semibold text-primary">
+              <span className="score-pop inline-block" key={mastered}>
+                {mastered === l.requirements.length
+                  ? "Wszystko opanowane!"
+                  : mastered + " z " + l.requirements.length + " opanowane"}
+              </span>
+            </span>
+          </div>
+          <ProgressBar value={mastered} max={l.requirements.length} label="Opanowane wymagania" />
+          <div className="mt-1 divide-y">
+            {l.requirements.map((r) => (
+              <label
+                key={r.id}
+                className="goal flex min-h-11 cursor-pointer items-start gap-3 py-2 text-[0.875rem] leading-[1.45]"
+              >
+                <input
+                  type="checkbox"
+                  className="peer sr-only"
+                  checked={!!data.masteredReqs[itemKey(id, r.id)]}
+                  onChange={() => toggleRequirement(id, r.id)}
+                />
+                <span
+                  aria-hidden
+                  className="goal-box grid mt-0.5 size-5 shrink-0 place-items-center rounded-md border-[1.5px] border-primary/60 text-transparent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-checked:bg-primary peer-checked:text-primary-foreground"
+                >
+                  <Check size={15} strokeWidth={3} />
+                </span>
+                <span className="peer-checked:text-primary">{r.text}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
       {n && (
-        <Modal open={notes} onClose={() => setNotes(false)} title="Notatki" description={l.topic}>
+        <Modal
+          open={notes}
+          onClose={() => setNotes(false)}
+          title="Notatki"
+          description={l.topic}
+          hideDescription
+        >
           <button
             className="absolute right-3 top-3 stamp"
             aria-label="Zamknij notatki"
@@ -171,59 +219,9 @@ function Topic() {
               </button>
             </div>
           )}
-          <article
-            key={page}
-            className="max-h-[50dvh] overflow-y-auto space-y-3 leading-relaxed whitespace-pre-line"
-          >
-            <h3>{n.heading}</h3>
-            {n.body && <p>{n.body}</p>}
-            {n.definitions?.map((d, j) => (
-              <p key={j}>
-                <strong>{d.term}</strong> — {d.definition}
-              </p>
-            ))}
-            {n.examples?.map((x, j) => (
-              <p className="border-l-4 pl-3" key={j}>
-                Przykład · {x}
-              </p>
-            ))}
-            {n.keyPoints?.length && (
-              <div className="rounded-2xl bg-secondary p-4">
-                <b>Zapamiętaj na maturę</b>
-                <ul className="list-disc pl-5">
-                  {n.keyPoints.map((x, j) => (
-                    <li key={j}>{x}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </article>
+          <StudyNote key={page} note={n} />
         </Modal>
       )}
-      <Modal
-        open={reqs}
-        onClose={() => setReqs(false)}
-        title="Opanowane wymagania"
-        description={mastered + " z " + l.requirements.length}
-      >
-        <div className="max-h-[52dvh] overflow-y-auto">
-          {" "}
-          {l.requirements.map((r) => (
-            <label key={r.id} className="flex items-start gap-3 mt-4 border-t pt-4">
-              <input
-                className="size-5 mt-1 shrink-0 accent-primary"
-                type="checkbox"
-                checked={!!data.masteredReqs[itemKey(id, r.id)]}
-                onChange={() => toggleRequirement(id, r.id)}
-              />
-              {r.text}
-            </label>
-          ))}
-        </div>
-        <Button size="md" onClick={() => setReqs(false)}>
-          Gotowe
-        </Button>
-      </Modal>
       <Modal
         open={remove}
         onClose={() => set(false)}

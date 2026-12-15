@@ -9,7 +9,9 @@ type Size = "md" | "lg";
 export function buttonClass(variant: Variant = "primary", size: Size = "lg", className?: string) {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-    size === "lg" ? "min-h-12 px-4 text-sm sm:min-h-14 sm:px-5 sm:text-base" : "min-h-11 px-4 text-sm",
+    size === "lg"
+      ? "min-h-12 px-4 text-sm sm:min-h-14 sm:px-5 sm:text-base"
+      : "min-h-11 px-4 text-sm",
     variant === "primary" && "bg-primary text-primary-foreground shadow-soft hover:bg-primary/90",
     variant === "secondary" && "bg-secondary text-secondary-foreground hover:bg-secondary/70",
     variant === "outline" && "border border-border bg-card text-foreground hover:bg-secondary/60",
@@ -21,12 +23,22 @@ export function buttonClass(variant: Variant = "primary", size: Size = "lg", cla
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size };
 
-export function Button({ variant = "primary", size = "lg", className, type = "button", ...props }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  size = "lg",
+  className,
+  type = "button",
+  ...props
+}: ButtonProps) {
   return <button type={type} className={buttonClass(variant, size, className)} {...props} />;
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn("rounded-3xl border border-border bg-card p-5 shadow-soft", className)}>{children}</div>;
+  return (
+    <div className={cn("rounded-3xl border border-border bg-card p-5 shadow-soft", className)}>
+      {children}
+    </div>
+  );
 }
 
 export function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
@@ -40,7 +52,10 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
       aria-valuenow={pct}
       className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
     >
-      <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
+      <div
+        className="h-full rounded-full bg-primary transition-[width] duration-500"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }
@@ -54,12 +69,14 @@ export function Modal({
   onClose,
   title,
   description,
+  hideDescription = false,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   description: string;
+  hideDescription?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -70,10 +87,14 @@ export function Modal({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40 data-[state=open]:animate-in data-[state=open]:fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs data-[state=open]:animate-in data-[state=open]:fade-in" />
         <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-6 sm:bottom-6 sm:rounded-3xl">
           <Dialog.Title className="font-display text-xl font-semibold">{title}</Dialog.Title>
-          <Dialog.Description className="mt-2 text-sm text-muted-foreground">{description}</Dialog.Description>
+          <Dialog.Description
+            className={hideDescription ? "sr-only" : "mt-2 text-sm text-muted-foreground"}
+          >
+            {description}
+          </Dialog.Description>
           <div className="mt-5 flex flex-col gap-3">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
@@ -85,7 +106,10 @@ export function ErrorList({ errors }: { errors: string[] }) {
   if (!errors.length) return null;
   const shown = errors.slice(0, 12);
   return (
-    <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm">
+    <div
+      role="alert"
+      className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm"
+    >
       <p className="font-semibold text-destructive">Nie udało się wczytać danych</p>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-foreground">
         {shown.map((e, i) => (
@@ -95,7 +119,9 @@ export function ErrorList({ errors }: { errors: string[] }) {
         ))}
       </ul>
       {errors.length > shown.length ? (
-        <p className="mt-2 text-muted-foreground">…oraz {errors.length - shown.length} kolejnych błędów.</p>
+        <p className="mt-2 text-muted-foreground">
+          …oraz {errors.length - shown.length} kolejnych błędów.
+        </p>
       ) : null}
     </div>
   );

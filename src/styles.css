@@ -344,3 +344,192 @@
     -webkit-line-clamp: 2;
   }
 }
+
+.activity-grid .mini-card {
+  position: relative;
+  border-radius: 1rem;
+  padding: 0.65rem;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+.activity-icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--secondary);
+  border-radius: 0.6rem;
+  color: var(--primary);
+}
+.activity-icon svg {
+  width: 17px;
+}
+.activity-grid small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  position: absolute;
+  right: 0.7rem;
+  top: 0.85rem;
+}
+.activity-grid :nth-child(3n + 2) .activity-icon {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.activity-grid :nth-child(3n) .activity-icon {
+  background: color-mix(in srgb, var(--primary) 15%, var(--card));
+}
+@media (width < 544px) {
+  .activity-grid .mini-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.5rem;
+    min-height: 3.15rem;
+    font-size: 0.81rem;
+  }
+  .activity-grid small {
+    position: static;
+    margin-left: auto;
+  }
+  .activity-icon {
+    flex-shrink: 0;
+    width: 1.55rem;
+    height: 1.55rem;
+  }
+}
+@media (width < 366px) {
+  .activity-grid .mini-card {
+    font-size: 0.77rem;
+    gap: 0.3rem;
+  }
+  .activity-icon {
+    width: 1.125rem;
+    background: none !important;
+  }
+}
+.spark {
+  position: absolute;
+  width: 6px;
+  height: 11px;
+  background: var(--primary);
+  border-radius: 100% 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.spark:nth-child(3n) {
+  background: #edb454;
+}
+.spark:nth-child(3n + 2) {
+  background: #66baa8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mini-card,
+  .quick-action,
+  .summary-stat,
+  button:not(:disabled),
+  .tile {
+    transition:
+      scale 0.16s ease,
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .mini-card:active,
+  .quick-action:active,
+  .summary-stat:active,
+  button:not(:disabled):active,
+  .tile:active {
+    scale: 0.97;
+  }
+  .activity-grid .mini-card,
+  .study-note,
+  .question-step,
+  .success {
+    animation: rise 0.28s ease-out backwards;
+  }
+  .activity-grid .mini-card:nth-child(2n) {
+    animation-delay: 35ms;
+  }
+  .activity-grid .mini-card:nth-child(n + 5) {
+    animation-delay: 70ms;
+  }
+  .score-pop,
+  .goal:has(input:checked) .goal-box,
+  .success svg,
+  button[aria-checked="true"] svg {
+    animation: pop 0.36s ease-out;
+  }
+  .reveal {
+    animation: flip-in 0.32s ease-out;
+  }
+  .retry {
+    animation: nudge 0.32s ease-out;
+  }
+  .spark {
+    animation: scatter 0.85s ease-out;
+  }
+  @media (hover: hover) {
+    .mini-card:hover,
+    .quick-action:hover {
+      scale: 1.015;
+      box-shadow: var(--shadow-soft);
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.55rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes pop {
+  0% {
+    scale: 0.86;
+  }
+  55% {
+    scale: 1.05;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes flip-in {
+  from {
+    transform: perspective(850px) rotateY(-72deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: perspective(850px) rotateY(0);
+    opacity: 1;
+  }
+}
+@keyframes nudge {
+  25% {
+    translate: -4px;
+  }
+  50% {
+    translate: 3px;
+  }
+  75% {
+    translate: -2px;
+  }
+}
+@keyframes scatter {
+  0% {
+    transform: rotate(var(--angle)) translateY(28px);
+    opacity: 0;
+  }
+  25%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--angle)) translateY(var(--reach)) rotate(150deg);
+    opacity: 0;
+  }
+}
