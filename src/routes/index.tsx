@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  CalendarDays,
+  Upload,
+  Archive,
+  BookOpen,
+  ChevronDown,
   ChevronRight,
   BookOpenCheck,
   Repeat2,
@@ -11,10 +14,17 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useState } from "react";
-import { Catalog, ImportLink, LessonLink } from "@/components/catalog";
+import { LessonLink } from "@/components/catalog";
 import { Button, Modal } from "@/components/ui-kit";
 import { useAppData, updateSettings } from "@/lib/store";
-import { computeStats, daysBetween, dueEntries, parseDay, todayStr } from "@/lib/logic";
+import {
+  groupByModule,
+  computeStats,
+  daysBetween,
+  dueEntries,
+  parseDay,
+  todayStr,
+} from "@/lib/logic";
 import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/")({
   component: Home,
@@ -26,7 +36,7 @@ function Frond() {
     <svg
       viewBox="0 0 220 180"
       aria-hidden
-      className="absolute overflow-visible right-0 bottom-0 h-full max-w-[48%]"
+      className="absolute overflow-visible right-0 bottom-0 h-full max-w-[44%] max-[460px]:opacity-45"
       preserveAspectRatio="xMaxYMax meet"
     >
       <defs>
@@ -95,9 +105,10 @@ function Home() {
     days = daysBetween(today, examDate),
     stats = computeStats(data, today);
   const recent = data.recent.flatMap((id) => data.lessons.filter((l) => l.id === id)).slice(0, 2);
+  const groups = groupByModule(data.lessons);
   const due = dueEntries(data, today).length;
   return (
-    <div className="stack">
+    <div className="stack dashboard">
       <header className="row justify-between">
         <div className="row gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
           <Sprout size={29} className="text-primary" />
@@ -108,81 +119,110 @@ function Home() {
           <Settings2 size={21} />
         </button>
       </header>
-      <h1>{name ? "Cześć, " + name + "!" : "Dzień dobry!"}</h1>
-      <button
-        onClick={() => set(true)}
-        className="relative overflow-hidden rounded-3xl bg-(--hero) p-4 text-left text-[#fafbf7] sm:p-7"
-      >
-        <Frond />
-        <div className="relative space-y-1 sm:space-y-2">
-          <div className="text-xs font-semibold tracking-widest uppercase text-[#e7efdf]">
-            Matura z biologii
+      <h1 className="text-[1.4rem] sm:text-2xl">
+        {name ? "Cześć, " + name + "!" : "Dzień dobry!"}
+      </h1>
+      <section className="grid grid-cols-2 gap-2.5">
+        <button
+          onClick={() => set(true)}
+          className="relative overflow-hidden rounded-[1.15rem] bg-(--hero) p-3.5 text-left text-[#fafbf7]"
+        >
+          <Frond />
+          <div className="relative flex flex-col gap-1">
+            <span className="text-xs font-medium">Matura z biologii</span>
+            <strong className="text-[1.75rem] font-semibold tracking-tight leading-tight">
+              {days === 0
+                ? "Dzisiaj"
+                : days < 0
+                  ? "Po maturze"
+                  : days + (days === 1 ? " dzień" : " dni")}
+            </strong>
+            <span className="text-xs">
+              {parseDay(examDate).toLocaleDateString("pl-PL", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
           </div>
-          <div className="font-display text-[2.5rem] leading-none font-semibold tracking-tight sm:text-6xl">
-            {days === 0 ? (
-              "Dzisiaj"
-            ) : days < 0 ? (
-              "Po maturze"
-            ) : (
-              <>
-                {days} <span className="text-2xl sm:text-3xl">{days === 1 ? "dzień" : "dni"}</span>
-              </>
-            )}
-          </div>
-          <div className="row gap-2 pt-1 text-sm">
-            <CalendarDays size={16} />
-            {parseDay(examDate).toLocaleDateString("pl-PL", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </div>
-        </div>
-      </button>
-      <div className="grid grid-cols-2 gap-3">
-        <Link to="/powtorki" className="tile bg-secondary border-transparent">
-          <div className="row">
-            <Repeat2 />
-            <b className="text-xl sm:text-2xl">{due}</b>
-            <ChevronRight className="ml-auto" size={16} />
-          </div>
-          <div className="mt-1 text-[0.875rem] sm:text-sm font-medium">Powtórki na dziś</div>
-        </Link>
-        <Link to="/postepy" className="tile bg-muted border-transparent">
-          <div className="row">
-            <BookOpenCheck />
-            <b className="text-xl sm:text-2xl">
-              {stats.lessonsCompleted}
-              <span className="text-base font-normal"> / {stats.lessonsTotal}</span>
+        </button>
+        <div className="grid gap-2">
+          <Link to="/powtorki" className="summary-stat bg-secondary">
+            <Repeat2 size={18} />
+            <span>
+              Na dziś<span className="sr-only"> do powtórki</span>
+            </span>
+            <b>{due}</b>
+          </Link>
+          <Link to="/postepy" className="summary-stat bg-muted">
+            <BookOpenCheck size={18} />
+            <span>Ukończone</span>
+            <b>
+              {stats.lessonsCompleted}/{stats.lessonsTotal}
             </b>
-            <ChevronRight className="ml-auto" size={16} />
-          </div>
-          <div className="mt-1 text-[0.875rem] sm:text-sm font-medium">Ukończone lekcje</div>
-        </Link>
-      </div>
+          </Link>
+        </div>
+      </section>
       {recent.length > 0 && (
-        <section className="space-y-2">
-          <h2>Ostatnie lekcje</h2>
-          {recent.map((l) => (
-            <LessonLink key={l.id} lesson={l} />
-          ))}
+        <section>
+          <div className="row justify-between">
+            <h2 className="text-lg">Ostatnie lekcje</h2>
+            <Link to="/lekcje" className="plain text-xs">
+              Wszystkie <ArrowRight size={15} />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {recent.map((l) => (
+              <Link
+                key={l.id}
+                to="/lekcja"
+                search={{ id: l.id }}
+                className="mini-card only:col-span-full"
+              >
+                <span className="flex items-center gap-1.5 text-primary text-xs font-medium">
+                  <BookOpen size={16} />
+                  {l.demo ? "Demo" : "Moduł " + l.moduleNumber}
+                  <ChevronRight size={14} className="ml-auto" />
+                </span>
+                <span className="line-clamp-3 text-[0.875rem] font-semibold leading-snug">
+                  {l.topic}
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
-      <div className="row justify-between">
-        <h2>Moje moduły</h2>
-        <Link to="/lekcje" className="plain">
-          Lekcje <ArrowRight size={16} />
+      <section className="modules grid gap-2">
+        <h2 className="text-lg col-span-full">Moje moduły</h2>
+        {groups.length === 0 && <p className="hint">Zaimportuj lekcje, aby zacząć naukę.</p>}
+        {groups.map((g) => (
+          <details key={g.key} className="group rounded-2xl border bg-card open:col-span-full">
+            <summary className="flex items-center gap-2 px-3 min-h-12 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              <span className="grid min-w-7 min-h-7 place-items-center rounded-lg bg-secondary px-1 text-primary text-xs">
+                {g.lessons.every((l) => l.demo) ? <Sprout size={16} /> : g.number}
+              </span>
+              {g.title}
+              <span className="ml-auto text-xs text-muted-foreground">{g.lessons.length}</span>
+              <ChevronDown size={16} className="group-open:rotate-180" />
+            </summary>
+            <div className="grid gap-2 p-2 pt-0 sm:grid-cols-2">
+              {g.lessons.map((l) => (
+                <LessonLink key={l.id} lesson={l} />
+              ))}
+            </div>
+          </details>
+        ))}
+      </section>
+      <div className="grid grid-cols-2 gap-2.5">
+        <Link to="/import" className="quick-action bg-primary text-primary-foreground">
+          <Upload size={16} />
+          Importuj<span className="sr-only"> materiały</span>
+        </Link>
+        <Link to="/import" hash="kopia" className="quick-action border bg-card">
+          <Archive size={16} />
+          Kopia zapasowa
         </Link>
       </div>
-      <ImportLink />
-      {data.lessons.length > 0 ? (
-        <Catalog lessons={data.lessons} />
-      ) : (
-        <p className="hint">Zaimportuj lekcje, aby zacząć naukę.</p>
-      )}
-      <Link className="plain justify-center" to="/import">
-        Kopia zapasowa i format JSON
-      </Link>
       <Modal
         open={open}
         onClose={() => set(false)}

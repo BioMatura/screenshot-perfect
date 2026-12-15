@@ -153,7 +153,7 @@ function Import() {
         </button>
       </section>
       <Card className="space-y-3">
-        <h2 className="row">
+        <h2 id="kopia" className="row">
           <ArchiveRestore />
           Kopia zapasowa
         </h2>

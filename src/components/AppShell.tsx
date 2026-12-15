@@ -18,7 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-background">
       <main
-        className={`mx-auto w-full max-w-3xl px-4 sm:px-7 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))] ${focus ? "pb-10" : "pb-32"}`}
+        className={`mx-auto w-full max-w-2xl px-4 sm:px-7 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))] ${focus ? "pb-10" : "pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))]"}`}
       >
         {saveError ? (
           <p
@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Główna nawigacja"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
         >
-          <div className="mx-auto flex max-w-3xl gap-1 px-3 py-1.5 sm:py-2">
+          <div className="mx-auto flex max-w-2xl gap-1 px-3 py-1.5 sm:py-2">
             <Link
               to="/"
               activeOptions={{ exact: true }}
