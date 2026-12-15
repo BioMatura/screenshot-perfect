@@ -1,3 +1,4 @@
+import { hapticsEnabled, saveHaptics, vibrates, nativeSwitch } from "@/lib/haptics";
 import { useOfflineStatus } from "@/lib/offline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -239,6 +240,7 @@ function Home() {
           onSubmit={(e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
+            saveHaptics(f.has("haptics"));
             updateSettings({ name: String(f.get("name")).trim(), examDate: String(f.get("date")) });
             set(false);
           }}
@@ -257,6 +259,25 @@ function Home() {
               className="field"
               name="date"
               defaultValue={examDate}
+            />
+          </label>
+          <label className="flex items-center justify-between gap-3 min-h-11">
+            <span>
+              Haptyka
+              <span className="block text-xs text-muted-foreground">
+                {vibrates
+                  ? "Delikatna wibracja przy dotknięciu."
+                  : nativeSwitch
+                    ? "Na tym urządzeniu działa przy przełącznikach dźwięku."
+                    : "Ta przeglądarka nie obsługuje wibracji."}
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              name="haptics"
+              className="size-5 shrink-0 accent-primary"
+              disabled={!vibrates && !nativeSwitch}
+              defaultChecked={(vibrates || nativeSwitch) && hapticsEnabled()}
             />
           </label>
           <Button type="submit">Zapisz</Button>

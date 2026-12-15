@@ -1,3 +1,4 @@
+import { hapticsEnabled, nativeSwitch, vibrates } from "@/lib/haptics";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/skupienie")({
 });
 
 function FocusPage() {
-  const { f, act, settings, active, time, ms, audioOK, unlock } = useClock();
+  const { f, act, settings, active, time, ms, audioOK, audioFailed, unlock } = useClock();
   const [confirm, setConfirm] = useState(false);
   const [volume, draftVolume] = useState(f.volume ?? 55);
   function commitVolume() {
@@ -219,13 +220,23 @@ function FocusPage() {
       </section>
       <div className="sound-toggle grid grid-cols-2 gap-2">
         {(["ticking", "chime"] as const).map((key) => (
-          <button
+          <label
             key={key}
-            role="switch"
-            aria-checked={f[key]}
-            className="flex items-center justify-center gap-1.5 rounded-2xl border bg-card text-xs font-semibold min-h-11 aria-checked:bg-secondary"
-            onClick={() => settings({ [key]: !f[key] })}
+            className={`relative cursor-pointer flex items-center justify-center gap-1.5 rounded-2xl border text-xs font-semibold min-h-11 focus-within:ring-2 focus-within:ring-primary ${f[key] ? "bg-secondary" : "bg-card"}`}
           >
+            <input
+              type="checkbox"
+              role="switch"
+              checked={f[key]}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              {...(nativeSwitch && !vibrates && hapticsEnabled() ? { switch: "" } : {})}
+              onChange={() => {
+                if (key === "ticking" && !f.ticking && volume === 0) {
+                  draftVolume(55);
+                  settings({ ticking: true, volume: 55 });
+                } else settings({ [key]: !f[key] });
+              }}
+            />
             {key === "ticking" ? <AudioLines size={16} /> : <Bell size={16} />}
             {key === "ticking" ? "Tykanie" : "Dzwonek"}
             <span
@@ -235,19 +246,39 @@ function FocusPage() {
                 className={`block size-3 rounded-full bg-background transition-transform ${f[key] ? "translate-x-3" : ""}`}
               />
             </span>
-          </button>
+          </label>
         ))}
       </div>
-      {running && (f.ticking || f.chime) && !audioOK && (
+      {(running || audioFailed) && (f.ticking || f.chime) && !audioOK && (
         <button className="plain" onClick={() => unlock(true)}>
           <Volume2 size={17} />
           Dotknij, aby wznowić dźwięk
         </button>
       )}
       {f.ticking && (
-        <label className="volume flex gap-3 items-center text-xs font-medium">
-          <Volume2 size={17} />
-          Tykanie
+        <div className="volume flex gap-2 items-center text-xs font-medium">
+          {volume === 0 ? (
+            <button
+              className="min-h-10 text-primary font-semibold"
+              onClick={() => {
+                draftVolume(55);
+                settings({ volume: 55 });
+                void unlock(!running);
+              }}
+            >
+              Włącz dźwięk
+            </button>
+          ) : running ? (
+            <Volume2 size={17} />
+          ) : (
+            <button
+              className="flex items-center gap-1 min-h-10 text-primary font-semibold"
+              aria-label="Odsłuchaj tykanie"
+              onClick={() => void unlock(true)}
+            >
+              <Volume2 size={17} /> Odsłuch
+            </button>
+          )}
           <input
             type="range"
             min="0"
@@ -266,7 +297,7 @@ function FocusPage() {
             className="min-w-0 flex-1 h-9 accent-primary"
           />
           <span className="tabular-nums">{volume}%</span>
-        </label>
+        </div>
       )}
       <Modal
         open={gardenOpen}

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { advance, displayTime, freshFocus, remaining, type Action, type Focus } from "@/lib/focus";
 import { getData, saveFocus, useAppData } from "@/lib/store";
-import { enableSound, ring, soundReady, playClock, setVolume } from "@/lib/clockAudio";
+import { enableSound, ring, soundReady, playClock, stopClock, setVolume } from "@/lib/clockAudio";
 import { Pause, Play } from "lucide-react";
 
 const initial = freshFocus();
@@ -10,11 +10,13 @@ function useClockState() {
   const f = data.focus ?? initial;
   const [now, setNow] = useState(Date.now);
   const [audioOK, setAudioOK] = useState(soundReady);
+  const [audioFailed, setAudioFailed] = useState(false);
   const active = f.timer.state === "running" || f.timer.state === "paused";
   const ms = remaining(f, now);
   async function unlock(preview = false) {
     const ok = await enableSound();
     setAudioOK(ok);
+    setAudioFailed(!ok);
     if (ok) {
       const state = getData().focus ?? initial;
       setVolume(state.volume ?? 55);
@@ -24,6 +26,7 @@ function useClockState() {
   function act(action: Action) {
     const time = Date.now(),
       state = getData().focus ?? initial;
+    stopClock();
     if (action === "start" && (state.chime || state.ticking)) void unlock();
     setNow(time);
     saveFocus(advance(state, action, time));
@@ -32,6 +35,7 @@ function useClockState() {
     change: Partial<Pick<Focus, "minutes" | "plant" | "volume" | "ticking" | "chime">>,
   ) {
     const state = getData().focus ?? initial;
+    if (change.ticking === false) stopClock();
     if (change.ticking || change.chime) void unlock(!!change.ticking);
     saveFocus({ ...state, ...change });
   }
@@ -41,18 +45,7 @@ function useClockState() {
   useEffect(() => {
     if (f.timer.state !== "running" || !f.ticking || !audioOK) return;
     const end = f.timer.end;
-    let stop = playClock(end);
-    function syncSound() {
-      if (!document.hidden) {
-        stop?.();
-        stop = playClock(end);
-      }
-    }
-    document.addEventListener("visibilitychange", syncSound);
-    return () => {
-      stop?.();
-      document.removeEventListener("visibilitychange", syncSound);
-    };
+    return playClock(end);
   }, [f.timer, f.ticking, audioOK]);
   useEffect(() => {
     if (f.timer.state !== "running") return;
@@ -75,15 +68,20 @@ function useClockState() {
       timeout = window.setTimeout(sync, document.hidden ? left : ((left - 1) % 1000) + 1);
     }
     sync();
-    document.addEventListener("visibilitychange", sync);
-    window.addEventListener("pageshow", sync);
+    function restore() {
+      sync();
+      if (!document.hidden && end > Date.now() && (f.ticking || f.chime) && !soundReady())
+        void unlock();
+    }
+    document.addEventListener("visibilitychange", restore);
+    window.addEventListener("pageshow", restore);
     return () => {
       clearTimeout(timeout);
-      document.removeEventListener("visibilitychange", sync);
-      window.removeEventListener("pageshow", sync);
+      document.removeEventListener("visibilitychange", restore);
+      window.removeEventListener("pageshow", restore);
     };
-  }, [f.timer]);
-  return { f, act, settings, active, ms, time: displayTime(ms), audioOK, unlock };
+  }, [f.timer, f.ticking, f.chime]);
+  return { f, act, settings, active, ms, time: displayTime(ms), audioOK, audioFailed, unlock };
 }
 const Clock = createContext<ReturnType<typeof useClockState> | null>(null);
 export function FocusClock({ children }: { children: ReactNode }) {
