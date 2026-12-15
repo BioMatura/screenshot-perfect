@@ -48,7 +48,7 @@ function Feedback({ ok, title, children }: { ok: boolean; title?: string; childr
         {title ?? (ok ? "Dobrze!" : "Niepoprawnie")}
       </p>
       {children ? (
-        <div className="mt-2 space-y-2 text-sm leading-relaxed text-foreground">{children}</div>
+        <div className="mt-2 space-y-2 text-base leading-relaxed text-foreground">{children}</div>
       ) : null}
     </div>
   );
@@ -258,7 +258,7 @@ export function MatchingView({ item, onDone }: { item: MatchingItem; onDone: Don
         aria-pressed={selected}
         onClick={() => tap(side, i)}
         className={cn(
-          "min-h-16 rounded-2xl border px-3 py-2.5 text-left text-sm leading-snug transition-colors",
+          "min-h-16 rounded-2xl border px-3 py-2.5 text-left text-base leading-normal transition-colors",
           done && "border-primary/40 bg-secondary text-muted-foreground",
           !done && !selected && "border-border bg-card",
           !done && selected && !wrong && "border-primary bg-secondary ring-2 ring-primary/30",
@@ -350,7 +350,7 @@ export function MemoryView({ item, onDone }: { item: MemoryItem; onDone: DoneFn 
               onClick={() => tap(i)}
               aria-label={shown ? c.text : `Zakryta karta ${i + 1}`}
               className={cn(
-                "flex min-h-28 items-center justify-center rounded-2xl border p-2.5 text-center text-sm leading-snug transition-colors",
+                "flex min-h-28 items-center justify-center rounded-2xl border p-2.5 text-center text-base leading-normal transition-colors",
                 !shown && "border-primary/30 bg-primary text-primary-foreground",
                 shown && !done && "border-primary bg-card animate-in fade-in zoom-in-95",
                 done && "border-primary/40 bg-secondary text-muted-foreground",
@@ -417,7 +417,7 @@ export function OrderingView({ item, onDone }: { item: OrderingItem; onDone: Don
             )}
           >
             <span className="font-display text-lg font-semibold text-primary">{pos + 1}</span>
-            <span className="text-sm leading-snug">{item.steps[step]}</span>
+            <span className="text-base leading-normal">{item.steps[step]}</span>
             {checked ? (
               <span className="px-2">
                 {rowOk(pos) ? (
@@ -502,7 +502,7 @@ export function ExamView({ item, onDone }: { item: ExamTask; onDone: DoneFn }) {
       </label>
       {revealed ? (
         <>
-          <div className="space-y-4 rounded-2xl border border-border bg-secondary p-4 text-sm leading-relaxed animate-in fade-in">
+          <div className="space-y-4 rounded-2xl border border-border bg-secondary p-4 text-base leading-relaxed animate-in fade-in">
             <div>
               <p className="font-semibold">Wzorcowa odpowiedź</p>
               <p className="mt-1 whitespace-pre-line">{item.modelAnswer}</p>

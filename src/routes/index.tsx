@@ -5,6 +5,8 @@ import {
   BookOpenCheck,
   Repeat2,
   Settings2,
+  Moon,
+  Sun,
   Sprout,
   ArrowRight,
 } from "lucide-react";
@@ -62,6 +64,29 @@ function Frond() {
     </svg>
   );
 }
+function ThemeSwitch() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const label = dark ? "Włącz tryb jasny" : "Włącz tryb ciemny";
+  function toggle() {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", next ? "#0e1914" : "#487650");
+    try {
+      localStorage.setItem("biomatura:theme", next ? "dark" : "light");
+    } catch {
+      // The switch still works when storage is disabled.
+    }
+  }
+  return (
+    <button className="stamp ml-auto" aria-label={label} title={label} onClick={toggle}>
+      {dark ? <Sun size={21} /> : <Moon size={21} />}
+    </button>
+  );
+}
+
 function Home() {
   const { data } = useAppData();
   const [open, set] = useState(false);
@@ -78,6 +103,7 @@ function Home() {
           <Sprout size={29} className="text-primary" />
           BioMatura
         </div>
+        <ThemeSwitch />
         <button className="stamp" aria-label="Ustawienia" onClick={() => set(true)}>
           <Settings2 size={21} />
         </button>
@@ -85,14 +111,14 @@ function Home() {
       <h1>{name ? "Cześć, " + name + "!" : "Dzień dobry!"}</h1>
       <button
         onClick={() => set(true)}
-        className="relative overflow-hidden rounded-3xl bg-foreground p-5 text-left text-background sm:p-7"
+        className="relative overflow-hidden rounded-3xl bg-(--hero) p-5 text-left text-[#fafbf7] sm:p-7"
       >
         <Frond />
         <div className="relative space-y-2">
-          <div className="text-xs font-semibold tracking-widest uppercase text-secondary">
+          <div className="text-xs font-semibold tracking-widest uppercase text-[#e7efdf]">
             Matura z biologii
           </div>
-          <div className="font-display text-5xl sm:text-6xl">
+          <div className="font-display text-5xl font-semibold tracking-tight sm:text-6xl">
             {days === 0 ? (
               "Dzisiaj"
             ) : days < 0 ? (
