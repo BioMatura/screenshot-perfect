@@ -1,24 +1,16 @@
-# Screenshot Perfect
+# BioMatura
 
-Implement exactly the screenshot and nothing else
+Prywatny zeszyt do biologii rozszerzonej. Widoki React, TypeScript, Tailwind i TanStack Router działają w przeglądarce. Aplikacja nie wymaga kont, serwera aplikacyjnego, kluczy ani usług AI.
 
-This project was built with [Lovable](https://lovable.dev).
+## Uruchomienie
 
-## Build with Lovable
+Użyj Node.js 24 i wykonaj `npm install`, a potem `npm run dev`. Polecenie `npm run build` tworzy statyczny katalog `dist`. Umieść jego zawartość w katalogu głównym hostingu HTTPS. Nawigacja używa fragmentu adresu po znaku #. Starsze pliki szablonu TanStack Start nie uczestniczą w kompilacji aplikacji. Testy uruchom przez `npm test`, a typy sprawdź po kompilacji poleceniem `npx tsc --noEmit`.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5bb93721-bef8-490f-932a-5a02406cf389).
+Na iPhonie otwórz stronę w Safari, wybierz Udostępnij i Dodaj do ekranu początkowego. Wszystkie gry są w głównym pakiecie. Możesz wyłączyć sieć po otwarciu strony. Ponowne otwarcie lub odświeżenie może wymagać internetu.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Nauka
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+1. Otwórz lekcję demonstracyjną albo wybierz **Importuj materiały**. Pobierz przykład JSON i dokumentację z tej samej sekcji. Zachowuj numery modułów, kolejność i wymagania z [dokumentu BIOPoli](https://kurs.biopola.pl/storage/wymagania-cke.pdf).
+2. Wklej JSON lub wybierz plik. Do aktualizacji używaj stałych ID lekcji i ćwiczeń. Dołączanie zachowa pominięte ćwiczenia. Zastąpienie usunie pominięte elementy wraz z ich wynikami.
+3. Zaznaczaj opanowane wymagania i samodzielnie oznaczaj ukończone lekcje. Usuń demo, jeśli nie chcesz go w wynikach. Seria obejmuje dni z rozwiązanymi ćwiczeniami. Ocena zadania otwartego zapisuje punkty, wpisany tekst pozostaje tylko na ekranie ćwiczenia.
+4. Regularnie pobieraj kopię w sekcji importu. Dane są lokalne dla bieżącego adresu i profilu przeglądarki. Przy zmianie urządzenia lub przejściu do aplikacji z ekranu początkowego użyj kopii. Przywracanie zastępuje cały stan. Plik zawiera Twoje dane, przechowuj go prywatnie.

@@ -17,9 +17,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-background">
-      <main className={`mx-auto w-full max-w-xl px-4 pt-6 ${focus ? "pb-10" : "pb-32"}`}>
+      <main
+        className={`mx-auto w-full max-w-3xl px-4 sm:px-7 pt-[calc(1.25rem+env(safe-area-inset-top))] ${focus ? "pb-10" : "pb-32"}`}
+      >
         {saveError ? (
-          <p role="alert" className="mb-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="mb-4 rounded-2xl bg-destructive/10 p-3 text-sm text-destructive"
+          >
             Nie udało się zapisać danych na tym urządzeniu. Zrób kopię zapasową w zakładce importu.
           </p>
         ) : null}
@@ -37,8 +42,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label="Główna nawigacja"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
         >
-          <div className="mx-auto flex max-w-xl gap-1 px-3 py-2">
-            <Link to="/" activeOptions={{ exact: true }} className={itemClass} activeProps={{ className: activeClass }}>
+          <div className="mx-auto flex max-w-3xl gap-1 px-3 py-2">
+            <Link
+              to="/"
+              activeOptions={{ exact: true }}
+              className={itemClass}
+              activeProps={{ className: activeClass }}
+            >
               <House className="size-5" aria-hidden />
               Start
             </Link>

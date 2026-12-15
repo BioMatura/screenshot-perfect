@@ -108,7 +108,7 @@ export type AppData = {
   settings: { name: string; examDate: string };
 };
 
-export const DEFAULT_EXAM_DATE = "2027-05-04";
+export const DEFAULT_EXAM_DATE = "2027-05-10";
 
 export function emptyData(): AppData {
   return {

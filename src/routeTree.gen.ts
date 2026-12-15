@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CwiczeniaRouteImport } from './routes/cwiczenia'
+import { Route as ImportRouteImport } from './routes/import'
+import { Route as LekcjaRouteImport } from './routes/lekcja'
+import { Route as LekcjeRouteImport } from './routes/lekcje'
+import { Route as PostepyRouteImport } from './routes/postepy'
+import { Route as PowtorkiRouteImport } from './routes/powtorki'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CwiczeniaRoute = CwiczeniaRouteImport.update({
+  id: '/cwiczenia',
+  path: '/cwiczenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImportRoute = ImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LekcjaRoute = LekcjaRouteImport.update({
+  id: '/lekcja',
+  path: '/lekcja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LekcjeRoute = LekcjeRouteImport.update({
+  id: '/lekcje',
+  path: '/lekcje',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PostepyRoute = PostepyRouteImport.update({
+  id: '/postepy',
+  path: '/postepy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PowtorkiRoute = PowtorkiRouteImport.update({
+  id: '/powtorki',
+  path: '/powtorki',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cwiczenia': typeof CwiczeniaRoute
+  '/import': typeof ImportRoute
+  '/lekcja': typeof LekcjaRoute
+  '/lekcje': typeof LekcjeRoute
+  '/postepy': typeof PostepyRoute
+  '/powtorki': typeof PowtorkiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cwiczenia': typeof CwiczeniaRoute
+  '/import': typeof ImportRoute
+  '/lekcja': typeof LekcjaRoute
+  '/lekcje': typeof LekcjeRoute
+  '/postepy': typeof PostepyRoute
+  '/powtorki': typeof PowtorkiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cwiczenia': typeof CwiczeniaRoute
+  '/import': typeof ImportRoute
+  '/lekcja': typeof LekcjaRoute
+  '/lekcje': typeof LekcjeRoute
+  '/postepy': typeof PostepyRoute
+  '/powtorki': typeof PowtorkiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/cwiczenia'
+    | '/import'
+    | '/lekcja'
+    | '/lekcje'
+    | '/postepy'
+    | '/powtorki'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/cwiczenia'
+    | '/import'
+    | '/lekcja'
+    | '/lekcje'
+    | '/postepy'
+    | '/powtorki'
+  id:
+    | '__root__'
+    | '/'
+    | '/cwiczenia'
+    | '/import'
+    | '/lekcja'
+    | '/lekcje'
+    | '/postepy'
+    | '/powtorki'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CwiczeniaRoute: typeof CwiczeniaRoute
+  ImportRoute: typeof ImportRoute
+  LekcjaRoute: typeof LekcjaRoute
+  LekcjeRoute: typeof LekcjeRoute
+  PostepyRoute: typeof PostepyRoute
+  PowtorkiRoute: typeof PowtorkiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +130,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cwiczenia': {
+      id: '/cwiczenia'
+      path: '/cwiczenia'
+      fullPath: '/cwiczenia'
+      preLoaderRoute: typeof CwiczeniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/import': {
+      id: '/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof ImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lekcja': {
+      id: '/lekcja'
+      path: '/lekcja'
+      fullPath: '/lekcja'
+      preLoaderRoute: typeof LekcjaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lekcje': {
+      id: '/lekcje'
+      path: '/lekcje'
+      fullPath: '/lekcje'
+      preLoaderRoute: typeof LekcjeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/postepy': {
+      id: '/postepy'
+      path: '/postepy'
+      fullPath: '/postepy'
+      preLoaderRoute: typeof PostepyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/powtorki': {
+      id: '/powtorki'
+      path: '/powtorki'
+      fullPath: '/powtorki'
+      preLoaderRoute: typeof PowtorkiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CwiczeniaRoute: CwiczeniaRoute,
+  ImportRoute: ImportRoute,
+  LekcjaRoute: LekcjaRoute,
+  LekcjeRoute: LekcjeRoute,
+  PostepyRoute: PostepyRoute,
+  PowtorkiRoute: PowtorkiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

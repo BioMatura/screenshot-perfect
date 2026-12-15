@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { DEMO_FILE, SAMPLE_JSON } from "@/lib/demo";
-import { computeStats, dueEntries, errorEntries, itemKey, mergeLessons, nextProgress, prune } from "@/lib/logic";
+import {
+  computeStats,
+  dueEntries,
+  errorEntries,
+  itemKey,
+  mergeLessons,
+  nextProgress,
+  prune,
+} from "@/lib/logic";
 import { emptyData, type AppData, type ItemProgress, type Lesson } from "@/lib/types";
 import { parseBackup, parseImport } from "@/lib/validate";
 
@@ -22,14 +30,22 @@ describe("powtórki", () => {
 
   it("błędna odpowiedź trafia do powtórek od razu i na listę błędów", () => {
     const key = itemKey(demo.id, "q1");
-    const data: AppData = { ...emptyData(), lessons: [demo], progress: { [key]: nextProgress(undefined, false, "2027-01-01") } };
+    const data: AppData = {
+      ...emptyData(),
+      lessons: [demo],
+      progress: { [key]: nextProgress(undefined, false, "2027-01-01") },
+    };
     expect(dueEntries(data, "2027-01-01").map((e) => e.item.id)).toEqual(["q1"]);
     expect(errorEntries(data).map((e) => e.item.id)).toEqual(["q1"]);
   });
 
   it("poprawnie rozwiązane ćwiczenie nie pojawia się w powtórkach przed terminem", () => {
     const key = itemKey(demo.id, "q1");
-    const data: AppData = { ...emptyData(), lessons: [demo], progress: { [key]: nextProgress(undefined, true, "2027-01-01") } };
+    const data: AppData = {
+      ...emptyData(),
+      lessons: [demo],
+      progress: { [key]: nextProgress(undefined, true, "2027-01-01") },
+    };
     expect(dueEntries(data, "2027-01-01")).toHaveLength(0);
     expect(dueEntries(data, "2027-01-02")).toHaveLength(1);
   });
@@ -45,19 +61,29 @@ describe("import", () => {
   it("odrzuca błędny JSON, złą wersję i pytanie bez wyjaśnienia", () => {
     expect(parseImport("{ nie json").ok).toBe(false);
     expect(parseImport(JSON.stringify({ schemaVersion: 2, lessons: [demo] })).ok).toBe(false);
-    const broken = { schemaVersion: 1, lessons: [{ ...demo, quiz: [{ id: "x", question: "?", options: ["a", "b"], correct: [5] }] }] };
+    const broken = {
+      schemaVersion: 1,
+      lessons: [{ ...demo, quiz: [{ id: "x", question: "?", options: ["a", "b"], correct: [5] }] }],
+    };
     const res = parseImport(JSON.stringify(broken));
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.errors.join("\n")).toMatch(/correct[\s\S]*explanation/);
   });
 
   it("odrzuca powtórzone identyfikatory w lekcji", () => {
-    const dup = { schemaVersion: 1, lessons: [{ ...demo, flashcards: [...demo.flashcards, { id: "f1", front: "a", back: "b" }] }] };
+    const dup = {
+      schemaVersion: 1,
+      lessons: [{ ...demo, flashcards: [...demo.flashcards, { id: "f1", front: "a", back: "b" }] }],
+    };
     expect(parseImport(JSON.stringify(dup)).ok).toBe(false);
   });
 
   it("zastąpienie lekcji zachowuje postępy ćwiczeń o tych samych identyfikatorach", () => {
-    const updated: Lesson = { ...demo, topic: "Nowy tytuł", flashcards: demo.flashcards.filter((f) => f.id !== "f4") };
+    const updated: Lesson = {
+      ...demo,
+      topic: "Nowy tytuł",
+      flashcards: demo.flashcards.filter((f) => f.id !== "f4"),
+    };
     const data: AppData = {
       ...emptyData(),
       lessons: [demo],
@@ -72,7 +98,11 @@ describe("import", () => {
   });
 
   it("dołączanie dodaje nowe fiszki do istniejącej lekcji bez usuwania starych", () => {
-    const extra: Lesson = { ...demo, quiz: [], flashcards: [{ id: "f9", front: "nowa", back: "odp" }] };
+    const extra: Lesson = {
+      ...demo,
+      quiz: [],
+      flashcards: [{ id: "f9", front: "nowa", back: "odp" }],
+    };
     const merged = mergeLessons([demo], [extra], "merge")[0];
     expect(merged?.flashcards.map((f) => f.id)).toEqual(["f1", "f2", "f3", "f4", "f9"]);
     expect(merged?.quiz).toHaveLength(demo.quiz.length);
@@ -93,12 +123,63 @@ describe("postępy i kopia zapasowa", () => {
     const data: AppData = {
       ...emptyData(),
       lessons: [demo],
-      progress: { [itemKey(demo.id, "z1")]: nextProgress(undefined, false, "2027-01-01", { points: 1, maxPoints: 2 }) },
+      progress: {
+        [itemKey(demo.id, "z1")]: nextProgress(undefined, false, "2027-01-01", {
+          points: 1,
+          maxPoints: 2,
+        }),
+      },
       masteredReqs: { [itemKey(demo.id, "w1")]: true },
       studyDays: ["2027-01-01"],
     };
     const res = parseBackup(JSON.stringify({ kind: "biomatura-backup", schemaVersion: 1, data }));
     expect(res.ok && res.data).toEqual(data);
     expect(parseBackup(SAMPLE_JSON).ok).toBe(false);
+  });
+});
+
+describe("bezpieczeństwo importu i sesji", () => {
+  it("odrzuca niekompletną kopię i niemożliwą datę", () => {
+    for (const data of [{ lessons: [] }, { ...emptyData(), studyDays: ["2027-02-29"] }]) {
+      expect(
+        parseBackup(JSON.stringify({ kind: "biomatura-backup", schemaVersion: 1, data })).ok,
+      ).toBe(false);
+    }
+  });
+  it("uzupełnienie może odwołać się do istniejącego wymagania", () => {
+    const file = JSON.stringify({
+      schemaVersion: 1,
+      lessons: [
+        {
+          id: demo.id,
+          moduleNumber: 0,
+          moduleTitle: demo.moduleTitle,
+          topic: demo.topic,
+          flashcards: [{ id: "nowa", front: "a", back: "b", requirementId: "w1" }],
+        },
+      ],
+    });
+    expect(parseImport(file).ok).toBe(false);
+    expect(parseImport(file, [demo]).ok).toBe(true);
+  });
+  it("nie pozwala scalić identyfikatorów różnych typów", () => {
+    const updated = { ...demo, flashcards: [{ id: "q1", front: "a", back: "b" }], quiz: [] };
+    const merged = mergeLessons([demo], [updated], "merge");
+    expect(parseImport(JSON.stringify({ schemaVersion: 1, lessons: merged })).ok).toBe(false);
+  });
+  it("zachowuje oryginalną skalę punktową i planuje następną rundę memory", () => {
+    const data = {
+      ...emptyData(),
+      lessons: [demo],
+      progress: {
+        [itemKey(demo.id, "m1")]: nextProgress(undefined, true, "2027-02-01"),
+        [itemKey(demo.id, "z1")]: nextProgress(undefined, true, "2027-02-01", {
+          points: 3,
+          maxPoints: 3,
+        }),
+      },
+    };
+    expect(computeStats(data, "2027-02-02").examMax).toBe(3);
+    expect(dueEntries(data, "2027-02-02").map((e) => e.type)).toContain("memory");
   });
 });

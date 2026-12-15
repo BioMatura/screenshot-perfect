@@ -54,19 +54,32 @@ export function nextProgress(
       due = addDays(today, INTERVALS[stage] ?? 1);
     }
   }
-  return { attempts, correct, last: ok ? "ok" : "bad", stage, due, lastAt: today, ...(extra ?? {}) };
+  return {
+    attempts,
+    correct,
+    last: ok ? "ok" : "bad",
+    stage,
+    due,
+    lastAt: today,
+    ...(extra ?? {}),
+  };
 }
 
 export function lessonEntries(lesson: Lesson, only?: ExerciseType): Entry[] {
   const out: Entry[] = [];
   const want = (t: ExerciseType) => !only || only === t;
-  if (want("flashcards")) for (const item of lesson.flashcards) out.push({ lesson, type: "flashcards", item });
+  if (want("flashcards"))
+    for (const item of lesson.flashcards) out.push({ lesson, type: "flashcards", item });
   if (want("quiz")) for (const item of lesson.quiz) out.push({ lesson, type: "quiz", item });
-  if (want("trueFalse")) for (const item of lesson.trueFalse) out.push({ lesson, type: "trueFalse", item });
-  if (want("matching")) for (const item of lesson.matching) out.push({ lesson, type: "matching", item });
+  if (want("trueFalse"))
+    for (const item of lesson.trueFalse) out.push({ lesson, type: "trueFalse", item });
+  if (want("matching"))
+    for (const item of lesson.matching) out.push({ lesson, type: "matching", item });
   if (want("memory")) for (const item of lesson.memory) out.push({ lesson, type: "memory", item });
-  if (want("ordering")) for (const item of lesson.ordering) out.push({ lesson, type: "ordering", item });
-  if (want("examTasks")) for (const item of lesson.examTasks) out.push({ lesson, type: "examTasks", item });
+  if (want("ordering"))
+    for (const item of lesson.ordering) out.push({ lesson, type: "ordering", item });
+  if (want("examTasks"))
+    for (const item of lesson.examTasks) out.push({ lesson, type: "examTasks", item });
   return out;
 }
 
@@ -74,7 +87,6 @@ function reviewable(data: AppData): { entry: Entry; p: ItemProgress }[] {
   const out: { entry: Entry; p: ItemProgress }[] = [];
   for (const lesson of data.lessons) {
     for (const entry of lessonEntries(lesson)) {
-      if (entry.type === "memory") continue;
       const p = data.progress[itemKey(lesson.id, entry.item.id)];
       if (p) out.push({ entry, p });
     }
@@ -116,10 +128,10 @@ export type ModuleGroup = { key: string; number: string; title: string; lessons:
 export function groupByModule(lessons: Lesson[]): ModuleGroup[] {
   const map = new Map<string, ModuleGroup>();
   for (const l of sortLessons(lessons)) {
-    const key = String(l.moduleNumber);
+    const key = JSON.stringify([String(l.moduleNumber), l.moduleTitle]);
     const g = map.get(key);
     if (g) g.lessons.push(l);
-    else map.set(key, { key, number: key, title: l.moduleTitle, lessons: [l] });
+    else map.set(key, { key, number: String(l.moduleNumber), title: l.moduleTitle, lessons: [l] });
   }
   return [...map.values()];
 }
@@ -174,7 +186,7 @@ export function prune(data: AppData): AppData {
     for (const e of lessonEntries(l)) items.add(itemKey(l.id, e.item.id));
     for (const r of l.requirements) reqs.add(itemKey(l.id, r.id));
   }
-  const keep = <T,>(rec: Record<string, T>, ok: Set<string>) =>
+  const keep = <T>(rec: Record<string, T>, ok: Set<string>) =>
     Object.fromEntries(Object.entries(rec).filter(([k]) => ok.has(k)));
   return {
     ...data,
@@ -207,7 +219,8 @@ export function computeStats(data: AppData, today: string) {
   let reqMastered = 0;
   let examPoints = 0;
   let examMax = 0;
-  const exam: { key: string; topic: string; prompt: string; points: number; maxPoints: number }[] = [];
+  const exam: { key: string; topic: string; prompt: string; points: number; maxPoints: number }[] =
+    [];
   const modules = groupByModule(data.lessons).map((g) => {
     let mReq = 0;
     let mMastered = 0;
@@ -232,8 +245,9 @@ export function computeStats(data: AppData, today: string) {
         }
         if (e.type === "examTasks" && p.points !== undefined) {
           examPoints += p.points;
-          examMax += e.item.maxPoints;
-          exam.push({ key, topic: l.topic, prompt: e.item.prompt, points: p.points, maxPoints: e.item.maxPoints });
+          const maxPoints = p.maxPoints ?? e.item.maxPoints;
+          examMax += maxPoints;
+          exam.push({ key, topic: l.topic, prompt: e.item.prompt, points: p.points, maxPoints });
         }
       }
     }

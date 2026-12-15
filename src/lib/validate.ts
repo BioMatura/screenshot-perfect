@@ -1,4 +1,5 @@
 // Walidacja formatu importu i kopii zapasowej. Komunikaty po polsku, bo czyta je użytkownik.
+import { INTERVALS, addDays } from "./logic";
 import {
   DEFAULT_EXAM_DATE,
   SCHEMA_VERSION,
@@ -34,6 +35,10 @@ class V {
   }
   id(o: Obj, path: string): string {
     const v = o["id"];
+    if (typeof v === "string" && (v.includes("::") || Object.hasOwn(Object.prototype, v.trim())))
+      this.add(path + ".id", "zarezerwowany identyfikator");
+    if (typeof v === "number" && !Number.isSafeInteger(v))
+      this.add(path + ".id", "podaj identyfikator jako tekst");
     if (typeof v === "string" && v.trim() !== "") return v.trim();
     if (typeof v === "number") return String(v);
     this.add(`${path}.id`, "brak identyfikatora");
@@ -66,7 +71,7 @@ class V {
   }
 }
 
-function lesson(v: V, raw: Obj, path: string, index: number): Lesson {
+function lesson(v: V, raw: Obj, path: string, index: number, existing: Lesson[]): Lesson {
   const id = v.id(raw, path);
   const mn = raw["moduleNumber"];
   let moduleNumber: number | string = "";
@@ -92,6 +97,7 @@ function lesson(v: V, raw: Obj, path: string, index: number): Lesson {
     return { id: rid, text: v.str(o, "text", p) };
   });
   const reqIds = new Set(requirements.map((r) => r.id));
+  existing.find((l) => l.id === id)?.requirements.forEach((r) => reqIds.add(r.id));
 
   const base = (o: Obj, p: string): { id: string; requirementId?: string } => {
     const itemId = v.id(o, p);
@@ -135,28 +141,51 @@ function lesson(v: V, raw: Obj, path: string, index: number): Lesson {
     let correct: number[] = [];
     if (typeof cr === "number") correct = [cr];
     else if (Array.isArray(cr)) correct = cr.filter((x): x is number => typeof x === "number");
+    if (Array.isArray(cr) && cr.length !== correct.length)
+      v.add(p + ".correct", "oczekiwano numerów odpowiedzi");
     correct = [...new Set(correct)].sort((a, b) => a - b);
-    if (!correct.length || correct.some((c) => !Number.isInteger(c) || c < 0 || c >= options.length)) {
-      v.add(`${p}.correct`, "podaj numery poprawnych odpowiedzi liczone od 0, mieszczące się w liście options");
+    if (
+      !correct.length ||
+      correct.some((c) => !Number.isInteger(c) || c < 0 || c >= options.length)
+    ) {
+      v.add(
+        `${p}.correct`,
+        "podaj numery poprawnych odpowiedzi liczone od 0, mieszczące się w liście options",
+      );
     }
     const t = o["type"];
     let type: "single" | "multiple" = correct.length > 1 ? "multiple" : "single";
     if (t === "single" || t === "multiple") type = t;
-    else if (t !== undefined && t !== null) v.add(`${p}.type`, "dozwolone wartości: single albo multiple");
+    else if (t !== undefined && t !== null)
+      v.add(`${p}.type`, "dozwolone wartości: single albo multiple");
     if (type === "single" && correct.length > 1) {
       v.add(`${p}.correct`, "pytanie typu single może mieć tylko jedną poprawną odpowiedź");
     }
-    return { ...base(o, p), question: v.str(o, "question", p), type, options, correct, explanation: v.str(o, "explanation", p) };
+    return {
+      ...base(o, p),
+      question: v.str(o, "question", p),
+      type,
+      options,
+      correct,
+      explanation: v.str(o, "explanation", p),
+    };
   });
 
   const trueFalse = v.objs(raw, "trueFalse", path).map(({ o, p }) => {
     const a = o["answer"];
     if (typeof a !== "boolean") v.add(`${p}.answer`, "oczekiwano true albo false");
-    return { ...base(o, p), statement: v.str(o, "statement", p), answer: a === true, explanation: v.str(o, "explanation", p) };
+    return {
+      ...base(o, p),
+      statement: v.str(o, "statement", p),
+      answer: a === true,
+      explanation: v.str(o, "explanation", p),
+    };
   });
 
   const matching = v.objs(raw, "matching", path).map(({ o, p }) => {
-    const pairs = v.objs(o, "pairs", p).map((x) => ({ left: v.str(x.o, "left", x.p), right: v.str(x.o, "right", x.p) }));
+    const pairs = v
+      .objs(o, "pairs", p)
+      .map((x) => ({ left: v.str(x.o, "left", x.p), right: v.str(x.o, "right", x.p) }));
     if (pairs.length < 2) v.add(`${p}.pairs`, "wymagane co najmniej 2 pary");
     const explanation = v.optStr(o, "explanation", p);
     return {
@@ -185,8 +214,9 @@ function lesson(v: V, raw: Obj, path: string, index: number): Lesson {
 
   const examTasks = v.objs(raw, "examTasks", path).map(({ o, p }) => {
     const mp = o["maxPoints"];
-    const maxPoints = typeof mp === "number" && Number.isInteger(mp) && mp > 0 ? mp : 0;
-    if (!maxPoints) v.add(`${p}.maxPoints`, "oczekiwano dodatniej liczby całkowitej");
+    const maxPoints =
+      typeof mp === "number" && Number.isInteger(mp) && mp > 0 && mp <= 1000 ? mp : 0;
+    if (!maxPoints) v.add(`${p}.maxPoints`, "oczekiwano liczby całkowitej od 1 do 1000");
     return {
       ...base(o, p),
       prompt: v.str(o, "prompt", p),
@@ -216,7 +246,7 @@ function lesson(v: V, raw: Obj, path: string, index: number): Lesson {
   };
 }
 
-function lessonList(v: V, raw: unknown, path: string): Lesson[] {
+function lessonList(v: V, raw: unknown, path: string, existing: Lesson[] = []): Lesson[] {
   if (!Array.isArray(raw)) {
     v.add(path, "oczekiwano listy lekcji");
     return [];
@@ -229,8 +259,9 @@ function lessonList(v: V, raw: unknown, path: string): Lesson[] {
       v.add(p, "oczekiwano obiektu lekcji");
       return;
     }
-    const l = lesson(v, x, p, i);
-    if (l.id && ids.has(l.id)) v.add(`${p}.id`, `lekcja „${l.id}” występuje w pliku więcej niż raz`);
+    const l = lesson(v, x, p, i, existing);
+    if (l.id && ids.has(l.id))
+      v.add(`${p}.id`, `lekcja „${l.id}” występuje w pliku więcej niż raz`);
     ids.add(l.id);
     out.push(l);
   });
@@ -248,28 +279,38 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false; er
   try {
     return { ok: true, value: JSON.parse(cleaned) as unknown };
   } catch (e) {
-    return { ok: false, error: `To nie jest poprawny JSON (${e instanceof Error ? e.message : "błąd składni"}).` };
+    return {
+      ok: false,
+      error: `To nie jest poprawny JSON (${e instanceof Error ? e.message : "błąd składni"}).`,
+    };
   }
 }
 
 function checkVersion(v: V, raw: Obj) {
   const ver = raw["schemaVersion"];
   if (ver !== SCHEMA_VERSION) {
-    v.add("schemaVersion", `oczekiwano wartości ${SCHEMA_VERSION}, a plik ma ${ver === undefined ? "brak tego pola" : JSON.stringify(ver)}`);
+    v.add(
+      "schemaVersion",
+      `oczekiwano wartości ${SCHEMA_VERSION}, a plik ma ${ver === undefined ? "brak tego pola" : JSON.stringify(ver)}`,
+    );
   }
 }
 
-export function parseImport(text: string): ParseResult {
+export function parseImport(text: string, existing: Lesson[] = []): ParseResult {
   const json = parseJson(text);
   if (!json.ok) return { ok: false, errors: [json.error] };
   const raw = json.value;
-  if (!isObj(raw)) return { ok: false, errors: ["Plik musi być obiektem z polami schemaVersion i lessons."] };
+  if (!isObj(raw))
+    return { ok: false, errors: ["Plik musi być obiektem z polami schemaVersion i lessons."] };
   if (raw["kind"] === "biomatura-backup") {
-    return { ok: false, errors: ["To jest kopia zapasowa. Wczytaj ją w sekcji „Kopia zapasowa” poniżej."] };
+    return {
+      ok: false,
+      errors: ["To jest kopia zapasowa. Wczytaj ją w sekcji „Kopia zapasowa” poniżej."],
+    };
   }
   const v = new V();
   checkVersion(v, raw);
-  const lessons = lessonList(v, raw["lessons"], "lessons");
+  const lessons = lessonList(v, raw["lessons"], "lessons", existing);
   if (!v.errors.length && lessons.length === 0) v.add("lessons", "plik nie zawiera żadnej lekcji");
   return v.errors.length ? { ok: false, errors: v.errors } : { ok: true, lessons };
 }
@@ -280,7 +321,8 @@ function readProgress(raw: unknown): Record<string, ItemProgress> {
   for (const [k, x] of Object.entries(raw)) {
     if (!isObj(x)) continue;
     const { attempts, correct, last, stage, due, lastAt, points, maxPoints } = x;
-    if (typeof attempts !== "number" || typeof correct !== "number" || typeof stage !== "number") continue;
+    if (typeof attempts !== "number" || typeof correct !== "number" || typeof stage !== "number")
+      continue;
     if ((last !== "ok" && last !== "bad") || typeof due !== "string") continue;
     out[k] = {
       attempts,
@@ -297,7 +339,13 @@ function readProgress(raw: unknown): Record<string, ItemProgress> {
 }
 
 const flags = (raw: unknown): Record<string, true> =>
-  isObj(raw) ? Object.fromEntries(Object.keys(raw).filter((k) => raw[k] === true).map((k) => [k, true as const])) : {};
+  isObj(raw)
+    ? Object.fromEntries(
+        Object.keys(raw)
+          .filter((k) => raw[k] === true)
+          .map((k) => [k, true as const]),
+      )
+    : {};
 const strings = (raw: unknown): string[] =>
   Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
 
@@ -320,7 +368,10 @@ export function readData(raw: unknown): BackupResult {
       studyDays: strings(raw["studyDays"]),
       settings: {
         name: typeof s["name"] === "string" ? s["name"] : "",
-        examDate: typeof examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(examDate) ? examDate : DEFAULT_EXAM_DATE,
+        examDate:
+          typeof examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(examDate)
+            ? examDate
+            : DEFAULT_EXAM_DATE,
       },
     },
   };
@@ -331,10 +382,61 @@ export function parseBackup(text: string): BackupResult {
   if (!json.ok) return { ok: false, errors: [json.error] };
   const raw = json.value;
   if (!isObj(raw) || raw["kind"] !== "biomatura-backup") {
-    return { ok: false, errors: ["To nie jest kopia zapasowa BioMatury. Pliki z lekcjami wczytaj w sekcji „Import lekcji”."] };
+    return {
+      ok: false,
+      errors: [
+        "To nie jest kopia zapasowa BioMatury. Pliki z lekcjami wczytaj w sekcji „Import lekcji”.",
+      ],
+    };
   }
   const v = new V();
   checkVersion(v, raw);
   if (v.errors.length) return { ok: false, errors: v.errors };
-  return readData(raw["data"]);
+  const d = raw["data"];
+  const invalid = {
+    ok: false as const,
+    errors: ["Kopia jest niepełna lub zawiera nieprawidłowe wyniki, ustawienia albo daty."],
+  };
+  const date = (s: unknown) =>
+    typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
+  if (
+    !isObj(d) ||
+    !isObj(d["settings"]) ||
+    !date(d["settings"]["examDate"]) ||
+    typeof d["settings"]["name"] !== "string" ||
+    !isObj(d["progress"]) ||
+    !Array.isArray(d["studyDays"]) ||
+    !d["studyDays"].every(date) ||
+    !Array.isArray(d["recent"]) ||
+    !d["recent"].every((x) => typeof x === "string")
+  )
+    return invalid;
+  for (const flags of [d["completed"], d["masteredReqs"]])
+    if (!isObj(flags) || Object.values(flags).some((x) => x !== true)) return invalid;
+  const result = readData(d);
+  if (!result.ok) return result;
+  if (Object.keys(result.data.progress).length !== Object.keys(d["progress"]).length)
+    return invalid;
+  for (const p of Object.values(result.data.progress)) {
+    if (
+      !date(p.due) ||
+      !date(p.lastAt) ||
+      !Number.isSafeInteger(p.stage) ||
+      p.stage < 0 ||
+      p.stage >= INTERVALS.length ||
+      !Number.isSafeInteger(p.attempts) ||
+      !Number.isSafeInteger(p.correct) ||
+      p.attempts < 1 ||
+      p.correct < 0 ||
+      p.correct > p.attempts ||
+      ((p.points !== undefined || p.maxPoints !== undefined) &&
+        (!Number.isSafeInteger(p.points) ||
+          !Number.isSafeInteger(p.maxPoints) ||
+          p.points! < 0 ||
+          p.maxPoints! < 1 ||
+          p.points! > p.maxPoints!))
+    )
+      return invalid;
+  }
+  return result;
 }

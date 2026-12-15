@@ -1,0 +1,87 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Card, ProgressBar } from "@/components/ui-kit";
+import { useAppData } from "@/lib/store";
+import { todayStr, computeStats } from "@/lib/logic";
+import { pageHead } from "@/lib/head";
+export const Route = createFileRoute("/postepy")({
+  component: Stats,
+  head: () => pageHead("Postępy", "Wyniki nauki"),
+});
+function Stats() {
+  const { data } = useAppData(),
+    s = computeStats(data, todayStr());
+  return (
+    <div className="stack">
+      <h1>Postępy</h1>
+      <Card className="space-y-3">
+        <h2>Opanowane wymagania</h2>
+        {s.reqTotal ? (
+          <>
+            <b>
+              {s.reqMastered} / {s.reqTotal} · {Math.round((100 * s.reqMastered) / s.reqTotal)}%
+            </b>
+            <ProgressBar label="Wymagania" value={s.reqMastered} max={s.reqTotal} />
+          </>
+        ) : (
+          <p>Brak wymagań.</p>
+        )}
+        <p className="hint">
+          Wyniki obejmują tylko dostępne lekcje
+          {data.lessons.some((l) => l.demo) ? " wraz z demonstracyjną" : ""}. Pełny zakres matury
+          może być szerszy.
+        </p>
+      </Card>
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          ["Ukończone lekcje", s.lessonsCompleted + " / " + s.lessonsTotal],
+          ["Poprawne odpowiedzi", s.accuracy === null ? "—" : s.accuracy + "%"],
+          ["Opanowane fiszki", s.flashMastered + " / " + s.flashTotal],
+          ["Seria dni nauki", s.streak],
+        ].map(([label, val]) => (
+          <div key={label} className="rounded-3xl bg-secondary p-4">
+            <strong className="text-2xl">{val}</strong>
+            <p className="hint">{label}</p>
+          </div>
+        ))}
+      </div>
+      <p className="hint">
+        Skuteczność obejmuje quiz, prawdę i fałsz, dopasowywanie oraz kolejność. Liczba prób:{" "}
+        {s.attempts}. Serię budujesz, rozwiązując ćwiczenia.
+      </p>
+      {s.modules.length > 0 && <h2>Moduły</h2>}
+      {s.modules.map((m) => (
+        <Card key={m.key} className="space-y-2">
+          <h3>
+            {m.number} · {m.title}
+          </h3>
+          <p className="hint">
+            Lekcje: {m.lessonsCompleted}/{m.lessonsTotal} · Wymagania: {m.reqMastered}/{m.reqTotal}
+          </p>
+          <ProgressBar
+            label={m.reqTotal ? "Wymagania" : "Lekcje"}
+            value={m.reqTotal ? m.reqMastered : m.lessonsCompleted}
+            max={m.reqTotal || m.lessonsTotal}
+          />
+        </Card>
+      ))}
+      <h2>Zadania maturalne</h2>
+      {s.exam.length ? (
+        <Card>
+          <strong>
+            Ostatnie wyniki · {s.examPoints}/{s.examMax} pkt
+          </strong>
+          {s.exam.map((x) => (
+            <details key={x.key} className="mt-4">
+              <summary>
+                {x.topic} · {x.points}/{x.maxPoints} pkt
+              </summary>
+              <p className="hint">{x.prompt}</p>
+            </details>
+          ))}
+        </Card>
+      ) : (
+        <p className="hint">Nie oceniono jeszcze żadnego zadania.</p>
+      )}
+    </div>
+  );
+}

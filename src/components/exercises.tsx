@@ -38,11 +38,18 @@ function Feedback({ ok, title, children }: { ok: boolean; title?: string; childr
         ok ? "border-primary/30 bg-secondary" : "border-destructive/30 bg-destructive/10",
       )}
     >
-      <p className={cn("flex items-center gap-2 font-semibold", ok ? "text-primary" : "text-destructive")}>
+      <p
+        className={cn(
+          "flex items-center gap-2 font-semibold",
+          ok ? "text-primary" : "text-destructive",
+        )}
+      >
         {ok ? <Check className="size-5" aria-hidden /> : <X className="size-5" aria-hidden />}
         {title ?? (ok ? "Dobrze!" : "Niepoprawnie")}
       </p>
-      {children ? <div className="mt-2 space-y-2 text-sm leading-relaxed text-foreground">{children}</div> : null}
+      {children ? (
+        <div className="mt-2 space-y-2 text-sm leading-relaxed text-foreground">{children}</div>
+      ) : null}
     </div>
   );
 }
@@ -64,10 +71,17 @@ export function FlashcardView({ item, onDone }: { item: Flashcard; onDone: DoneF
         <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           {flipped ? "Odpowiedź" : "Pytanie"}
         </span>
-        <span key={flipped ? "b" : "f"} className="text-lg font-medium leading-relaxed animate-in fade-in zoom-in-95">
+        <span
+          key={flipped ? "b" : "f"}
+          className="text-lg font-medium leading-relaxed animate-in fade-in zoom-in-95"
+        >
           {flipped ? item.back : item.front}
         </span>
-        {flipped ? null : <span className="text-sm text-muted-foreground">Dotknij kartę, aby odsłonić odpowiedź</span>}
+        {flipped ? null : (
+          <span className="text-sm text-muted-foreground">
+            Dotknij kartę, aby odsłonić odpowiedź
+          </span>
+        )}
       </button>
       {flipped ? (
         <div className="grid grid-cols-2 gap-3">
@@ -122,7 +136,9 @@ export function QuizView({ item, onDone }: { item: QuizQuestion; onDone: DoneFn 
                 className={cn(
                   "flex size-6 shrink-0 items-center justify-center border-2",
                   multi ? "rounded-md" : "rounded-full",
-                  picked || (checked && right) ? "border-primary bg-primary text-primary-foreground" : "border-border",
+                  picked || (checked && right)
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border",
                   checked && !right && picked && "border-destructive bg-destructive",
                 )}
               >
@@ -177,7 +193,9 @@ export function TrueFalseView({ item, onDone }: { item: TrueFalseItem; onDone: D
         </div>
       ) : (
         <Feedback ok={answer === item.answer}>
-          <p className="font-medium">To stwierdzenie jest {item.answer ? "prawdziwe" : "fałszywe"}.</p>
+          <p className="font-medium">
+            To stwierdzenie jest {item.answer ? "prawdziwe" : "fałszywe"}.
+          </p>
           <p>{item.explanation}</p>
         </Feedback>
       )}
@@ -255,13 +273,24 @@ export function MatchingView({ item, onDone }: { item: MatchingItem; onDone: Don
   return (
     <div className="flex flex-col gap-4">
       <p className={promptClass}>{item.title}</p>
-      <p className="text-sm text-muted-foreground">Dotknij elementu po lewej, a potem pasującego elementu po prawej.</p>
+      <p className="text-sm text-muted-foreground">
+        Dotknij elementu po lewej, a potem pasującego elementu po prawej.
+      </p>
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="flex flex-col gap-2.5">{lefts.map((i) => cell("l", i, item.pairs[i]?.left ?? ""))}</div>
-        <div className="flex flex-col gap-2.5">{rights.map((i) => cell("r", i, item.pairs[i]?.right ?? ""))}</div>
+        <div className="flex flex-col gap-2.5">
+          {lefts.map((i) => cell("l", i, item.pairs[i]?.left ?? ""))}
+        </div>
+        <div className="flex flex-col gap-2.5">
+          {rights.map((i) => cell("r", i, item.pairs[i]?.right ?? ""))}
+        </div>
       </div>
       {finished ? (
-        <Feedback ok={mistakes === 0} title={mistakes === 0 ? "Wszystko dopasowane bez pomyłek!" : `Dopasowane, pomyłki: ${mistakes}`}>
+        <Feedback
+          ok={mistakes === 0}
+          title={
+            mistakes === 0 ? "Wszystko dopasowane bez pomyłek!" : `Dopasowane, pomyłki: ${mistakes}`
+          }
+        >
           {item.explanation ? <p>{item.explanation}</p> : null}
         </Feedback>
       ) : null}
@@ -307,7 +336,9 @@ export function MemoryView({ item, onDone }: { item: MemoryItem; onDone: DoneFn 
   return (
     <div className="flex flex-col gap-4">
       <p className={promptClass}>{item.title}</p>
-      <p className="text-sm text-muted-foreground">Odkrywaj po dwie karty i łącz pojęcia z definicjami. Ruchy: {moves}</p>
+      <p className="text-sm text-muted-foreground">
+        Odkrywaj po dwie karty i łącz pojęcia z definicjami. Ruchy: {moves}
+      </p>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {cards.map((c, i) => {
           const done = matched.includes(c.pair);
@@ -332,7 +363,10 @@ export function MemoryView({ item, onDone }: { item: MemoryItem; onDone: DoneFn 
         })}
       </div>
       {finished ? (
-        <Feedback ok title={`Wszystkie pary odnalezione w ${moves} ${plural(moves, "ruchu", "ruchach", "ruchach")}`} />
+        <Feedback
+          ok
+          title={`Wszystkie pary odnalezione w ${moves} ${plural(moves, "ruchu", "ruchach", "ruchach")}`}
+        />
       ) : null}
     </div>
   );
@@ -366,7 +400,9 @@ export function OrderingView({ item, onDone }: { item: OrderingItem; onDone: Don
   return (
     <div className="flex flex-col gap-4">
       <p className={promptClass}>{item.title}</p>
-      <p className="text-sm text-muted-foreground">Przesuwaj etapy strzałkami, aż ułożą się we właściwej kolejności.</p>
+      <p className="text-sm text-muted-foreground">
+        Przesuwaj etapy strzałkami, aż ułożą się we właściwej kolejności.
+      </p>
       <ol className="flex flex-col gap-2.5">
         {order.map((step, pos) => (
           <li
@@ -374,7 +410,10 @@ export function OrderingView({ item, onDone }: { item: OrderingItem; onDone: Don
             className={cn(
               "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-2.5 pl-4 transition-colors",
               !checked && "border-border",
-              checked && (rowOk(pos) ? "border-primary bg-secondary" : "border-destructive bg-destructive/10"),
+              checked &&
+                (rowOk(pos)
+                  ? "border-primary bg-secondary"
+                  : "border-destructive bg-destructive/10"),
             )}
           >
             <span className="font-display text-lg font-semibold text-primary">{pos + 1}</span>
@@ -497,7 +536,9 @@ export function ExamView({ item, onDone }: { item: ExamTask; onDone: DoneFn }) {
                   }}
                   className={cn(
                     "flex size-14 items-center justify-center rounded-2xl border text-lg font-semibold transition-colors",
-                    points === p ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card",
+                    points === p
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card",
                     points !== null && points !== p && "opacity-40",
                   )}
                 >
@@ -514,7 +555,9 @@ export function ExamView({ item, onDone }: { item: ExamTask; onDone: DoneFn }) {
           </div>
         </>
       ) : (
-        <Button onClick={() => setRevealed(true)}>Pokaż wzorcową odpowiedź</Button>
+        <Button disabled={!answer.trim()} onClick={() => setRevealed(true)}>
+          Pokaż wzorcową odpowiedź
+        </Button>
       )}
     </div>
   );

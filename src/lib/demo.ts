@@ -52,14 +52,24 @@ export const DEMO_FILE: ImportFile = {
             "Dyfuzja ułatwiona: glukoza przez białka nośnikowe, jony przez kanały jonowe.",
             "Transport aktywny: pompa sodowo-potasowa.",
           ],
-          keyPoints: ["Pompa sodowo-potasowa usuwa z komórki 3 jony Na⁺ i wprowadza do niej 2 jony K⁺."],
+          keyPoints: [
+            "Pompa sodowo-potasowa usuwa z komórki 3 jony Na⁺ i wprowadza do niej 2 jony K⁺.",
+          ],
         },
         {
           heading: "Osmoza",
           body: "Osmoza to dyfuzja wody przez błonę półprzepuszczalną z roztworu o niższym stężeniu substancji rozpuszczonych do roztworu o wyższym stężeniu.",
           definitions: [
-            { term: "Roztwór hipotoniczny", definition: "Roztwór o niższym stężeniu substancji osmotycznie czynnych niż wnętrze komórki." },
-            { term: "Roztwór hipertoniczny", definition: "Roztwór o wyższym stężeniu substancji osmotycznie czynnych niż wnętrze komórki." },
+            {
+              term: "Roztwór hipotoniczny",
+              definition:
+                "Roztwór o niższym stężeniu substancji osmotycznie czynnych niż wnętrze komórki.",
+            },
+            {
+              term: "Roztwór hipertoniczny",
+              definition:
+                "Roztwór o wyższym stężeniu substancji osmotycznie czynnych niż wnętrze komórki.",
+            },
           ],
           keyPoints: [
             "Komórka zwierzęca w roztworze hipotonicznym pęcznieje i może pęknąć.",
@@ -118,7 +128,8 @@ export const DEMO_FILE: ImportFile = {
           id: "q3",
           requirementId: "w2",
           type: "multiple",
-          question: "Które cząsteczki przenikają przez dwuwarstwę lipidową na drodze dyfuzji prostej?",
+          question:
+            "Które cząsteczki przenikają przez dwuwarstwę lipidową na drodze dyfuzji prostej?",
           options: ["Tlen (O₂)", "Dwutlenek węgla (CO₂)", "Jony sodu (Na⁺)", "Glukoza"],
           correct: [0, 1],
           explanation:
@@ -129,14 +140,17 @@ export const DEMO_FILE: ImportFile = {
         {
           id: "pf1",
           requirementId: "w2",
-          statement: "Dyfuzja ułatwiona zachodzi zgodnie z gradientem stężeń i nie wymaga nakładu energii.",
+          statement:
+            "Dyfuzja ułatwiona zachodzi zgodnie z gradientem stężeń i nie wymaga nakładu energii.",
           answer: true,
-          explanation: "To rodzaj transportu biernego – wymaga białek kanałowych lub nośnikowych, ale nie energii.",
+          explanation:
+            "To rodzaj transportu biernego – wymaga białek kanałowych lub nośnikowych, ale nie energii.",
         },
         {
           id: "pf2",
           requirementId: "w2",
-          statement: "Pompa sodowo-potasowa transportuje 3 jony K⁺ na zewnątrz komórki i 2 jony Na⁺ do jej wnętrza.",
+          statement:
+            "Pompa sodowo-potasowa transportuje 3 jony K⁺ na zewnątrz komórki i 2 jony Na⁺ do jej wnętrza.",
           answer: false,
           explanation: "Jest odwrotnie: pompa usuwa z komórki 3 jony Na⁺ i wprowadza 2 jony K⁺.",
         },
@@ -154,12 +168,25 @@ export const DEMO_FILE: ImportFile = {
           requirementId: "w2",
           title: "Połącz rodzaj transportu z jego opisem",
           pairs: [
-            { left: "Dyfuzja prosta", right: "Przenikanie małych, niepolarnych cząsteczek bezpośrednio przez dwuwarstwę" },
-            { left: "Dyfuzja ułatwiona", right: "Transport zgodny z gradientem z udziałem białek błonowych" },
-            { left: "Transport aktywny", right: "Transport wbrew gradientowi stężeń z nakładem energii" },
-            { left: "Endocytoza", right: "Pobieranie substancji w pęcherzykach tworzonych z błony" },
+            {
+              left: "Dyfuzja prosta",
+              right: "Przenikanie małych, niepolarnych cząsteczek bezpośrednio przez dwuwarstwę",
+            },
+            {
+              left: "Dyfuzja ułatwiona",
+              right: "Transport zgodny z gradientem z udziałem białek błonowych",
+            },
+            {
+              left: "Transport aktywny",
+              right: "Transport wbrew gradientowi stężeń z nakładem energii",
+            },
+            {
+              left: "Endocytoza",
+              right: "Pobieranie substancji w pęcherzykach tworzonych z błony",
+            },
           ],
-          explanation: "Kryteria podziału to kierunek względem gradientu stężeń, udział białek i nakład energii.",
+          explanation:
+            "Kryteria podziału to kierunek względem gradientu stężeń, udział białek i nakład energii.",
         },
       ],
       memory: [
@@ -171,7 +198,10 @@ export const DEMO_FILE: ImportFile = {
             { term: "Osmoza", definition: "Dyfuzja wody przez błonę półprzepuszczalną" },
             { term: "Plazmoliza", definition: "Odstawanie protoplastu od ściany komórkowej" },
             { term: "Akwaporyny", definition: "Białka kanałowe ułatwiające transport wody" },
-            { term: "Egzocytoza", definition: "Wydzielanie substancji przez fuzję pęcherzyka z błoną" },
+            {
+              term: "Egzocytoza",
+              definition: "Wydzielanie substancji przez fuzję pęcherzyka z błoną",
+            },
           ],
         },
       ],
@@ -224,8 +254,9 @@ export const FORMAT_DOC = [
   "Przekaż go ChatGPT razem z materiałem z kursu BIOPola i poproś o przygotowanie lekcji dokładnie w tym formacie.",
   "",
   "## Zasady ogólne",
+  "- Użyj wymagań z https://kurs.biopola.pl/storage/wymagania-cke.pdf zgodnie z dostarczonym materiałem. Nie kopiuj oznaczenia demo. Nie używaj :: ani nazw właściwości Object.prototype w identyfikatorach.",
   "",
-  "- Plik to jeden obiekt JSON: `{ \"schemaVersion\": 1, \"lessons\": [ ... ] }`.",
+  '- Plik to jeden obiekt JSON: `{ "schemaVersion": 1, "lessons": [ ... ] }`.',
   "- `lessons` może zawierać jedną albo wiele lekcji.",
   "- Odpowiedź ma zawierać wyłącznie poprawny JSON, bez komentarzy.",
   "- Każda lekcja, każde wymaganie i każde ćwiczenie ma pole `id`. Identyfikatory lekcji muszą być unikalne w całej aplikacji, a identyfikatory wymagań i ćwiczeń – unikalne w obrębie lekcji.",
@@ -256,7 +287,7 @@ export const FORMAT_DOC = [
   "",
   "- **`flashcards`**: `{ id, front, back, requirementId? }`",
   "- **`quiz`**: `{ id, question, type, options, correct, explanation, requirementId? }`",
-  "  - `type`: `\"single\"` (jedna odpowiedź) albo `\"multiple\"` (kilka odpowiedzi).",
+  '  - `type`: `"single"` (jedna odpowiedź) albo `"multiple"` (kilka odpowiedzi).',
   "  - `options`: co najmniej 2 teksty.",
   "  - `correct`: lista numerów poprawnych odpowiedzi liczonych od 0, np. `[2]` albo `[0, 3]`.",
   "  - `explanation`: wymagane wyjaśnienie.",
@@ -265,7 +296,7 @@ export const FORMAT_DOC = [
   "- **`memory`**: `{ id, title, pairs, requirementId? }` – `pairs` to co najmniej 2 obiekty `{ term, definition }`. Teksty powinny być krótkie.",
   "- **`ordering`**: `{ id, title, steps, explanation, requirementId? }` – `steps` to co najmniej 2 etapy podane we właściwej kolejności; aplikacja sama je miesza.",
   "- **`examTasks`**: `{ id, prompt, modelAnswer, maxPoints, criteria, explanation, requirementId? }`",
-  "  - `maxPoints`: dodatnia liczba całkowita.",
+  "  - `maxPoints`: liczba całkowita od 1 do 1000.",
   "  - `criteria`: lista kryteriów przyznawania punktów (co najmniej jedno).",
   "",
   "## Kompletny przykład",

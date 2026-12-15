@@ -1,0 +1,122 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { X, CircleCheck } from "lucide-react";
+import { Button, ProgressBar, buttonClass } from "@/components/ui-kit";
+import {
+  FlashcardView,
+  QuizView,
+  TrueFalseView,
+  MemoryView,
+  OrderingView,
+  ExamView,
+  MatchingView,
+  type DoneFn,
+} from "@/components/exercises";
+import { EXERCISE_LABELS, EXERCISE_TYPES, type Entry } from "@/lib/types";
+import { getData, recordResult } from "@/lib/store";
+import { dueEntries, errorEntries, lessonEntries, todayStr } from "@/lib/logic";
+import { pageHead } from "@/lib/head";
+export const Route = createFileRoute("/cwiczenia")({
+  component: Player,
+  head: () => pageHead("Ćwiczenia", "Sesja nauki"),
+  validateSearch: (s) => ({ id: String(s["id"] ?? ""), mode: String(s["mode"] ?? "") }),
+});
+function Player() {
+  const search = Route.useSearch();
+  return <Session key={JSON.stringify(search)} {...search} />;
+}
+function exercise(e: Entry, onDone: DoneFn) {
+  switch (e.type) {
+    case "flashcards":
+      return <FlashcardView item={e.item} onDone={onDone} />;
+    case "quiz":
+      return <QuizView item={e.item} onDone={onDone} />;
+    case "trueFalse":
+      return <TrueFalseView item={e.item} onDone={onDone} />;
+    case "matching":
+      return <MatchingView item={e.item} onDone={onDone} />;
+    case "memory":
+      return <MemoryView item={e.item} onDone={onDone} />;
+    case "ordering":
+      return <OrderingView item={e.item} onDone={onDone} />;
+    case "examTasks":
+      return <ExamView item={e.item} onDone={onDone} />;
+  }
+}
+// Zamrożona kolejka zapobiega przeskakiwaniu pytań po zmianie terminu.
+function Session({ id, mode }: { id: string; mode: string }) {
+  const [queue] = useState(() => {
+    const d = getData();
+    if (mode === "today") return dueEntries(d, todayStr());
+    if (mode === "errors") return errorEntries(d);
+    const l = d.lessons.find((x) => x.id === id),
+      type = EXERCISE_TYPES.find((t) => t === mode);
+    return l && type ? lessonEntries(l, type) : [];
+  });
+  const [index, setIndex] = useState(0),
+    [results, setResults] = useState<boolean[]>([]);
+  const e = queue[index];
+  const next = () => {
+    setIndex(index + 1);
+    window.scrollTo(0, 0);
+  };
+  const exit = id ? { to: "/lekcja" as const, search: { id } } : { to: "/powtorki" as const };
+  if (!e)
+    return (
+      <div className="stack text-center pt-14">
+        <CircleCheck size={50} className="mx-auto text-primary" />
+        <h1>{queue.length ? "Sesja ukończona" : "Brak ćwiczeń"}</h1>
+        {queue.length > 0 && (
+          <p>
+            Opanowane w sesji: {results.filter(Boolean).length} / {results.length}
+          </p>
+        )}
+        <Link {...exit} replace className={buttonClass()}>
+          {id ? "Wróć do lekcji" : "Wróć do powtórek"}
+        </Link>
+        {results.includes(false) && id && (
+          <Link to="/powtorki" className={buttonClass("outline")}>
+            Przejdź do powtórek
+          </Link>
+        )}
+      </div>
+    );
+  const done: DoneFn = (ok, extra) => {
+    if (results.length > index) return;
+    recordResult(e.lesson.id, e.item.id, ok, extra);
+    setResults([...results, ok]);
+    if (e.type === "flashcards") next();
+  };
+  const req = e.lesson.requirements.find((r) => r.id === e.item.requirementId);
+  return (
+    <div className="stack">
+      <div className="row justify-between">
+        <h2>{EXERCISE_LABELS[e.type]}</h2>
+        <span className="ml-auto">
+          {index + 1} / {queue.length}
+        </span>
+        <Link {...exit} replace aria-label="Zakończ sesję" className="stamp">
+          <X />
+        </Link>
+      </div>
+      <ProgressBar value={results.length} max={queue.length} label="Sesja" />
+      <div role="group" key={index} className="stack">
+        <div className="hint">
+          {e.lesson.topic}
+          {req && (
+            <details>
+              <summary>Wymaganie BIOPoli</summary>
+              {req.text}
+            </details>
+          )}
+        </div>
+        {exercise(e, done)}
+        {results.length > index && (
+          <Button className="sticky bottom-4" onClick={next}>
+            {index + 1 === queue.length ? "Podsumowanie" : "Dalej"}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

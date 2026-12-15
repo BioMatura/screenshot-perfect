@@ -17,26 +17,48 @@ const listeners = new Set<() => void>();
 function load() {
   if (loaded) return;
   loaded = true;
+  let saveError = false;
   let data: AppData = { ...emptyData(), lessons: DEMO_FILE.lessons };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const res = readData(JSON.parse(raw) as unknown);
       if (res.ok) data = res.data;
-      else localStorage.setItem(`${KEY}:uszkodzone`, raw);
+      else {
+        saveError = true;
+        localStorage.setItem(`${KEY}:uszkodzone`, raw);
+      }
     }
   } catch {
-    // Brak dostępu do pamięci przeglądarki: aplikacja działa, ale bez zapisu.
+    saveError = true;
   }
-  snap = { ready: true, data, saveError: false };
+  snap = { ready: true, data, saveError };
+}
+
+let today = todayStr();
+let timer: number;
+function refreshDate() {
+  const date = todayStr();
+  if (date === today) return;
+  today = date;
+  snap = { ...snap };
+  listeners.forEach((l) => l());
 }
 
 function subscribe(cb: () => void) {
   load();
   listeners.add(cb);
+  if (listeners.size === 1) {
+    document.addEventListener("visibilitychange", refreshDate);
+    timer = window.setInterval(refreshDate, 60000);
+  }
   // Stan zmienił się między renderem a subskrypcją – React porówna migawki i odświeży widok.
   return () => {
     listeners.delete(cb);
+    if (!listeners.size) {
+      document.removeEventListener("visibilitychange", refreshDate);
+      window.clearInterval(timer);
+    }
   };
 }
 
@@ -122,7 +144,12 @@ export function restoreBackup(data: AppData) {
 
 export function backupJson(): string {
   return JSON.stringify(
-    { kind: "biomatura-backup", schemaVersion: 1, exportedAt: new Date().toISOString(), data: getData() },
+    {
+      kind: "biomatura-backup",
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      data: getData(),
+    },
     null,
     2,
   );
