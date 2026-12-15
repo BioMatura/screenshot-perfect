@@ -1,0 +1,129 @@
+// Jedyny magazyn danych aplikacji: stan w pamięci + zapis do localStorage (brak backendu).
+import { useSyncExternalStore } from "react";
+import { DEMO_FILE } from "./demo";
+import { itemKey, mergeLessons, nextProgress, prune, todayStr, type ConflictMode } from "./logic";
+import { emptyData, type AppData, type Lesson } from "./types";
+import { readData } from "./validate";
+
+const KEY = "biomatura:v1";
+
+type Snapshot = { ready: boolean; data: AppData; saveError: boolean };
+
+const SERVER: Snapshot = { ready: false, data: emptyData(), saveError: false };
+let snap: Snapshot = SERVER;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function load() {
+  if (loaded) return;
+  loaded = true;
+  let data: AppData = { ...emptyData(), lessons: DEMO_FILE.lessons };
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const res = readData(JSON.parse(raw) as unknown);
+      if (res.ok) data = res.data;
+      else localStorage.setItem(`${KEY}:uszkodzone`, raw);
+    }
+  } catch {
+    // Brak dostępu do pamięci przeglądarki: aplikacja działa, ale bez zapisu.
+  }
+  snap = { ready: true, data, saveError: false };
+}
+
+function subscribe(cb: () => void) {
+  load();
+  listeners.add(cb);
+  // Stan zmienił się między renderem a subskrypcją – React porówna migawki i odświeży widok.
+  return () => {
+    listeners.delete(cb);
+  };
+}
+
+function setData(fn: (d: AppData) => AppData) {
+  load();
+  const data = fn(snap.data);
+  let saveError = false;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch {
+    saveError = true;
+  }
+  snap = { ready: true, data, saveError };
+  listeners.forEach((l) => l());
+}
+
+export function useAppData(): Snapshot {
+  return useSyncExternalStore(
+    subscribe,
+    () => snap,
+    () => SERVER,
+  );
+}
+
+export function getData(): AppData {
+  load();
+  return snap.data;
+}
+
+export function recordResult(
+  lessonId: string,
+  id: string,
+  ok: boolean,
+  extra?: { points: number; maxPoints: number },
+) {
+  const today = todayStr();
+  const key = itemKey(lessonId, id);
+  setData((d) => ({
+    ...d,
+    progress: { ...d.progress, [key]: nextProgress(d.progress[key], ok, today, extra) },
+    studyDays: d.studyDays.includes(today) ? d.studyDays : [...d.studyDays, today],
+  }));
+}
+
+function toggleFlag(rec: Record<string, true>, key: string): Record<string, true> {
+  const next = { ...rec };
+  if (next[key]) delete next[key];
+  else next[key] = true;
+  return next;
+}
+
+export function toggleRequirement(lessonId: string, reqId: string) {
+  setData((d) => ({ ...d, masteredReqs: toggleFlag(d.masteredReqs, itemKey(lessonId, reqId)) }));
+}
+
+export function toggleCompleted(lessonId: string) {
+  setData((d) => ({ ...d, completed: toggleFlag(d.completed, lessonId) }));
+}
+
+export function touchLesson(lessonId: string) {
+  setData((d) =>
+    d.recent[0] === lessonId
+      ? d
+      : { ...d, recent: [lessonId, ...d.recent.filter((x) => x !== lessonId)].slice(0, 5) },
+  );
+}
+
+export function importLessons(lessons: Lesson[], mode: ConflictMode) {
+  setData((d) => prune({ ...d, lessons: mergeLessons(d.lessons, lessons, mode) }));
+}
+
+export function deleteLesson(lessonId: string) {
+  setData((d) => prune({ ...d, lessons: d.lessons.filter((l) => l.id !== lessonId) }));
+}
+
+export function updateSettings(settings: Partial<AppData["settings"]>) {
+  setData((d) => ({ ...d, settings: { ...d.settings, ...settings } }));
+}
+
+export function restoreBackup(data: AppData) {
+  setData(() => prune(data));
+}
+
+export function backupJson(): string {
+  return JSON.stringify(
+    { kind: "biomatura-backup", schemaVersion: 1, exportedAt: new Date().toISOString(), data: getData() },
+    null,
+    2,
+  );
+}

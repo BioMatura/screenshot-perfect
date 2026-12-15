@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- No backend, auth, AI or network calls: all state lives in `src/lib/store.ts` (in-memory + localStorage, read via `useAppData`). Why: the owner wants a private, local-only app.
+- The store is client-only; `AppShell` renders routes only once the store is ready, so route components may read data and use randomness directly. Why: avoids hydration mismatches from localStorage.
+- Pure rules (review scheduling, import merge, stats) stay in `src/lib/logic.ts` and import validation in `src/lib/validate.ts`, both covered by `src/test/biomatura.test.ts`. Why: these are the rules the owner depends on.
+- One versioned import format (`SCHEMA_VERSION` in `src/lib/types.ts`); the demo lesson in `src/lib/demo.ts` doubles as the downloadable sample and the format doc embeds it. Change types, validator, demo and doc together. Why: the sample must always match the real format.
+- Progress is keyed by `lessonId::itemId`; never renumber or regenerate ids. Why: updating a lesson must keep progress.
+- Exercise UIs are generic views in `src/components/exercises.tsx` driven by imported data and run through the single session route `/cwiczenia`. Why: one player for lessons and reviews.
+- UI copy is Polish; colours come from tokens in `src/styles.css`.
+- Installability is manifest-only (no service worker). Why: PWA skill default; offline was not requested as a must.
