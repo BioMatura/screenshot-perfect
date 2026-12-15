@@ -1,3 +1,4 @@
+import { useOfflineStatus } from "@/lib/offline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Upload,
@@ -98,6 +99,7 @@ function ThemeSwitch() {
 }
 
 function Home() {
+  const offlineStatus = useOfflineStatus();
   const { data } = useAppData();
   const [open, set] = useState(false);
   const { name, examDate } = data.settings;
@@ -229,6 +231,9 @@ function Home() {
         title="Ustawienia"
         description="Imię i data matury są zapisane na tym urządzeniu."
       >
+        <p role="status" className="text-sm rounded-xl bg-secondary px-3 py-2">
+          {offlineStatus}
+        </p>
         <form
           className="stack"
           onSubmit={(e) => {

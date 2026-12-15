@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Sprout, House, Leaf, Repeat, TrendingUp } from "lucide-react";
 import { FocusClock, useClock } from "./FocusClock";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import { dueEntries, todayStr } from "@/lib/logic";
 import { useAppData } from "@/lib/store";
@@ -22,7 +22,8 @@ function Shell({ children }: { children: ReactNode }) {
   const { ready, data, saveError } = useAppData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const focus = pathname.startsWith("/cwiczenia");
-  const due = ready ? dueEntries(data, todayStr()).length : 0;
+  const today = todayStr();
+  const due = useMemo(() => (ready ? dueEntries(data, today).length : 0), [ready, data, today]);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -63,7 +64,7 @@ function Shell({ children }: { children: ReactNode }) {
       {focus ? null : (
         <nav
           aria-label="Główna nawigacja"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
         >
           <div className="mx-auto flex max-w-2xl gap-0 px-1 py-1.5 sm:py-2">
             <Link

@@ -72,7 +72,7 @@ function useClockState() {
         return;
       }
       setAudioOK(soundReady());
-      timeout = window.setTimeout(sync, ((left - 1) % 1000) + 1);
+      timeout = window.setTimeout(sync, document.hidden ? left : ((left - 1) % 1000) + 1);
     }
     sync();
     document.addEventListener("visibilitychange", sync);

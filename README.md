@@ -6,7 +6,9 @@ Prywatny zeszyt do biologii rozszerzonej. Widoki React, TypeScript, Tailwind i T
 
 Użyj Node.js 24 i wykonaj `npm install`, a potem `npm run dev`. Polecenie `npm run build` tworzy statyczny katalog `dist`. Umieść jego zawartość w katalogu głównym hostingu HTTPS. Nawigacja używa fragmentu adresu po znaku #. Starsze pliki szablonu TanStack Start nie uczestniczą w kompilacji aplikacji. Testy uruchom przez `npm test`, a typy sprawdź po kompilacji poleceniem `npx tsc --noEmit`.
 
-Na iPhonie otwórz stronę w Safari, wybierz Udostępnij i Dodaj do ekranu początkowego. Wszystkie gry są w głównym pakiecie. Możesz wyłączyć sieć po otwarciu strony. Ponowne otwarcie lub odświeżenie może wymagać internetu.
+Na iPhonie otwórz stronę w Safari, wybierz Udostępnij i Dodaj do ekranu początkowego. Po pierwszym uruchomieniu online sprawdź w ustawieniach, czy wersja produkcyjna jest gotowa do pracy offline. Nowa wersja aktywuje się po zamknięciu wszystkich kart aplikacji. Usunięcie danych witryny może usunąć również materiały, dlatego pobieraj kopie zapasowe.
+
+Adres kanoniczny, metadane udostępniania i dane strukturalne w `index.html` oraz `public/robots.txt` i `public/sitemap.xml` wskazują na biomatura.vercel.app. Zmień je po przejściu na własną domenę.
 
 ## Nauka
 

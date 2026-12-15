@@ -1,13 +1,12 @@
 export function pageHead(title: string, description: string) {
-  const full = `${title} – BioMatura`;
+  // All hash routes share the public description and canonical URL in index.html.
+  const full =
+    title === "Start" ? "BioMatura – biologia rozszerzona do matury 2027" : `${title} – BioMatura`;
   return {
     meta: [
       { title: full },
-      { name: "description", content: description },
-      { property: "og:title", content: full },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "application-name", content: "BioMatura" },
+      { name: "subject", content: description },
     ],
   };
 }

@@ -1,3 +1,4 @@
+import { prepareOffline } from "./lib/offline";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
 import { getRouter } from "./router";
@@ -9,4 +10,7 @@ declare module "@tanstack/react-router" {
     router: typeof router;
   }
 }
+document.querySelector("title")?.remove();
 createRoot(document.getElementById("root")!).render(<RouterProvider router={router} />);
+
+void prepareOffline();

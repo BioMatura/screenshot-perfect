@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AudioLines,
   Maximize,
   Minimize,
-  ChevronDown,
+  Trees,
   Bell,
   Play,
   Pause,
@@ -15,6 +15,7 @@ import {
   Plus,
   Volume2,
 } from "lucide-react";
+import { setVolume } from "@/lib/clockAudio";
 import { useImmersive } from "@/hooks/useImmersive";
 import { useClock } from "@/components/FocusClock";
 import { Landscape, Grove } from "@/components/Garden";
@@ -31,6 +32,10 @@ export const Route = createFileRoute("/skupienie")({
 function FocusPage() {
   const { f, act, settings, active, time, ms, audioOK, unlock } = useClock();
   const [confirm, setConfirm] = useState(false);
+  const [volume, draftVolume] = useState(f.volume ?? 55);
+  function commitVolume() {
+    if (volume !== (f.volume ?? 55)) settings({ volume });
+  }
   const [minutes, draftMinutes] = useState(f.minutes);
   function setMinutes(value: number) {
     draftMinutes(value);
@@ -41,8 +46,18 @@ function FocusPage() {
     finished = f.timer.state === "finished";
   const { expanded, toggle, fallback } = useImmersive(running);
   const today = todayStr();
-  const total = f.garden.reduce((sum, s) => sum + s.minutes, 0);
-  const daily = f.garden.reduce((sum, s) => (s.day === today ? sum + s.minutes : sum), 0);
+  const [gardenOpen, showGarden] = useState(false);
+  const { total, daily, counts } = useMemo(() => {
+    const counts = plants.map(() => 0);
+    let total = 0,
+      daily = 0;
+    for (const session of f.garden) {
+      total += session.minutes;
+      if (session.day === today) daily += session.minutes;
+      counts[session.plant] = (counts[session.plant] ?? 0) + 1;
+    }
+    return { total, daily, counts };
+  }, [f.garden, today]);
   const progress = 1 - ms / (f.minutes * 60000);
   const choice = active || finished ? f.plant : plant;
   const preview = active || finished ? time : String(minutes).padStart(2, "0") + ":00";
@@ -56,10 +71,15 @@ function FocusPage() {
       className={`zen stack gap-3 max-w-md mx-auto ${expanded ? "immersive" : ""} ${active || finished ? "in-session" : ""}`}
     >
       <header className="row justify-between">
-        <h1 className="text-xl">Skupienie</h1>
-        <span className="ml-auto rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
-          Dziś · {daily} min
-        </span>
+        <h1 className="text-xl whitespace-nowrap">Skupienie</h1>
+        <button
+          className="ml-auto flex whitespace-nowrap items-center gap-1.5 rounded-2xl bg-secondary px-2 min-h-10 text-xs font-semibold"
+          aria-label={`Mój ogród, dzisiaj ${daily} min`}
+          aria-haspopup="dialog"
+          onClick={() => showGarden(true)}
+        >
+          <Trees size={17} /> <span className="hidden min-[360px]:inline">Dziś ·</span> {daily} min
+        </button>
         <button
           type="button"
           className="stamp"
@@ -79,7 +99,7 @@ function FocusPage() {
                 ? "Drzewko rośnie"
                 : active
                   ? "Pauza"
-                  : "Wybierz czas i posadź drzewko"}
+                  : "Czas skupienia"}
           </p>
           <div role="timer" className="clock-digits">
             {preview}
@@ -233,43 +253,57 @@ function FocusPage() {
             min="0"
             max="100"
             aria-label="Głośność tykania"
-            value={f.volume ?? 55}
-            onChange={(event) => settings({ volume: Number(event.target.value) })}
+            value={volume}
+            onChange={(event) => {
+              const value = Number(event.target.value);
+              draftVolume(value);
+              setVolume(value);
+            }}
+            onPointerUp={commitVolume}
+            onPointerCancel={commitVolume}
+            onKeyUp={commitVolume}
+            onBlur={commitVolume}
             className="min-w-0 flex-1 h-9 accent-primary"
           />
-          <span className="tabular-nums">{f.volume ?? 55}%</span>
+          <span className="tabular-nums">{volume}%</span>
         </label>
       )}
-      {!expanded && !active && f.garden.length > 0 && (
-        <details className="group rounded-2xl bg-card border px-3">
-          <summary className="flex items-center min-h-11 gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-            <Sprout size={17} />
-            Mój ogród
-            <span className="ml-auto text-xs">
-              {f.garden.length} szt. · {total} min
-            </span>
-            <ChevronDown size={16} className="group-open:rotate-180" />
-          </summary>
-          <Grove garden={f.garden} />
-          <p className="text-xs text-muted-foreground pb-3">
-            {f.garden.length > 12 ? "Ostatnie 12 drzewek. Łącznie: " : ""}
-            {plants
-              .map((x, i) => x + " " + f.garden.filter((s) => s.plant === i).length)
-              .join(" · ")}
-          </p>
-        </details>
-      )}
+      <Modal
+        open={gardenOpen}
+        onClose={() => showGarden(false)}
+        title="Mój ogród"
+        description={
+          f.garden.length
+            ? `Drzewka: ${f.garden.length} · Łącznie ${total} min · Dzisiaj ${daily} min`
+            : "Po ukończeniu pierwszej sesji pojawi się tu Twoje drzewko."
+        }
+      >
+        {gardenOpen && f.garden.length > 0 && (
+          <>
+            <Grove garden={f.garden} />
+            {f.garden.length > 12 && (
+              <p className="text-center text-xs text-muted-foreground">
+                Widok ostatnich 12 drzewek
+              </p>
+            )}
+            <div className="flex justify-around text-sm">
+              {plants.map((x, i) => (
+                <span key={x}>
+                  {x} · {counts[i]}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+        <Button onClick={() => showGarden(false)}>Wróć do licznika</Button>
+      </Modal>
       {expanded && fallback && !active && (
         <p className="text-xs text-center text-muted-foreground">
           Przeglądarka zachowała swoje paski. Na iPhonie otwórz stronę w Safari i wybierz Udostępnij
           → Dodaj do ekranu początkowego.
         </p>
       )}
-      {!expanded && (
-        <p className="text-xs text-muted-foreground text-center">
-          Po zablokowaniu telefonu dźwięk może się zatrzymać.
-        </p>
-      )}
+
       <Modal
         open={confirm && active}
         onClose={() => setConfirm(false)}
