@@ -181,6 +181,8 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
   const path = useLocation({ select: (l) => l.pathname });
   useLayoutEffect(() => {
     const el = dialog.current!;
+    // Keep mobile browsers from focusing the step picker when the dialog opens.
+    card.current!.autofocus = true;
     el.showModal();
     return () => el.close();
   }, []);
@@ -286,7 +288,11 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
       }}
     >
       <div ref={spot} aria-hidden className="guide-spot" />
-      <section ref={card} className="guide-card rounded-3xl bg-card text-foreground shadow-xl">
+      <section
+        ref={card}
+        tabIndex={-1}
+        className="guide-card outline-none rounded-3xl bg-card text-foreground shadow-xl"
+      >
         <div className="flex items-center justify-between gap-2">
           <div className="flex gap-2 items-center text-primary text-xs font-semibold">
             <span className="grid place-items-center size-9 rounded-xl bg-secondary">
