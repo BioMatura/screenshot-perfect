@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CwiczeniaRouteImport } from './routes/cwiczenia'
+import { Route as FilmyRouteImport } from './routes/filmy'
 import { Route as ImportRouteImport } from './routes/import'
 import { Route as LekcjaRouteImport } from './routes/lekcja'
 import { Route as LekcjeRouteImport } from './routes/lekcje'
@@ -27,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const CwiczeniaRoute = CwiczeniaRouteImport.update({
   id: '/cwiczenia',
   path: '/cwiczenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilmyRoute = FilmyRouteImport.update({
+  id: '/filmy',
+  path: '/filmy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImportRoute = ImportRouteImport.update({
@@ -68,6 +74,7 @@ const WymaganiaRoute = WymaganiaRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cwiczenia': typeof CwiczeniaRoute
+  '/filmy': typeof FilmyRoute
   '/import': typeof ImportRoute
   '/lekcja': typeof LekcjaRoute
   '/lekcje': typeof LekcjeRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cwiczenia': typeof CwiczeniaRoute
+  '/filmy': typeof FilmyRoute
   '/import': typeof ImportRoute
   '/lekcja': typeof LekcjaRoute
   '/lekcje': typeof LekcjeRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cwiczenia': typeof CwiczeniaRoute
+  '/filmy': typeof FilmyRoute
   '/import': typeof ImportRoute
   '/lekcja': typeof LekcjaRoute
   '/lekcje': typeof LekcjeRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/cwiczenia'
+    | '/filmy'
     | '/import'
     | '/lekcja'
     | '/lekcje'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/cwiczenia'
+    | '/filmy'
     | '/import'
     | '/lekcja'
     | '/lekcje'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/cwiczenia'
+    | '/filmy'
     | '/import'
     | '/lekcja'
     | '/lekcje'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CwiczeniaRoute: typeof CwiczeniaRoute
+  FilmyRoute: typeof FilmyRoute
   ImportRoute: typeof ImportRoute
   LekcjaRoute: typeof LekcjaRoute
   LekcjeRoute: typeof LekcjeRoute
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/cwiczenia'
       fullPath: '/cwiczenia'
       preLoaderRoute: typeof CwiczeniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/filmy': {
+      id: '/filmy'
+      path: '/filmy'
+      fullPath: '/filmy'
+      preLoaderRoute: typeof FilmyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/import': {
@@ -218,6 +238,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CwiczeniaRoute: CwiczeniaRoute,
+  FilmyRoute: FilmyRoute,
   ImportRoute: ImportRoute,
   LekcjaRoute: LekcjaRoute,
   LekcjeRoute: LekcjeRoute,

@@ -1,3 +1,5 @@
+import { videos, watchUrl } from "@/lib/videos";
+import { PlayCircle } from "lucide-react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -68,6 +70,12 @@ function Topic() {
   const n = l.notes[page];
   const [category, ...subtitle] = l.topic.split(" • ");
   const done = !!data.completed[id];
+  const film = videos.find((v) =>
+    l.id
+      .toLowerCase()
+      .split("::")
+      .some((part) => part.endsWith("-" + v.id.toLowerCase()) || part === v.id.toLowerCase()),
+  );
   return (
     <div className="stack gap-2.5">
       <div className="flex items-center justify-between">
@@ -98,6 +106,17 @@ function Topic() {
           {subtitle.join(" • ") || l.topic}
         </h1>
       </div>
+      {film && (
+        <a
+          href={watchUrl(film.id)}
+          target="_blank"
+          rel="noreferrer"
+          className="plain text-sm bg-secondary rounded-xl px-3"
+        >
+          <PlayCircle size={17} />
+          Obejrzyj lekcję · {film.duration}
+        </a>
+      )}
       {(kinds.length > 0 || l.notes.length > 0) && (
         <section
           aria-label="Materiały i ćwiczenia"
@@ -130,10 +149,7 @@ function Topic() {
         </section>
       )}
       {!!l.requirements.length && (
-        <section
-          aria-label="Wymagania"
-          className="rounded-2xl border bg-card px-3.5 pt-3 pb-1"
-        >
+        <section aria-label="Wymagania" className="rounded-2xl border bg-card px-3.5 pt-3 pb-1">
           <div className="flex items-center justify-between gap-2 mb-2">
             <h2 className="flex items-center gap-2 text-base">
               <Target className="text-primary" size={19} />

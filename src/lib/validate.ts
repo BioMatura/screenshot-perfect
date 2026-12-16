@@ -339,6 +339,14 @@ function readProgress(raw: unknown): Record<string, ItemProgress> {
   return out;
 }
 
+function validVideoNotes(value: unknown): value is Record<string, string> {
+  return (
+    isObj(value) &&
+    Object.entries(value).every(
+      ([id, note]) => /^[A-Za-z0-9_-]{11}$/.test(id) && typeof note === "string",
+    )
+  );
+}
 const flags = (raw: unknown): Record<string, true> =>
   isObj(raw)
     ? Object.fromEntries(
@@ -364,6 +372,7 @@ export function readData(raw: unknown): BackupResult {
       lessons,
       ...(validFocus(raw["focus"]) ? { focus: raw["focus"] } : {}),
       progress: readProgress(raw["progress"]),
+      ...(validVideoNotes(raw["videoNotes"]) ? { videoNotes: raw["videoNotes"] } : {}),
       ...(raw["planDone"] !== undefined ? { planDone: flags(raw["planDone"]) } : {}),
       masteredReqs: flags(raw["masteredReqs"]),
       completed: flags(raw["completed"]),
@@ -404,6 +413,7 @@ export function parseBackup(text: string): BackupResult {
     typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
   if (
     !isObj(d) ||
+    (d["videoNotes"] !== undefined && !validVideoNotes(d["videoNotes"])) ||
     (d["planDone"] !== undefined &&
       (!isObj(d["planDone"]) || Object.values(d["planDone"]).some((x) => x !== true))) ||
     (d["focus"] !== undefined && !validFocus(d["focus"])) ||

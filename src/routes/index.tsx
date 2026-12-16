@@ -4,6 +4,7 @@ import { useOfflineStatus } from "@/lib/offline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ListChecks,
+  PlayCircle,
   Upload,
   Archive,
   BookOpen,
@@ -168,17 +169,24 @@ function Home() {
           </Link>
         </div>
       </section>
-      <Link
-        to="/wymagania"
-        className="flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-secondary px-3 py-3 text-sm font-semibold"
-      >
-        <ListChecks className="text-primary shrink-0" size={20} />
-        Wymagania
-        <span className="ml-auto rounded-full bg-card px-2 py-1 text-xs tabular-nums">
-          {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
-        </span>
-        <ChevronRight className="shrink-0" size={16} />
-      </Link>
+      <div className="grid grid-cols-[1.4fr_1fr] gap-2 text-sm font-semibold">
+        <Link
+          to="/wymagania"
+          className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
+        >
+          <ListChecks className="text-primary shrink-0" size={17} /> Wymagania
+          <span className="text-xs tabular-nums">
+            {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
+          </span>
+        </Link>
+        <Link
+          to="/filmy"
+          className="flex items-center justify-center gap-2 rounded-2xl border bg-card min-h-12"
+        >
+          <PlayCircle size={19} className="text-primary" />
+          Filmy
+        </Link>
+      </div>
       {recent.length > 0 && (
         <section>
           <div className="row justify-between">

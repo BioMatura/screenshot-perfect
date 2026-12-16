@@ -1,3 +1,5 @@
+import { filmsFor } from "@/lib/videos";
+import { PlayCircle } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown, ExternalLink, BookOpen, Check, Bookmark, ArrowRight } from "lucide-react";
@@ -186,6 +188,8 @@ function Requirements() {
                   )}
                   {visible.map((s) => {
                     const id = s.items[0]!.id;
+                    const topic = Number(id.split("-")[1]);
+                    const filmCount = filmsFor(topic).length;
                     const show =
                       selected === id || (!!search && visible.length === 1 && selected === null);
                     const n = s.items.filter((g) => done[g.id]).length;
@@ -206,6 +210,16 @@ function Requirements() {
                         {show && (
                           <>
                             <div className="flex flex-wrap gap-3 items-center text-xs text-primary">
+                              {filmCount > 0 && (
+                                <Link
+                                  to="/filmy"
+                                  search={{ dzial: topic }}
+                                  className="plain text-xs rounded-xl bg-secondary px-2"
+                                >
+                                  <PlayCircle size={16} />
+                                  Filmy ({filmCount})
+                                </Link>
+                              )}
                               {[...new Set(s.items.map((g) => g.page))].map((page) => (
                                 <a
                                   key={page}

@@ -162,3 +162,12 @@ export function saveFocus(focus: import("./focus").Focus) {
 export function togglePlan(id: string) {
   setData((d) => ({ ...d, planDone: toggleFlag(d.planDone ?? {}, id) }));
 }
+
+export function saveVideoNote(id: string, text: string) {
+  setData((d) => {
+    const videoNotes = { ...d.videoNotes };
+    if (text.trim()) videoNotes[id] = text;
+    else delete videoNotes[id];
+    return { ...d, videoNotes };
+  });
+}

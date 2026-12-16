@@ -1,3 +1,4 @@
+import { PlayCircle, ChevronRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Catalog, ImportLink } from "@/components/catalog";
@@ -24,6 +25,14 @@ function Lessons() {
           Wymagania
         </Link>
       </div>
+      <Link
+        to="/filmy"
+        className="flex items-center gap-2 rounded-2xl bg-secondary px-3 py-3 text-sm font-semibold"
+      >
+        <PlayCircle className="text-primary" size={20} />
+        Filmy i notatki · @aniodbiologii
+        <ChevronRight className="ml-auto" size={16} />
+      </Link>
       <input
         className="field"
         type="search"
