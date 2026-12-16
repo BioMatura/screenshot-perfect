@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import { useState, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { Copy, ExternalLink, FileInput, Sparkles } from "lucide-react";
@@ -6,12 +7,14 @@ import { lessonPrompt } from "@/lib/lessonPrompt";
 import type { Film } from "@/lib/videos";
 
 export function LessonAssistant({ film, topic }: { film: Film; topic: number }) {
+  const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [status, setStatus] = useState<"copying" | "copied" | "manual">("copying");
   const [preview, setPreview] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   async function copy() {
     const text = prompt || lessonPrompt(film, topic);
+    setOpen(true);
     setPrompt(text);
     setStatus("copying");
     try {
@@ -30,17 +33,19 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
         aria-haspopup="dialog"
         aria-label={"Utwórz lekcję · " + film.title}
         data-guide="assistant"
-        onClick={() => void copy()}
+        onClick={() => {
+          setPreview(false);
+          void copy();
+        }}
       >
         <Sparkles size={15} />
         Lekcja
       </button>
       {prompt && (
         <Modal
-          open
+          open={open}
           onClose={() => {
-            setPrompt("");
-            setPreview(false);
+            setOpen(false);
           }}
           title="Utwórz lekcję"
           description={film.title}
@@ -65,7 +70,7 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
               Kopiuj
             </button>
           </div>
-          {preview && (
+          <Reveal open={preview}>
             <textarea
               ref={input}
               readOnly
@@ -75,7 +80,7 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
               onFocus={(e) => e.currentTarget.select()}
               onClick={(e) => e.currentTarget.select()}
             />
-          )}
+          </Reveal>
           <p className="text-sm">
             1. Wklej polecenie do czatu i wyślij. Jeśli czat poprosi, dodaj transkrypcję filmu.
           </p>
@@ -110,8 +115,7 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
           <button
             className="plain justify-center"
             onClick={() => {
-              setPrompt("");
-              setPreview(false);
+              setOpen(false);
             }}
           >
             Zamknij

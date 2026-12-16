@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import { Dial } from "@/components/Dial";
 import { Emoji } from "@/components/Emoji";
 import { PlantPicker } from "@/components/PlantPicker";
@@ -256,7 +257,7 @@ function FocusPage() {
           Dotknij, aby wznowić dźwięk
         </button>
       )}
-      {f.ticking && (
+      <Reveal open={f.ticking}>
         <div className="volume flex gap-2 items-center text-xs font-medium">
           {volume === 0 ? (
             <button
@@ -299,7 +300,7 @@ function FocusPage() {
           />
           <span className="tabular-nums">{volume}%</span>
         </div>
-      )}
+      </Reveal>
       <Modal
         open={gardenOpen}
         onClose={() => showGarden(false)}
@@ -310,7 +311,7 @@ function FocusPage() {
             : "Po ukończeniu pierwszej sesji pojawi się tu Twoje drzewko."
         }
       >
-        {gardenOpen && f.garden.length > 0 && (
+        {f.garden.length > 0 && (
           <>
             <Grove garden={f.garden} />
             {f.garden.length > 12 && (

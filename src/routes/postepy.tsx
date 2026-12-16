@@ -1,3 +1,4 @@
+import { Disclosure } from "@/components/Reveal";
 import { Emoji } from "@/components/Emoji";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, ProgressBar } from "@/components/ui-kit";
@@ -84,12 +85,17 @@ function Stats() {
             Ostatnie wyniki · {s.examPoints}/{s.examMax} pkt
           </strong>
           {s.exam.map((x) => (
-            <details key={x.key} className="mt-4">
-              <summary>
-                {x.topic} · {x.points}/{x.maxPoints} pkt
-              </summary>
+            <Disclosure
+              key={x.key}
+              className="mt-4"
+              label={
+                <>
+                  {x.topic} · {x.points}/{x.maxPoints} pkt
+                </>
+              }
+            >
               <p className="hint">{x.prompt}</p>
-            </details>
+            </Disclosure>
           ))}
         </Card>
       ) : (

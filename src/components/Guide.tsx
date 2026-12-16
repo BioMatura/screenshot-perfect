@@ -132,9 +132,19 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
     const dest = steps[next];
     setBusy(true);
     try {
+      const el = dialog.current;
+      if (!dest && el?.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        await el
+          .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 145, fill: "forwards" })
+          .finished.catch(() => {});
+      }
       if ((dest?.page ?? "/") !== path) {
         if (dest?.page === "/filmy")
-          await navigate({ to: "/filmy", search: { dzial: 21 }, replace: true });
+          await navigate({
+            to: "/filmy",
+            search: { dzial: 21 },
+            replace: true,
+          });
         else await navigate({ to: dest?.page ?? "/", replace: true });
       }
       if (dest) setIndex(next);
@@ -243,7 +253,7 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
             />
           ))}
         </div>
-        <div aria-live="polite" aria-atomic="true">
+        <div key={index} aria-live="polite" aria-atomic="true">
           <h2 className="text-lg mt-3">{step.title}</h2>
           <p className="text-sm leading-snug my-2">
             {active && step.target === "clock"

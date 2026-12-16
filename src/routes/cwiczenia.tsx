@@ -1,3 +1,4 @@
+import { Disclosure } from "@/components/Reveal";
 import { Emoji, ExerciseEmoji } from "@/components/Emoji";
 import { ExerciseClock } from "@/components/FocusClock";
 import { createFileRoute, Link, useRouter, useCanGoBack } from "@tanstack/react-router";
@@ -143,12 +144,7 @@ function Session({ id, mode }: { id: string; mode: string }) {
         )}
         <div className="hint">
           {e.lesson.topic}
-          {req && (
-            <details>
-              <summary>Wymaganie BIOPoli</summary>
-              {req.text}
-            </details>
-          )}
+          {req && <Disclosure label={<>Wymaganie BIOPoli</>}>{req.text}</Disclosure>}
         </div>
         {exercise(e, done)}
         {results.length > index && (

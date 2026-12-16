@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/Reveal";
 import { LessonAssistant } from "@/components/LessonAssistant";
 import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
@@ -164,7 +165,9 @@ function Films({ initial }: { initial: number | undefined }) {
           </button>
           <LessonAssistant film={v} topic={topic} />
         </div>
-        {note === v.id && <Notes film={v} />}
+        <Reveal open={note === v.id}>
+          <Notes film={v} />
+        </Reveal>
       </div>
     );
   }
@@ -263,8 +266,8 @@ function Films({ initial }: { initial: number | undefined }) {
                 <ChevronDown size={16} className={show ? "rotate-180" : ""} />
               </button>
             )}
-            {show &&
-              r.parts.map((t) => (
+            <Reveal open={show}>
+              {r.parts.map((t) => (
                 <div key={t.num} className="px-3">
                   <h2 className="rounded-xl bg-secondary text-sm px-3 py-2 my-1">
                     {initial
@@ -298,10 +301,12 @@ function Films({ initial }: { initial: number | undefined }) {
                       />
                     </button>
                   )}
-                  {(!t.fold || expanded.includes(t.num)) &&
-                    t.extras.map((v) => renderFilm(v, t.num))}
+                  <Reveal open={!t.fold || expanded.includes(t.num)}>
+                    {t.extras.map((v) => renderFilm(v, t.num))}
+                  </Reveal>
                 </div>
               ))}
+            </Reveal>
           </section>
         );
       })}

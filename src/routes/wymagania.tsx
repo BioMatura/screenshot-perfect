@@ -1,3 +1,4 @@
+import { Disclosure, Reveal } from "@/components/Reveal";
 import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
 import { filmsFor } from "@/lib/videos";
@@ -179,13 +180,18 @@ function Requirements() {
                 </span>
                 <ChevronDown size={16} className={expanded ? "rotate-180" : ""} />
               </button>
-              {expanded && (
+              <Reveal open={expanded}>
                 <div className="px-3">
                   {lessons.length > 0 && (
-                    <details className="rounded-xl bg-secondary px-3 mb-2">
-                      <summary className="text-xs font-semibold py-3 cursor-pointer">
-                        Lekcje z modułu {number} ({lessons.length})
-                      </summary>
+                    <Disclosure
+                      className="rounded-xl bg-secondary px-3 mb-2"
+                      summaryClass="text-xs font-semibold py-3"
+                      label={
+                        <>
+                          Lekcje z modułu {number} ({lessons.length})
+                        </>
+                      }
+                    >
                       {lessons.map((l) => (
                         <Link
                           className="flex gap-2 items-center text-sm font-medium min-h-11 py-1 text-primary"
@@ -197,7 +203,7 @@ function Requirements() {
                           {l.topic}
                         </Link>
                       ))}
-                    </details>
+                    </Disclosure>
                   )}
                   {visible.map((s) => {
                     const id = s.items[0]!.id;
@@ -224,59 +230,57 @@ function Requirements() {
                           </span>
                           <ChevronDown size={15} className={show ? "rotate-180" : ""} />
                         </button>
-                        {show && (
-                          <>
-                            <div className="flex flex-wrap gap-3 items-center text-xs text-primary">
-                              {filmCount > 0 && (
-                                <Link
-                                  to="/filmy"
-                                  search={{ dzial: topic }}
-                                  className="plain text-xs rounded-xl bg-secondary px-2"
-                                >
-                                  <PlayCircle size={16} />
-                                  Filmy ({filmCount})
-                                </Link>
-                              )}
-                              {[...new Set(s.items.map((g) => g.page))].map((page) => (
-                                <a
-                                  key={page}
-                                  className="plain text-xs"
-                                  href={source + "#page=" + page}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  PDF · s. {page}
-                                  <ExternalLink size={13} />
-                                </a>
-                              ))}
-                            </div>
-                            {s.matches.map((g) => (
-                              <label
-                                key={g.id}
-                                className={`flex gap-2 px-2 py-3 items-start min-h-12 cursor-pointer border-t ${done[g.id] ? "bg-secondary/60 text-primary" : ""}`}
+                        <Reveal open={show}>
+                          <div className="flex flex-wrap gap-3 items-center text-xs text-primary">
+                            {filmCount > 0 && (
+                              <Link
+                                to="/filmy"
+                                search={{ dzial: topic }}
+                                className="plain text-xs rounded-xl bg-secondary px-2"
                               >
-                                <input
-                                  type="checkbox"
-                                  className="size-5 shrink-0 accent-primary"
-                                  checked={!!done[g.id]}
-                                  onChange={() => {
-                                    togglePlan(g.id);
-                                    choose(id);
-                                  }}
-                                />
-                                <span className="text-xs mt-0.5 text-muted-foreground tabular-nums">
-                                  {s.items.indexOf(g) + 1}.
-                                </span>
-                                <span className="flex-1 text-sm leading-relaxed">{g.text}</span>
-                              </label>
+                                <PlayCircle size={16} />
+                                Filmy ({filmCount})
+                              </Link>
+                            )}
+                            {[...new Set(s.items.map((g) => g.page))].map((page) => (
+                              <a
+                                key={page}
+                                className="plain text-xs"
+                                href={source + "#page=" + page}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                PDF · s. {page}
+                                <ExternalLink size={13} />
+                              </a>
                             ))}
-                          </>
-                        )}
+                          </div>
+                          {s.matches.map((g) => (
+                            <label
+                              key={g.id}
+                              className={`flex gap-2 px-2 py-3 items-start min-h-12 cursor-pointer border-t ${done[g.id] ? "bg-secondary/60 text-primary" : ""}`}
+                            >
+                              <input
+                                type="checkbox"
+                                className="size-5 shrink-0 accent-primary"
+                                checked={!!done[g.id]}
+                                onChange={() => {
+                                  togglePlan(g.id);
+                                  choose(id);
+                                }}
+                              />
+                              <span className="text-xs mt-0.5 text-muted-foreground tabular-nums">
+                                {s.items.indexOf(g) + 1}.
+                              </span>
+                              <span className="flex-1 text-sm leading-relaxed">{g.text}</span>
+                            </label>
+                          ))}
+                        </Reveal>
                       </div>
                     );
                   })}
                 </div>
-              )}
+              </Reveal>
             </section>
           );
         })}

@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { memo, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -64,6 +64,13 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   return <h2 className="mb-3 font-display text-xl font-semibold text-foreground">{children}</h2>;
 }
 
+// Dialog stays mounted for the exit animation. Keep its last visible content
+// even when the caller clears a pending import or confirmation on close.
+const SheetBody = memo(
+  ({ children }: { open: boolean; children: ReactNode }) => <>{children}</>,
+  (_, next) => !next.open,
+);
+
 export function Modal({
   open,
   onClose,
@@ -87,15 +94,17 @@ export function Modal({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs data-[state=open]:animate-in data-[state=open]:fade-in" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-6 sm:bottom-6 sm:rounded-3xl">
-          <Dialog.Title className="font-display text-xl font-semibold">{title}</Dialog.Title>
-          <Dialog.Description
-            className={hideDescription ? "sr-only" : "mt-2 text-sm text-muted-foreground"}
-          >
-            {description}
-          </Dialog.Description>
-          <div className="mt-5 flex flex-col gap-3">{children}</div>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 modal-shade" />
+        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl modal-sheet sm:bottom-6 sm:rounded-3xl">
+          <SheetBody open={open}>
+            <Dialog.Title className="font-display text-xl font-semibold">{title}</Dialog.Title>
+            <Dialog.Description
+              className={hideDescription ? "sr-only" : "mt-2 text-sm text-muted-foreground"}
+            >
+              {description}
+            </Dialog.Description>
+            <div className="mt-5 flex flex-col gap-3">{children}</div>
+          </SheetBody>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

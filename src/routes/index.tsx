@@ -1,3 +1,4 @@
+import { Disclosure } from "@/components/Reveal";
 import { StartGuide } from "@/lib/guide";
 import { Compass } from "lucide-react";
 import { AppearanceButton } from "@/components/Appearance";
@@ -10,7 +11,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Upload,
   Archive,
-  ChevronDown,
   ChevronRight,
   Settings2,
   Moon,
@@ -234,21 +234,26 @@ function Home() {
         <h2 className="text-lg col-span-full">Moje moduły</h2>
         {groups.length === 0 && <p className="hint">Zaimportuj lekcje, aby zacząć naukę.</p>}
         {groups.map((g) => (
-          <details key={g.key} className="group rounded-2xl border bg-card open:col-span-full">
-            <summary className="flex items-center gap-2 px-3 min-h-12 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
-              <span className="grid min-w-7 min-h-7 place-items-center rounded-lg bg-secondary px-1 text-primary text-xs">
-                {g.lessons.every((l) => l.demo) ? <Emoji>🔬</Emoji> : g.number}
-              </span>
-              {g.title}
-              <span className="ml-auto text-xs text-muted-foreground">{g.lessons.length}</span>
-              <ChevronDown size={16} className="group-open:rotate-180" />
-            </summary>
+          <Disclosure
+            key={g.key}
+            className="rounded-2xl border bg-card data-[expanded=true]:col-span-full"
+            summaryClass="px-3 min-h-12 py-2 text-sm font-medium"
+            label={
+              <>
+                <span className="grid min-w-7 min-h-7 place-items-center rounded-lg bg-secondary px-1 text-primary text-xs">
+                  {g.lessons.every((l) => l.demo) ? <Emoji>🔬</Emoji> : g.number}
+                </span>
+                {g.title}
+                <span className="ml-auto text-xs text-muted-foreground">{g.lessons.length}</span>
+              </>
+            }
+          >
             <div className="grid gap-2 p-2 pt-0 sm:grid-cols-2">
               {g.lessons.map((l) => (
                 <LessonLink key={l.id} lesson={l} />
               ))}
             </div>
-          </details>
+          </Disclosure>
         ))}
       </section>
       <div data-guide="files" className="grid grid-cols-2 gap-2.5">
