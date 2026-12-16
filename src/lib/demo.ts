@@ -251,7 +251,7 @@ export const FORMAT_DOC = [
   "# Biolca – format importu lekcji (schemaVersion 1)",
   "",
   "Ten dokument opisuje plik JSON, który można zaimportować do aplikacji Biolca.",
-  "Przekaż go ChatGPT razem z materiałem z kursu BIOPola i poproś o przygotowanie lekcji dokładnie w tym formacie.",
+  "Dołącz go do materiału z kursu BIOPola w wybranym czacie i poproś o przygotowanie lekcji dokładnie w tym formacie.",
   "",
   "## Zasady ogólne",
   "- Użyj wymagań z https://kurs.biopola.pl/storage/wymagania-cke.pdf zgodnie z dostarczonym materiałem. Nie kopiuj oznaczenia demo. Nie używaj :: ani nazw właściwości Object.prototype w identyfikatorach.",

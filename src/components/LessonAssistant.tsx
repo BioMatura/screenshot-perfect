@@ -84,23 +84,24 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
           <p className="text-sm">
             1. Wklej polecenie do czatu i wyślij. Jeśli czat poprosi, dodaj transkrypcję filmu.
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-1.5">
             {(
               [
                 ["Gemini", "https://gemini.google.com/app"],
                 // ChatGPT registers /#native for new chats on iOS. The bare URL stays in Safari.
                 ["ChatGPT", "https://chatgpt.com/#native"],
+                ["Claude", "https://claude.ai/new"],
               ] as const
             ).map(([name, url]) => (
               <a
                 key={name}
-                className={buttonClass("primary", "md", "px-1 text-sm")}
+                className={buttonClass("primary", "md", "px-0 gap-1 text-sm max-[380px]:text-xs")}
                 target="_blank"
                 rel="noopener noreferrer"
                 href={url}
               >
                 {name}
-                <ExternalLink size={14} />
+                <ExternalLink size={14} className="hidden sm:block" />
               </a>
             ))}
           </div>
