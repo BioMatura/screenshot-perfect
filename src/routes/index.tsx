@@ -196,7 +196,12 @@ function Home() {
         </section>
       )}
       <section className="modules grid gap-2">
-        <h2 className="text-lg col-span-full">Moje moduły</h2>
+        <div className="col-span-full row justify-between">
+          <h2 className="text-lg">Moje moduły</h2>
+          <Link to="/wymagania" className="plain text-xs">
+            Wymagania <ArrowRight size={15} />
+          </Link>
+        </div>
         {groups.length === 0 && <p className="hint">Zaimportuj lekcje, aby zacząć naukę.</p>}
         {groups.map((g) => (
           <details key={g.key} className="group rounded-2xl border bg-card open:col-span-full">

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, ProgressBar } from "@/components/ui-kit";
 import { useAppData } from "@/lib/store";
 import { todayStr, computeStats } from "@/lib/logic";
@@ -12,9 +12,14 @@ function Stats() {
     s = computeStats(data, todayStr());
   return (
     <div className="stack">
-      <h1>Postępy</h1>
+      <div className="row justify-between">
+        <h1>Postępy</h1>
+        <Link to="/wymagania" className="plain text-sm">
+          Plan BIOPoli
+        </Link>
+      </div>
       <Card className="space-y-3">
-        <h2>Opanowane wymagania</h2>
+        <h2>Wymagania z lekcji</h2>
         {s.reqTotal ? (
           <>
             <b>

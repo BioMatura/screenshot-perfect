@@ -158,3 +158,7 @@ export function backupJson(): string {
 export function saveFocus(focus: import("./focus").Focus) {
   setData((d) => ({ ...d, focus }));
 }
+
+export function togglePlan(id: string) {
+  setData((d) => ({ ...d, planDone: toggleFlag(d.planDone ?? {}, id) }));
+}

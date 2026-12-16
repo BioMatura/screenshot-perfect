@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Catalog, ImportLink } from "@/components/catalog";
 import { useAppData } from "@/lib/store";
@@ -18,7 +18,12 @@ function Lessons() {
   );
   return (
     <div className="stack">
-      <h1>Lekcje</h1>
+      <div className="row justify-between">
+        <h1>Lekcje</h1>
+        <Link to="/wymagania" className="plain text-sm bg-secondary rounded-xl px-3">
+          Wymagania BIOPoli
+        </Link>
+      </div>
       <input
         className="field"
         type="search"
