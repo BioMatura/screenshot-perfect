@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
 import { StudyNav } from "@/components/study-nav";
 import { useViewState } from "@/lib/view-state";
@@ -22,7 +23,9 @@ function Lessons() {
   return (
     <div className="stack">
       <StudyNav />
-      <h1>Lekcje</h1>
+      <h1>
+        <Emoji>📚</Emoji> Lekcje
+      </h1>
       <div className="relative">
         <Search
           size={17}

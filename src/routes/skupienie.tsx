@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/Emoji";
 import { PlantPicker } from "@/components/PlantPicker";
 import { useSwipe } from "@/hooks/useSwipe";
 import { hapticsEnabled, nativeSwitch, vibrates } from "@/lib/haptics";
@@ -80,7 +81,9 @@ function FocusPage() {
       className={`zen stack gap-3 max-w-md mx-auto ${expanded ? "immersive" : ""} ${active || finished ? "in-session" : ""}`}
     >
       <header className="row justify-between">
-        <h1 className="text-xl whitespace-nowrap">Skupienie</h1>
+        <h1 className="text-xl whitespace-nowrap">
+          <Emoji>🌳</Emoji> Skupienie
+        </h1>
         <button
           className="ml-auto flex whitespace-nowrap items-center gap-1.5 rounded-2xl bg-secondary px-2 min-h-10 text-xs font-semibold"
           aria-label={`Mój ogród, dzisiaj ${daily} min`}

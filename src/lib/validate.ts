@@ -397,7 +397,7 @@ export function parseBackup(text: string): BackupResult {
     return {
       ok: false,
       errors: [
-        "To nie jest kopia zapasowa BioMatury. Pliki z lekcjami wczytaj w sekcji „Import lekcji”.",
+        "To nie jest kopia zapasowa aplikacji Biolca. Pliki z lekcjami wczytaj w sekcji „Import lekcji”.",
       ],
     };
   }

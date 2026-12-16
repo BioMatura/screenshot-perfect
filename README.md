@@ -1,4 +1,4 @@
-# BioMatura
+# Biolca
 
 Prywatny zeszyt do biologii rozszerzonej. Widoki React, TypeScript, Tailwind i TanStack Router działają w przeglądarce. Aplikacja nie wymaga kont, serwera aplikacyjnego, kluczy ani usług AI.
 

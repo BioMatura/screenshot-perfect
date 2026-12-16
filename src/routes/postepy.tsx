@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/Emoji";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card, ProgressBar } from "@/components/ui-kit";
 import { useAppData } from "@/lib/store";
@@ -13,7 +14,9 @@ function Stats() {
   return (
     <div className="stack">
       <div className="row justify-between">
-        <h1>Postępy</h1>
+        <h1>
+          <Emoji>📊</Emoji> Postępy
+        </h1>
         <Link to="/wymagania" className="plain text-sm">
           Wymagania
         </Link>
@@ -38,13 +41,16 @@ function Stats() {
       </Card>
       <div className="grid grid-cols-2 gap-3">
         {[
-          ["Ukończone lekcje", s.lessonsCompleted + " / " + s.lessonsTotal],
-          ["Poprawne odpowiedzi", s.accuracy === null ? "—" : s.accuracy + "%"],
-          ["Opanowane fiszki", s.flashMastered + " / " + s.flashTotal],
-          ["Seria dni nauki", s.streak],
-        ].map(([label, val]) => (
+          ["✅", "Ukończone lekcje", s.lessonsCompleted + " / " + s.lessonsTotal],
+          ["🎯", "Poprawne odpowiedzi", s.accuracy === null ? "—" : s.accuracy + "%"],
+          ["🗂️", "Opanowane fiszki", s.flashMastered + " / " + s.flashTotal],
+          ["🔥", "Seria dni nauki", s.streak],
+        ].map(([symbol, label, val]) => (
           <div key={label} className="rounded-3xl bg-secondary p-4">
-            <strong className="text-2xl">{val}</strong>
+            <div className="flex items-center justify-between gap-1">
+              <strong className="text-2xl">{val}</strong>
+              <Emoji>{String(symbol)}</Emoji>
+            </div>
             <p className="hint">{label}</p>
           </div>
         ))}
@@ -69,7 +75,9 @@ function Stats() {
           />
         </Card>
       ))}
-      <h2>Zadania maturalne</h2>
+      <h2>
+        <Emoji>📝</Emoji> Zadania maturalne
+      </h2>
       {s.exam.length ? (
         <Card>
           <strong>

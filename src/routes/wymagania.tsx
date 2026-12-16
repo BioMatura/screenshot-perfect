@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
 import { filmsFor } from "@/lib/videos";
 import { PlayCircle } from "lucide-react";
@@ -91,7 +92,9 @@ function Requirements() {
       <StudyNav />
       <section className="rounded-3xl bg-secondary p-4 space-y-2">
         <div className="row justify-between">
-          <h1 className="text-xl">Wymagania</h1>
+          <h1 className="text-xl">
+            <Emoji>🎯</Emoji> Wymagania
+          </h1>
           <b className="text-sm tabular-nums">
             {count} / {items.length}
           </b>

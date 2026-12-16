@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
@@ -135,7 +136,9 @@ function Films({ initial }: { initial: number | undefined }) {
     <div className="stack gap-3">
       <StudyNav />
       <div>
-        <h1 className="text-xl">{initial ? sections[initial - 1]?.title : "Filmy i notatki"}</h1>
+        <h1 className="text-xl">
+          <Emoji>🎬</Emoji> {initial ? sections[initial - 1]?.title : "Filmy i notatki"}
+        </h1>
         <div className="flex items-center justify-between gap-1 text-xs">
           {initial ? (
             <Link to="/filmy" search={{}} className="plain text-xs gap-1">

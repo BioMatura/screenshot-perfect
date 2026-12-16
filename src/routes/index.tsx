@@ -1,17 +1,13 @@
+import { Emoji } from "@/components/Emoji";
 import { checklist } from "@/lib/checklist";
 import { hapticsEnabled, saveHaptics, vibrates, nativeSwitch } from "@/lib/haptics";
 import { useOfflineStatus } from "@/lib/offline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  ListChecks,
-  PlayCircle,
   Upload,
   Archive,
-  BookOpen,
   ChevronDown,
   ChevronRight,
-  BookOpenCheck,
-  Repeat2,
   Settings2,
   Moon,
   Sun,
@@ -118,7 +114,7 @@ function Home() {
       <header className="row justify-between">
         <div className="row gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
           <Sprout size={29} className="text-primary" />
-          BioMatura
+          Biolca
         </div>
         <ThemeSwitch />
         <button className="stamp" aria-label="Ustawienia" onClick={() => set(true)}>
@@ -126,7 +122,7 @@ function Home() {
         </button>
       </header>
       <h1 className="text-[1.4rem] sm:text-2xl">
-        {name ? "Cześć, " + name + "!" : "Dzień dobry!"}
+        {name ? "Cześć, " + name + "!" : "Dzień dobry!"} <Emoji>👋</Emoji>
       </h1>
       <section className="grid grid-cols-2 gap-2.5">
         <button
@@ -154,14 +150,14 @@ function Home() {
         </button>
         <div className="grid gap-2">
           <Link to="/powtorki" className="summary-stat bg-secondary">
-            <Repeat2 size={18} />
+            <Emoji>🧠</Emoji>
             <span>
               Na dziś<span className="sr-only"> do powtórki</span>
             </span>
             <b>{due}</b>
           </Link>
           <Link to="/postepy" className="summary-stat bg-muted">
-            <BookOpenCheck size={18} />
+            <Emoji>✅</Emoji>
             <span>Ukończone</span>
             <b>
               {stats.lessonsCompleted}/{stats.lessonsTotal}
@@ -174,7 +170,7 @@ function Home() {
           to="/wymagania"
           className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
         >
-          <ListChecks className="text-primary shrink-0" size={17} /> Wymagania
+          <Emoji>🎯</Emoji> Wymagania
           <span className="text-xs tabular-nums">
             {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
           </span>
@@ -183,7 +179,7 @@ function Home() {
           to="/filmy"
           className="flex items-center justify-center gap-2 rounded-2xl border bg-card min-h-12"
         >
-          <PlayCircle size={19} className="text-primary" />
+          <Emoji>🎬</Emoji>
           Filmy
         </Link>
       </div>
@@ -204,7 +200,7 @@ function Home() {
                 className="mini-card only:col-span-full"
               >
                 <span className="flex items-center gap-1.5 text-primary text-xs font-medium">
-                  <BookOpen size={16} />
+                  <Emoji>📖</Emoji>
                   {l.demo ? "Demo" : "Moduł " + l.moduleNumber}
                   <ChevronRight size={14} className="ml-auto" />
                 </span>
@@ -223,7 +219,7 @@ function Home() {
           <details key={g.key} className="group rounded-2xl border bg-card open:col-span-full">
             <summary className="flex items-center gap-2 px-3 min-h-12 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
               <span className="grid min-w-7 min-h-7 place-items-center rounded-lg bg-secondary px-1 text-primary text-xs">
-                {g.lessons.every((l) => l.demo) ? <Sprout size={16} /> : g.number}
+                {g.lessons.every((l) => l.demo) ? <Emoji>🔬</Emoji> : g.number}
               </span>
               {g.title}
               <span className="ml-auto text-xs text-muted-foreground">{g.lessons.length}</span>

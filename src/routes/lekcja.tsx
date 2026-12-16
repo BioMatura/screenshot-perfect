@@ -1,24 +1,9 @@
+import { Emoji, ExerciseEmoji } from "@/components/Emoji";
 import { videos, watchUrl } from "@/lib/videos";
 import { PlayCircle } from "lucide-react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import {
-  ChevronRight,
-  ChevronLeft,
-  Check,
-  Target,
-  CircleCheck,
-  X,
-  Trash2,
-  BookText,
-  Layers,
-  ClipboardList,
-  ListChecks,
-  Network,
-  Grid2X2,
-  ListOrdered,
-  NotebookPen,
-} from "lucide-react";
+import { ChevronRight, ChevronLeft, Check, CircleCheck, X, Trash2 } from "lucide-react";
 import { StudyNote } from "@/components/StudyNote";
 import { Button, Modal, ProgressBar } from "@/components/ui-kit";
 import { Back } from "@/components/catalog";
@@ -37,15 +22,6 @@ export const Route = createFileRoute("/lekcja")({
   head: () => pageHead("Lekcja", "Notatki i ćwiczenia"),
   validateSearch: (s) => ({ id: String(s["id"] ?? "") }),
 });
-const icons = {
-  flashcards: Layers,
-  quiz: ClipboardList,
-  trueFalse: ListChecks,
-  matching: Network,
-  memory: Grid2X2,
-  ordering: ListOrdered,
-  examTasks: NotebookPen,
-};
 function Topic() {
   const { id } = Route.useSearch(),
     { data } = useAppData(),
@@ -128,18 +104,17 @@ function Topic() {
               onClick={() => setNotes(true)}
             >
               <span className="activity-icon">
-                <BookText size={20} />
+                <Emoji>📓</Emoji>
               </span>
               <span>Notatki</span>
               <small>{l.notes.length}</small>
             </button>
           )}
           {kinds.map((t) => {
-            const Icon = icons[t];
             return (
               <Link key={t} to="/cwiczenia" search={{ id, mode: t }} className="mini-card">
                 <span className="activity-icon">
-                  <Icon size={20} />
+                  <ExerciseEmoji type={t} />
                 </span>
                 <span>{t === "matching" ? "Połącz pary" : EXERCISE_LABELS[t]}</span>
                 <small>{l[t].length}</small>
@@ -152,7 +127,7 @@ function Topic() {
         <section aria-label="Wymagania" className="rounded-2xl border bg-card px-3.5 pt-3 pb-1">
           <div className="flex items-center justify-between gap-2 mb-2">
             <h2 className="flex items-center gap-2 text-base">
-              <Target className="text-primary" size={19} />
+              <Emoji>🎯</Emoji>
               Wymagania
             </h2>
             <span role="status" className="text-xs font-semibold text-primary">

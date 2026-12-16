@@ -1,3 +1,4 @@
+import { Emoji, ExerciseEmoji } from "@/components/Emoji";
 import { ExerciseClock } from "@/components/FocusClock";
 import { createFileRoute, Link, useRouter, useCanGoBack } from "@tanstack/react-router";
 import { useState } from "react";
@@ -77,7 +78,10 @@ function Session({ id, mode }: { id: string; mode: string }) {
     return (
       <div className="stack text-center pt-14">
         {queue.length > 0 && <Reward />}
-        <h1>{queue.length ? "Sesja ukończona" : "Brak ćwiczeń"}</h1>
+        <h1>
+          <Emoji>{queue.length ? "🏆" : "📚"}</Emoji>{" "}
+          {queue.length ? "Sesja ukończona" : "Brak ćwiczeń"}
+        </h1>
         {queue.length > 0 && (
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-secondary p-4">
@@ -108,7 +112,9 @@ function Session({ id, mode }: { id: string; mode: string }) {
   return (
     <div className="stack">
       <div className="row flex-wrap justify-between gap-2">
-        <h2>{EXERCISE_LABELS[e.type]}</h2>
+        <h2>
+          <ExerciseEmoji type={e.type} /> {EXERCISE_LABELS[e.type]}
+        </h2>
         <ExerciseClock />
         <span className="ml-auto">
           {index + 1} / {queue.length}

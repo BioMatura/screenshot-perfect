@@ -308,9 +308,6 @@
     .summary-stat {
       @apply px-2 gap-1;
     }
-    .summary-stat svg {
-      display: none;
-    }
     .mini-card,
     .quick-action {
       font-size: 0.8125rem;
@@ -374,9 +371,7 @@
   background: var(--secondary);
   border-radius: 0.6rem;
   color: var(--primary);
-}
-.activity-icon svg {
-  width: 17px;
+  font-size: 1rem;
 }
 .activity-grid small {
   color: var(--muted-foreground);

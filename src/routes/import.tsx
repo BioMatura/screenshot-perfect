@@ -1,3 +1,4 @@
+import { Emoji } from "@/components/Emoji";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Download, Upload, ArchiveRestore } from "lucide-react";
@@ -103,7 +104,9 @@ function Import() {
   return (
     <div className="stack">
       <Back />
-      <h1>Import lekcji</h1>
+      <h1>
+        <Emoji>📥</Emoji> Import lekcji
+      </h1>
       <ErrorList errors={errors} />
       {message && (
         <div role="status" className="rounded-2xl bg-secondary p-4">
@@ -135,19 +138,18 @@ function Import() {
         </Button>
       </Card>
       <section>
-        <h2>Format JSON · wersja 1</h2>
+        <h2>
+          <Emoji>📄</Emoji> Format JSON · wersja 1
+        </h2>
         <p className="hint mt-2">
           Przekaż oba pliki ChatGPT razem z materiałami BIOPoli. Dla nowego tematu użyj nowego ID i
           pomiń pole demo.
         </p>
-        <button
-          className="plain"
-          onClick={() => save(SAMPLE_JSON, "BioMatura_przyklad_importu.json")}
-        >
+        <button className="plain" onClick={() => save(SAMPLE_JSON, "Biolca_przyklad_importu.json")}>
           <Download size={17} />
           Pobierz przykład JSON
         </button>
-        <button className="plain" onClick={() => save(FORMAT_DOC, "BioMatura_format_importu.md")}>
+        <button className="plain" onClick={() => save(FORMAT_DOC, "Biolca_format_importu.md")}>
           <Download size={17} />
           Pobierz dokumentację
         </button>
@@ -164,7 +166,7 @@ function Import() {
         <Button
           size="md"
           className="w-full"
-          onClick={() => save(backupJson(), "BioMatura-" + todayStr() + ".json")}
+          onClick={() => save(backupJson(), "Biolca-" + todayStr() + ".json")}
         >
           Pobierz kopię
         </Button>

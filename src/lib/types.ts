@@ -1,4 +1,4 @@
-// Format importu BioMatura (schemaVersion 1) oraz typy stanu aplikacji.
+// Format importu Biolca (schemaVersion 1) oraz typy stanu aplikacji.
 export const SCHEMA_VERSION = 1;
 
 export type Requirement = { id: string; text: string };

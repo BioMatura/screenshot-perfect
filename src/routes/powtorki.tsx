@@ -1,5 +1,6 @@
+import { Emoji } from "@/components/Emoji";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Repeat2 } from "lucide-react";
+
 import { Card, buttonClass } from "@/components/ui-kit";
 import { useAppData } from "@/lib/store";
 import { todayStr, dueEntries, errorEntries, upcomingCount } from "@/lib/logic";
@@ -15,10 +16,12 @@ function Reviews() {
     errors = errorEntries(data);
   return (
     <div className="stack">
-      <h1>Powtórki</h1>
+      <h1>
+        <Emoji>🧠</Emoji> Powtórki
+      </h1>
       <Card className="space-y-4">
         <div className="row">
-          <Repeat2 />
+          <Emoji>📅</Emoji>
           <h2>Na dziś · {due.length}</h2>
         </div>
         {due.length ? (

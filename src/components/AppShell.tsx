@@ -67,7 +67,7 @@ function Shell({ children }: { children: ReactNode }) {
         ) : (
           <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 text-muted-foreground">
             <Leaf className="size-8 animate-pulse text-primary" aria-hidden />
-            <p className="text-sm">Wczytywanie BioMatury…</p>
+            <p className="text-sm">Wczytywanie aplikacji Biolca…</p>
           </div>
         )}
       </main>

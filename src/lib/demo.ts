@@ -248,9 +248,9 @@ export const SAMPLE_JSON = JSON.stringify(DEMO_FILE, null, 2);
 const F = "```";
 
 export const FORMAT_DOC = [
-  "# BioMatura – format importu lekcji (schemaVersion 1)",
+  "# Biolca – format importu lekcji (schemaVersion 1)",
   "",
-  "Ten dokument opisuje plik JSON, który można zaimportować do aplikacji BioMatura.",
+  "Ten dokument opisuje plik JSON, który można zaimportować do aplikacji Biolca.",
   "Przekaż go ChatGPT razem z materiałem z kursu BIOPola i poproś o przygotowanie lekcji dokładnie w tym formacie.",
   "",
   "## Zasady ogólne",
