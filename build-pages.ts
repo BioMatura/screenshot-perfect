@@ -1,0 +1,71 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { origin, pages, publicPaths, type Page } from "./src/lib/head";
+import { modules } from "./src/lib/plan";
+import { sections } from "./src/lib/checklist";
+import { videos, watchUrl } from "./src/lib/videos";
+
+const escape = (s: string) =>
+  s
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+// Only public catalogue data. Never render a user's lessons or progress into the shell.
+function content(path: Page) {
+  if (path === "/wymagania")
+    return modules
+      .map(
+        (name, i) =>
+          `<h2>${i + 1}. ${escape(name)}</h2><ul>${sections.map((s, j) => (s.module === i + 1 ? `<li><a href="/filmy?dzial=${j + 1}">${escape(s.title)}</a></li>` : "")).join("")}</ul>`,
+      )
+      .join("");
+  if (path === "/filmy")
+    return (
+      "<h2>Wybrane lekcje na YouTube</h2><ul>" +
+      videos
+        .filter((v) => v.kind === "Lekcja")
+        .slice(0, 12)
+        .map((v) => `<li><a href="${escape(watchUrl(v.id))}">${escape(v.title)}</a></li>`)
+        .join("") +
+      "</ul>"
+    );
+  if (path === "/skupienie")
+    return "<h2>Jak ustawić czas?</h2><p>Przesuń palcem po tarczy. Jeden pełny obrót odpowiada 60 minutom. Wybierz drzewko i rozpocznij sesję.</p>";
+  if (path === "/")
+    return "<h2>Od czego zacząć?</h2><p>Wybierz dział w wymaganiach i znajdź lekcję wideo. W zakładce Lekcje wypróbuj transport przez błonę komórkową. Twoje wyniki są zapisane lokalnie.</p>";
+  return "";
+}
+export function buildPages(dir: string, template: string) {
+  const paths = Object.keys(pages) as Page[];
+  for (const path of paths) {
+    const [title, description] = pages[path];
+    const robots = publicPaths.includes(path) ? "index,follow" : "noindex";
+    const nav = publicPaths
+      .filter((p) => p !== path)
+      .map(
+        (p) => `<a href="${p}">${p === "/" ? "Start" : escape(pages[p][0].split(" – ")[0]!)}</a>`,
+      )
+      .join(" · ");
+    const html = template
+      .replace(
+        /<title>.*?<\/title>/,
+        `<title>${escape(title)}</title><meta name="robots" content="${robots}">`,
+      )
+      .replace(
+        /(<meta (?:name="description"|property="og:description") content=")[^"]*/g,
+        `$1${escape(description)}`,
+      )
+      .replace(/(<meta property="og:title" content=")[^"]*/, `$1${escape(title)}`)
+      .replace(
+        /(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*/g,
+        `$1${origin}${path}`,
+      )
+      .replace(
+        '<div id="root"></div>',
+        `<div id="root"><main class="mx-auto max-w-2xl p-4 stack"><h1>${escape(title)}</h1><p>${escape(description)}</p><nav>${nav}</nav>${content(path)}</main></div>`,
+      );
+    writeFileSync(join(dir, path === "/" ? "index.html" : path.slice(1) + ".html"), html);
+  }
+  return paths;
+}

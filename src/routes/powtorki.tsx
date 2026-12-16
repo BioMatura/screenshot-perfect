@@ -7,7 +7,7 @@ import { todayStr, dueEntries, errorEntries, upcomingCount } from "@/lib/logic";
 import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/powtorki")({
   component: Reviews,
-  head: () => pageHead("Powtórki", "Powtórz swoje błędy"),
+  head: () => pageHead("/powtorki"),
 });
 function Reviews() {
   const { data } = useAppData(),

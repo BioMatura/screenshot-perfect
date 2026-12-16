@@ -1,3 +1,4 @@
+import { buildPages } from "./build-pages";
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,10 +14,11 @@ function offline(): Plugin {
     apply: "build",
     writeBundle({ dir }, bundle) {
       if (!dir || !bundle["index.html"]) throw new Error("Missing production index");
+      const paths = buildPages(dir, readFileSync(join(dir, "index.html"), "utf8"));
       // An online entry point outside the URL list cached by older workers.
       writeFileSync(join(dir, "start.html"), readFileSync(join(dir, "index.html")));
       const files = [
-        "/",
+        ...paths,
         "/manifest.webmanifest",
         "/favicon.svg",
         "/apple-touch-icon.png",
@@ -30,7 +32,14 @@ function offline(): Plugin {
       const template = readFileSync("offline-worker.js", "utf8");
       const hash = createHash("sha256").update(template).update(JSON.stringify(files));
       for (const path of files)
-        hash.update(readFileSync(join(dir, path === "/" ? "index.html" : path)));
+        hash.update(
+          readFileSync(
+            join(
+              dir,
+              path === "/" ? "index.html" : paths.some((p) => p === path) ? path + ".html" : path,
+            ),
+          ),
+        );
       writeFileSync(
         join(dir, "sw.js"),
         template

@@ -15,7 +15,7 @@ import { StudyNav, ModuleIcon } from "@/components/study-nav";
 import { useViewState } from "@/lib/view-state";
 export const Route = createFileRoute("/wymagania")({
   component: Requirements,
-  head: () => pageHead("Wymagania", "Plan nauki według modułów BIOPoli"),
+  head: () => pageHead("/wymagania"),
 });
 function normalize(text: string) {
   return text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replaceAll("ł", "l");

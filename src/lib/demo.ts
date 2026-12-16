@@ -58,7 +58,7 @@ export const DEMO_FILE: ImportFile = {
         },
         {
           heading: "Osmoza",
-          body: "Osmoza to dyfuzja wody przez błonę półprzepuszczalną z roztworu o niższym stężeniu substancji rozpuszczonych do roztworu o wyższym stężeniu.",
+          body: "Osmoza to przepływ netto wody przez błonę półprzepuszczalną z obszaru o wyższym potencjale wody do obszaru o niższym potencjale wody.",
           definitions: [
             {
               term: "Roztwór hipotoniczny",
@@ -108,11 +108,17 @@ export const DEMO_FILE: ImportFile = {
           id: "q1",
           requirementId: "w2",
           type: "single",
-          question: "Który rodzaj transportu wymaga bezpośredniego nakładu energii z ATP?",
-          options: ["Dyfuzja prosta", "Dyfuzja ułatwiona", "Osmoza", "Transport aktywny"],
+          question:
+            "W którym procesie białko transportujące bezpośrednio wykorzystuje energię hydrolizy ATP?",
+          options: [
+            "Dyfuzja prosta",
+            "Dyfuzja ułatwiona",
+            "Osmoza",
+            "Praca pompy sodowo-potasowej",
+          ],
           correct: [3],
           explanation:
-            "Transport aktywny zachodzi wbrew gradientowi stężeń, dlatego wymaga energii. Pozostałe procesy są rodzajami transportu biernego.",
+            "Pompa sodowo-potasowa zużywa ATP bezpośrednio (transport aktywny pierwotny). Transport aktywny wtórny korzysta z energii gradientu elektrochemicznego innej substancji.",
         },
         {
           id: "q2",

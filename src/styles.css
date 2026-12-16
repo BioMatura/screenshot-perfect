@@ -101,7 +101,7 @@
   --card-foreground: oklch(0.328 0.046 156.2);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.328 0.046 156.2);
-  --primary: oklch(0.522 0.078 148.7);
+  --primary: oklch(0.485 0.078 148.7);
   --primary-foreground: oklch(0.986 0.005 117.9);
   --secondary: oklch(0.942 0.023 128.7);
   --secondary-foreground: oklch(0.328 0.046 156.2);
@@ -1321,7 +1321,7 @@ body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
 }
 @media (width < 370px) {
   [data-widget="recent"] .plain { display: none; }
-  [data-widget="greeting"] h1 { font-size: 5vw; }
+  [data-widget="greeting"] p { font-size: 5vw; }
   [data-widget="greeting"] { padding-inline: 5px; }
   [data-widget="guide"] button[data-guide] { padding-inline: 6px; }
   .edit-toolbar button { white-space: nowrap; }

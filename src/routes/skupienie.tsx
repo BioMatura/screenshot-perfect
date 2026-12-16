@@ -32,7 +32,7 @@ import { todayStr } from "@/lib/logic";
 
 export const Route = createFileRoute("/skupienie")({
   component: FocusPage,
-  head: () => pageHead("Skupienie", "Minutnik i Twój ogród nauki"),
+  head: () => pageHead("/skupienie"),
 });
 
 function FocusPage() {
@@ -87,7 +87,7 @@ function FocusPage() {
         </h1>
         <button
           className="ml-auto flex whitespace-nowrap items-center gap-1.5 rounded-2xl bg-secondary px-2 min-h-10 text-xs font-semibold"
-          aria-label={`Mój ogród, dzisiaj ${daily} min`}
+          aria-label={`Dziś · ${daily} min – Mój ogród`}
           aria-haspopup="dialog"
           onClick={() => showGarden(true)}
         >

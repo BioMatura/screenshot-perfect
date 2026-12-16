@@ -30,7 +30,12 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  const path = url.pathname === "/index.html" ? "/" : url.pathname;
+  const path = url.pathname === "/index.html" ? "/" : url.pathname.replace(/\.html$/, "");
+  // /start.html deliberately bypasses older offline versions while online.
+  if (url.pathname === "/start.html") {
+    event.respondWith(fetch(request).catch(() => caches.match("/", { cacheName })));
+    return;
+  }
   if (!files.includes(path)) return;
   event.respondWith(caches.match(path, { cacheName }).then((hit) => hit || fetch(request)));
 });

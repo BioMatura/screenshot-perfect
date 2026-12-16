@@ -19,7 +19,7 @@ export const Route = createFileRoute("/filmy")({
     Number.isInteger(Number(s["dzial"])) && sections[Number(s["dzial"]) - 1]
       ? { dzial: Number(s["dzial"]) }
       : {},
-  head: () => pageHead("Filmy", "Lekcje wideo według działów i własne notatki"),
+  head: () => pageHead("/filmy"),
 });
 function Library() {
   const { dzial } = Route.useSearch();

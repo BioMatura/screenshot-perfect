@@ -36,7 +36,7 @@ import {
 import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/")({
   component: Home,
-  head: () => pageHead("Start", "Twój plan nauki biologii"),
+  head: () => pageHead("/"),
 });
 
 function Frond() {
@@ -119,6 +119,7 @@ function Home() {
   const due = dueEntries(data, today).length;
   return (
     <div className="stack dashboard" data-editing={editing || undefined}>
+      <h1 className="sr-only">Biolca – biologia rozszerzona do matury 2027</h1>
       {toolbar}
       <header data-guide="settings" className="row justify-between">
         <div className="mr-auto row gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
@@ -141,9 +142,9 @@ function Home() {
           {show("greeting") &&
             widget(
               "greeting",
-              <h1 className="text-[min(6.1vw,1.4rem)] sm:text-2xl">
+              <p className="font-bold tracking-tight text-[min(6.1vw,1.4rem)] sm:text-2xl">
                 {name ? "Cześć, " + name + "!" : "Dzień dobry!"} <Emoji>👋</Emoji>
-              </h1>,
+              </p>,
             )}
           {show("guide") &&
             widget(
@@ -403,6 +404,19 @@ function Home() {
               defaultChecked={(vibrates || nativeSwitch) && hapticsEnabled()}
             />
           </label>
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer font-semibold">Dane i prywatność</summary>
+            <p>
+              Biolca zapisuje lekcje, wyniki, plan, notatki i ustawienia w tej przeglądarce. Pliki
+              aplikacji są przechowywane do pracy offline. Przed usunięciem danych witryny pobierz
+              kopię zapasową. Plik zawiera również Twoje notatki.
+            </p>
+            <p className="mt-2">
+              Hosting zapewnia Vercel. Przy połączeniu otrzymuje m.in. adres IP i adres żądanej
+              strony. Filmy i czaty otwierają się w zewnętrznych usługach. Przed wysłaniem sprawdź
+              treść wklejaną ze schowka.
+            </p>
+          </details>
           <Button type="submit">Zapisz</Button>
           <Button variant="outline" onClick={() => set(false)}>
             Anuluj

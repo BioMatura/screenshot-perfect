@@ -1,10 +1,26 @@
-import { createHashHistory, createRouter } from "@tanstack/react-router";
+import { createBrowserHistory, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { browserHref } from "./lib/urls";
 
-export const getRouter = () => {
-  return createRouter({
+export const getRouter = () =>
+  createRouter({
     routeTree,
-    history: createHashHistory(),
+    history: createBrowserHistory({
+      createHref: browserHref,
+      parseLocation: () => {
+        const { pathname, search, hash } = location;
+        const local =
+          (pathname === "/lekcja" || pathname === "/cwiczenia") && hash.startsWith("#?");
+        const query = local ? hash.slice(1) : search;
+        const anchor = local ? "" : hash;
+        return {
+          pathname,
+          search: query,
+          hash: anchor,
+          href: pathname + query + anchor,
+          state: window.history.state,
+        };
+      },
+    }),
     scrollRestoration: true,
   });
-};

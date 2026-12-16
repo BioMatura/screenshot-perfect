@@ -9,7 +9,7 @@ import { useAppData } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/lekcje")({
   component: Lessons,
-  head: () => pageHead("Lekcje", "Moduły i tematy BIOPoli"),
+  head: () => pageHead("/lekcje"),
 });
 function Lessons() {
   const { data } = useAppData();

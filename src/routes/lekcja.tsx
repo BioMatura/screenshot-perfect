@@ -19,7 +19,7 @@ import { EXERCISE_LABELS, EXERCISE_TYPES } from "@/lib/types";
 import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/lekcja")({
   component: Topic,
-  head: () => pageHead("Lekcja", "Notatki i ćwiczenia"),
+  head: () => pageHead("/lekcja"),
   validateSearch: (s) => ({ id: String(s["id"] ?? "") }),
 });
 function Topic() {
@@ -38,7 +38,8 @@ function Topic() {
     return (
       <>
         <Back />
-        Nie znaleziono lekcji.
+        <h1>Nie znaleziono lekcji</h1>
+        <p>Sprawdź, czy lekcja została zaimportowana na tym urządzeniu.</p>
       </>
     );
   const kinds = EXERCISE_TYPES.filter((t) => l[t].length);

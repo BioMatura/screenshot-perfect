@@ -1,3 +1,4 @@
+import { legacyPath } from "./lib/urls";
 import { applyAppearance, readAppearance } from "./lib/appearance";
 import { installHaptics } from "./lib/haptics";
 import { prepareOffline } from "./lib/offline";
@@ -6,8 +7,13 @@ import { RouterProvider } from "@tanstack/react-router";
 import { getRouter } from "./router";
 import "./styles.css";
 
-if (location.pathname === "/start.html") {
-  history.replaceState(history.state, "", "/" + location.hash);
+const old = location.hash.startsWith("#/") ? legacyPath(location.hash) : null;
+const alias =
+  location.pathname === "/start.html" || location.pathname === "/index.html"
+    ? "/"
+    : location.pathname.replace(/\.html$/, "");
+if (old || alias !== location.pathname) {
+  history.replaceState(history.state, "", old ?? alias + location.search + location.hash);
 }
 applyAppearance(readAppearance());
 const router = getRouter();
@@ -16,7 +22,11 @@ declare module "@tanstack/react-router" {
     router: typeof router;
   }
 }
-document.querySelector("title")?.remove();
+document
+  .querySelectorAll(
+    'head title, head meta[name="description"],head meta[name="robots"],head link[rel="canonical"],head meta[property="og:title"],head meta[property="og:description"],head meta[property="og:url"]',
+  )
+  .forEach((node) => node.remove());
 createRoot(document.getElementById("root")!).render(<RouterProvider router={router} />);
 
 void prepareOffline();

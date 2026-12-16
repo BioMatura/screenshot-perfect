@@ -22,7 +22,7 @@ import { dueEntries, errorEntries, lessonEntries, todayStr } from "@/lib/logic";
 import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/cwiczenia")({
   component: Player,
-  head: () => pageHead("Ćwiczenia", "Sesja nauki"),
+  head: () => pageHead("/cwiczenia"),
   validateSearch: (s) => ({ id: String(s["id"] ?? ""), mode: String(s["mode"] ?? "") }),
 });
 function Player() {
@@ -113,9 +113,9 @@ function Session({ id, mode }: { id: string; mode: string }) {
   return (
     <div className="stack">
       <div className="row flex-wrap justify-between gap-2">
-        <h2>
+        <h1 className="text-lg">
           <ExerciseEmoji type={e.type} /> {EXERCISE_LABELS[e.type]}
-        </h2>
+        </h1>
         <ExerciseClock />
         <span className="ml-auto">
           {index + 1} / {queue.length}

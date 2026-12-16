@@ -13,7 +13,7 @@ import { pageHead } from "@/lib/head";
 import type { AppData, Lesson } from "@/lib/types";
 export const Route = createFileRoute("/import")({
   component: Import,
-  head: () => pageHead("Import", "Lekcje JSON i kopia zapasowa"),
+  head: () => pageHead("/import"),
 });
 
 function Import() {

@@ -7,7 +7,7 @@ import { todayStr, computeStats } from "@/lib/logic";
 import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/postepy")({
   component: Stats,
-  head: () => pageHead("Postępy", "Wyniki nauki"),
+  head: () => pageHead("/postepy"),
 });
 function Stats() {
   const { data } = useAppData(),
