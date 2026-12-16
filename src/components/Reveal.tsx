@@ -23,7 +23,7 @@ export function Reveal({ open, children }: { open: boolean; children: ReactNode 
     setMounted(true);
     const to = open ? el.scrollHeight : 0;
     const effect = el.animate([{ height: from + "px" }, { height: to + "px" }], {
-      duration: open ? 230 : 175,
+      duration: open ? 290 : 215,
       fill: open ? "none" : "forwards",
       easing: "cubic-bezier(.22,.75,.22,1)",
     });

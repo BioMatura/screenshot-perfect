@@ -135,7 +135,7 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
       const el = dialog.current;
       if (!dest && el?.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         await el
-          .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 145, fill: "forwards" })
+          .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 185, fill: "forwards" })
           .finished.catch(() => {});
       }
       if ((dest?.page ?? "/") !== path) {
