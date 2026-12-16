@@ -49,9 +49,10 @@ function FocusPage() {
   const running = f.timer.state === "running",
     finished = f.timer.state === "finished";
   const { expanded, toggle, fallback } = useImmersive(running);
+  const [slide, setSlide] = useState(0);
   const swipe = useSwipe<HTMLElement>(!active && !finished, 36, (direction) => {
-    const next = plant + direction;
-    if (next >= 0 && next < plants.length) settings({ plant: next });
+    setSlide(direction);
+    settings({ plant: (plant - direction + plants.length) % plants.length });
   });
   const today = todayStr();
   const [gardenOpen, showGarden] = useState(false);
@@ -121,7 +122,7 @@ function FocusPage() {
               <span className="sr-only">{plants[plant]}. </span>Przesuń
             </span>
           )}
-          <div className="clock-picture">
+          <div className="clock-picture" data-slide={slide}>
             <Landscape
               paused={active && !running}
               plant={choice}
@@ -155,7 +156,13 @@ function FocusPage() {
             </p>
           ) : (
             <>
-              <PlantPicker plant={plant} onSelect={(index) => settings({ plant: index })} />
+              <PlantPicker
+                plant={plant}
+                onSelect={(index) => {
+                  setSlide(0);
+                  settings({ plant: index });
+                }}
+              />
               <div className="flex items-center gap-2">
                 <button
                   className="stamp"

@@ -15,10 +15,14 @@ function clock(context: AudioContext) {
   const buffer = context.createBuffer(1, 2 * hz, hz);
   const data = buffer.getChannelData(0);
   for (let tick = 0; tick < 2; tick++) {
-    // Keep the original soft attack and natural difference between the two ticks.
+    // Round off the sharp attack without flattening the natural tick/tock contrast.
+    const blend = 1 - Math.exp((-2 * Math.PI * 1550) / hz);
+    let warm = 0;
     for (let i = 0; i < frames; i++) {
       const value = wav.getInt16(44 + 2 * (tick * frames + i), true);
-      data[tick * hz + i] = value / 32768;
+      warm += blend * (value / 32768 - warm);
+      const fade = Math.min(1, i / (hz * 0.003), (frames - 1 - i) / (hz * 0.01));
+      data[tick * hz + i] = Math.tanh(2.4 * warm) * fade;
     }
   }
   return buffer;
@@ -26,7 +30,7 @@ function clock(context: AudioContext) {
 
 export function setVolume(value: number) {
   if (!audio || !gainNode) return;
-  const level = Math.max(0, Math.min(1, value / 100)) ** 1.5;
+  const level = Math.max(0, Math.min(1, value / 100)) ** 1.35;
   if (!source || level === 0) gainNode.gain.setValueAtTime(level, audio.currentTime);
   else gainNode.gain.setTargetAtTime(level, audio.currentTime, 0.008);
 }
