@@ -27,6 +27,10 @@ describe("Skupienie", () => {
       return parseBackup(JSON.stringify({ kind: "biomatura-backup", schemaVersion: 1, data }));
     }
     expect(parse(emptyData()).ok).toBe(true);
+    for (const sound of [undefined, "rain", "clock", "other"]) {
+      const backup = { ...emptyData(), focus: { ...running, sound } };
+      expect(parse(backup).ok).toBe(sound !== "other");
+    }
     const data = { ...emptyData(), focus: advance(running, "expire", start + 60000) };
     expect(parse(data)).toEqual({ ok: true, data });
     expect(parse({ ...data, focus: { ...running, minutes: -5 } }).ok).toBe(false);

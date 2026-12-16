@@ -240,7 +240,7 @@ function FocusPage() {
               }}
             />
             {key === "ticking" ? <AudioLines size={16} /> : <Bell size={16} />}
-            {key === "ticking" ? "Tykanie" : "Dzwonek"}
+            {key === "ticking" ? "Dźwięk tła" : "Dzwonek"}
             <span
               className={`w-7 shrink-0 rounded-full p-0.5 ${f[key] ? "bg-primary" : "bg-muted-foreground"}`}
             >
@@ -259,6 +259,15 @@ function FocusPage() {
       )}
       <Reveal open={f.ticking}>
         <div className="volume flex gap-2 items-center text-xs font-medium">
+          <select
+            aria-label="Rodzaj dźwięku tła"
+            className="min-h-10 rounded-xl bg-secondary px-1 text-xs font-semibold"
+            value={f.sound ?? "clock"}
+            onChange={(e) => settings({ sound: e.target.value === "rain" ? "rain" : "clock" })}
+          >
+            <option value="rain">Deszcz</option>
+            <option value="clock">Tykanie</option>
+          </select>
           {volume === 0 ? (
             <button
               className="min-h-10 text-primary font-semibold"
@@ -275,7 +284,7 @@ function FocusPage() {
           ) : (
             <button
               className="flex items-center gap-1 min-h-10 text-primary font-semibold"
-              aria-label="Odsłuchaj tykanie"
+              aria-label="Odsłuchaj dźwięk tła"
               onClick={() => void unlock(true)}
             >
               <Volume2 size={17} /> Odsłuch
@@ -285,7 +294,7 @@ function FocusPage() {
             type="range"
             min="0"
             max="100"
-            aria-label="Głośność tykania"
+            aria-label="Głośność tła"
             value={volume}
             onChange={(event) => {
               const value = Number(event.target.value);

@@ -5,7 +5,8 @@ type Session = { day: string; minutes: number; plant: number };
 export type Focus = {
   minutes: number;
   plant: number;
-  ticking: boolean;
+  ticking: boolean; // Background enabled (legacy backup key)
+  sound?: "rain" | "clock";
   volume?: number;
   chime: boolean;
   timer:
@@ -19,6 +20,7 @@ export function freshFocus(): Focus {
     minutes: 25,
     plant: 0,
     ticking: false,
+    sound: "rain",
     chime: true,
     timer: { state: "idle" },
     garden: [],
@@ -31,6 +33,7 @@ export function validFocus(raw: unknown): raw is Focus {
   if (
     !f ||
     (f.volume !== undefined && (!Number.isInteger(f.volume) || f.volume < 0 || f.volume > 100)) ||
+    (f.sound !== undefined && f.sound !== "rain" && f.sound !== "clock") ||
     !duration(f.minutes) ||
     !species(f.plant) ||
     typeof f.ticking !== "boolean" ||

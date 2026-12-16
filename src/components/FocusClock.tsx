@@ -20,7 +20,7 @@ function useClockState() {
     if (ok) {
       const state = getData().focus ?? initial;
       setVolume(state.volume ?? 55);
-      if (preview && state.ticking && state.timer.state !== "running") playClock();
+      if (preview && state.ticking && state.timer.state !== "running") playClock(state.sound);
     }
   }
   function act(action: Action) {
@@ -32,11 +32,12 @@ function useClockState() {
     saveFocus(advance(state, action, time));
   }
   function settings(
-    change: Partial<Pick<Focus, "minutes" | "plant" | "volume" | "ticking" | "chime">>,
+    change: Partial<Pick<Focus, "minutes" | "plant" | "volume" | "sound" | "ticking" | "chime">>,
   ) {
     const state = getData().focus ?? initial;
     if (change.ticking === false) stopClock();
-    if (change.ticking || change.chime) void unlock(!!change.ticking);
+    if (change.ticking || change.chime || change.sound)
+      void unlock(!!(change.ticking || change.sound));
     saveFocus({ ...state, ...change });
   }
   useEffect(() => {
@@ -45,8 +46,8 @@ function useClockState() {
   useEffect(() => {
     if (f.timer.state !== "running" || !f.ticking || !audioOK) return;
     const end = f.timer.end;
-    return playClock(end);
-  }, [f.timer, f.ticking, audioOK]);
+    return playClock(f.sound, end);
+  }, [f.timer, f.ticking, f.sound, audioOK]);
   useEffect(() => {
     if (f.timer.state !== "running") return;
     const end = f.timer.end;
