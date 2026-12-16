@@ -3,11 +3,13 @@ import { Dial } from "@/components/Dial";
 import { Emoji } from "@/components/Emoji";
 import { PlantPicker } from "@/components/PlantPicker";
 import { useSwipe } from "@/hooks/useSwipe";
-import { hapticsEnabled, nativeSwitch, vibrates } from "@/lib/haptics";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
-  AudioLines,
+  Clock3,
+  CloudRain,
+  VolumeX,
+  BellOff,
   Maximize,
   Minimize,
   Trees,
@@ -220,96 +222,99 @@ function FocusPage() {
           </div>
         </div>
       </section>
-      <div data-guide="sound" className="sound-toggle grid grid-cols-2 gap-2">
-        {(["ticking", "chime"] as const).map((key) => (
-          <label
-            key={key}
-            className={`relative cursor-pointer flex items-center justify-center gap-1.5 rounded-2xl border text-xs font-semibold min-h-11 focus-within:ring-2 focus-within:ring-primary ${f[key] ? "bg-secondary" : "bg-card"}`}
+      <section
+        data-guide="sound"
+        aria-label="Dźwięki sesji"
+        className="rounded-3xl border bg-card p-1.5 shadow-sm"
+      >
+        <div className="flex items-center gap-1">
+          <div role="group" aria-label="Dźwięk tła" className="grid flex-1 grid-cols-3 gap-1">
+            {(
+              [
+                ["off", "Cisza", VolumeX],
+                ["rain", "Deszcz", CloudRain],
+                ["clock", "Tykanie", Clock3],
+              ] as const
+            ).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                aria-pressed={id === (f.ticking ? (f.sound ?? "clock") : "off")}
+                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.1rem] text-xs font-semibold text-muted-foreground transition-colors duration-300 aria-pressed:bg-secondary aria-pressed:text-primary"
+                onClick={() => {
+                  if (id === "off") return settings({ ticking: false });
+                  const level = volume || 55;
+                  draftVolume(level);
+                  settings({ ticking: true, sound: id, volume: level });
+                }}
+              >
+                <Icon size={20} />
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="h-8 border-l" />
+          <button
+            role="switch"
+            aria-checked={f.chime}
+            aria-label="Dzwonek na koniec sesji"
+            onClick={() => settings({ chime: !f.chime })}
+            className="flex w-1/4 min-h-14 flex-col items-center justify-center gap-1 rounded-[1.1rem] text-xs font-semibold text-muted-foreground transition-colors aria-checked:text-primary"
           >
-            <input
-              type="checkbox"
-              role="switch"
-              checked={f[key]}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              {...(nativeSwitch && !vibrates && hapticsEnabled() ? { switch: "" } : {})}
-              onChange={() => {
-                if (key === "ticking" && !f.ticking && volume === 0) {
-                  draftVolume(55);
-                  settings({ ticking: true, volume: 55 });
-                } else settings({ [key]: !f[key] });
-              }}
-            />
-            {key === "ticking" ? <AudioLines size={16} /> : <Bell size={16} />}
-            {key === "ticking" ? "Dźwięk tła" : "Dzwonek"}
-            <span
-              className={`w-7 shrink-0 rounded-full p-0.5 ${f[key] ? "bg-primary" : "bg-muted-foreground"}`}
-            >
-              <span
-                className={`block size-3 rounded-full bg-background transition-transform ${f[key] ? "translate-x-3" : ""}`}
-              />
-            </span>
-          </label>
-        ))}
-      </div>
-      {(running || audioFailed) && (f.ticking || f.chime) && !audioOK && (
-        <button className="plain" onClick={() => unlock(true)}>
-          <Volume2 size={17} />
-          Dotknij, aby wznowić dźwięk
-        </button>
-      )}
-      <Reveal open={f.ticking}>
-        <div className="volume flex gap-2 items-center text-xs font-medium">
-          <select
-            aria-label="Rodzaj dźwięku tła"
-            className="min-h-10 rounded-xl bg-secondary px-1 text-xs font-semibold"
-            value={f.sound ?? "clock"}
-            onChange={(e) => settings({ sound: e.target.value === "rain" ? "rain" : "clock" })}
-          >
-            <option value="rain">Deszcz</option>
-            <option value="clock">Tykanie</option>
-          </select>
-          {volume === 0 ? (
-            <button
-              className="min-h-10 text-primary font-semibold"
-              onClick={() => {
-                draftVolume(55);
-                settings({ volume: 55 });
-                void unlock(!running);
-              }}
-            >
-              Włącz dźwięk
-            </button>
-          ) : running ? (
-            <Volume2 size={17} />
-          ) : (
-            <button
-              className="flex items-center gap-1 min-h-10 text-primary font-semibold"
-              aria-label="Odsłuchaj dźwięk tła"
-              onClick={() => void unlock(true)}
-            >
-              <Volume2 size={17} /> Odsłuch
-            </button>
-          )}
-          <input
-            type="range"
-            min="0"
-            max="100"
-            aria-label="Głośność tła"
-            value={volume}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              draftVolume(value);
-              setVolume(value);
-            }}
-            onPointerUp={commitVolume}
-            onPointerCancel={commitVolume}
-            onKeyUp={commitVolume}
-            onBlur={commitVolume}
-            className="min-w-0 flex-1 h-9 accent-primary"
-          />
-          <span className="tabular-nums">{volume}%</span>
+            {f.chime ? <Bell size={20} /> : <BellOff size={20} />}
+            Dzwonek
+          </button>
         </div>
-      </Reveal>
+        {(running || audioFailed) && (f.ticking || f.chime) && !audioOK && (
+          <button className="plain" onClick={() => unlock(true)}>
+            <Volume2 size={17} />
+            Dotknij, aby wznowić dźwięk
+          </button>
+        )}
+        <Reveal open={f.ticking}>
+          <div className="volume mx-2 mt-1 border-t pt-1 flex gap-3 items-center text-xs font-medium">
+            {volume === 0 ? (
+              <button
+                className="min-h-10 text-primary font-semibold"
+                onClick={() => {
+                  draftVolume(55);
+                  settings({ volume: 55 });
+                  void unlock(!running);
+                }}
+              >
+                Włącz dźwięk
+              </button>
+            ) : running ? (
+              <Volume2 size={17} />
+            ) : (
+              <button
+                className="flex items-center gap-1 min-h-10 text-primary font-semibold"
+                aria-label="Odsłuchaj dźwięk tła"
+                onClick={() => void unlock(true)}
+              >
+                <Volume2 size={17} /> Odsłuch
+              </button>
+            )}
+            <input
+              type="range"
+              min="0"
+              max="100"
+              aria-label="Głośność tła"
+              value={volume}
+              onChange={(event) => {
+                const value = Number(event.target.value);
+                draftVolume(value);
+                setVolume(value);
+              }}
+              onPointerUp={commitVolume}
+              onPointerCancel={commitVolume}
+              onKeyUp={commitVolume}
+              onBlur={commitVolume}
+              className="min-w-0 flex-1 h-9 accent-primary"
+            />
+            <span className="w-10 text-right tabular-nums">{volume}%</span>
+          </div>
+        </Reveal>
+      </section>
       <Modal
         open={gardenOpen}
         onClose={() => showGarden(false)}

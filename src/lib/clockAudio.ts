@@ -17,13 +17,13 @@ function clock(context: AudioContext) {
   const data = buffer.getChannelData(0);
   for (let tick = 0; tick < 2; tick++) {
     // Round off the sharp attack without flattening the natural tick/tock contrast.
-    const blend = 1 - Math.exp((-2 * Math.PI * 1550) / hz);
+    const blend = 1 - Math.exp((-2 * Math.PI * 2200) / hz);
     let warm = 0;
     for (let i = 0; i < frames; i++) {
       const value = wav.getInt16(44 + 2 * (tick * frames + i), true);
       warm += blend * (value / 32768 - warm);
       const fade = Math.min(1, i / (hz * 0.003), (frames - 1 - i) / (hz * 0.01));
-      data[tick * hz + i] = Math.tanh(2.4 * warm) * fade;
+      data[tick * hz + i] = 0.85 * Math.tanh(6 * warm) * fade;
     }
   }
   return buffer;
@@ -76,11 +76,11 @@ export function playClock(sound: "rain" | "clock" = "clock", end?: number) {
   const ctx = audio;
   if (!ctx || !gainNode || !sample || ctx.state !== "running") return;
   stopClock();
-  const seconds = end === undefined ? (sound === "rain" ? 4 : 2) : (end - Date.now()) / 1000;
+  const seconds = end === undefined ? 4 : (end - Date.now()) / 1000;
   if (seconds <= 0) return;
   const node = ctx.createBufferSource();
   node.buffer = sound === "rain" ? (rainSample ??= rain(ctx)) : sample;
-  node.loop = end !== undefined;
+  node.loop = true;
   const start = ctx.currentTime;
   if (sound === "rain") {
     const envelope = ctx.createGain();
@@ -95,7 +95,8 @@ export function playClock(sound: "rain" | "clock" = "clock", end?: number) {
     if (source === node) source = undefined;
   };
   // Always start at a complete tick, even after a slow unlock or a pause.
-  node.start(start, 0, seconds);
+  node.start(start);
+  node.stop(start + seconds);
   source = node;
   return () => {
     if (source === node) stopClock();

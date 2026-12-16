@@ -146,7 +146,7 @@ const steps: Step[] = [
     target: "sound",
     icon: Volume2,
     title: "Dźwięki sesji",
-    text: "Włącz „Dźwięk tła”, wybierz deszcz lub tykanie i dostosuj głośność. „Dzwonek” sygnalizuje koniec sesji. Możesz włączyć sam dzwonek i uczyć się w ciszy.",
+    text: "Dotknij „Deszcz” lub „Tykanie”, żeby posłuchać i ustawić głośność. „Cisza” wyłącza tło. „Dzwonek” sygnalizuje koniec sesji. Możesz włączyć sam dzwonek i uczyć się w ciszy.",
   },
   {
     page: "/skupienie",
