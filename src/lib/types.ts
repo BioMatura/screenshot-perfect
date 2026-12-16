@@ -99,6 +99,7 @@ export type ItemProgress = {
 };
 
 export type AppData = {
+  tasks?: StudyTask[];
   videoNotes?: Record<string, string>;
   planDone?: Record<string, true>;
   focus?: import("./focus").Focus;
@@ -124,3 +125,5 @@ export function emptyData(): AppData {
     settings: { name: "", examDate: DEFAULT_EXAM_DATE },
   };
 }
+
+export type StudyTask = { id: string; day: string; text: string; done: boolean };

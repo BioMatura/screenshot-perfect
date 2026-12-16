@@ -171,3 +171,7 @@ export function saveVideoNote(id: string, text: string) {
     return { ...d, videoNotes };
   });
 }
+
+export function saveTasks(tasks: import("./types").StudyTask[]) {
+  setData((data) => ({ ...data, tasks }));
+}

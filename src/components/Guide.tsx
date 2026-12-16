@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   Compass,
+  CalendarCheck,
   ChevronDown,
   Palette,
   Filter,
@@ -61,6 +62,13 @@ const steps: Step[] = [
     icon: ListChecks,
     title: "Od czego zacząć?",
     text: "W „Wymaganiach” odhaczysz punkty planu BIOPoli. W „Filmach” znajdziesz nagrania i własne notatki.",
+  },
+  {
+    page: "/",
+    target: "planner",
+    icon: CalendarCheck,
+    title: "Plan na dziś",
+    text: "Wybierz dzień tygodnia i dodaj zadanie plusem. Dotknij zadania, żeby je odhaczyć. Ołówek pozwala zmienić treść lub usunąć wpis.",
   },
   {
     page: "/wymagania",
@@ -165,7 +173,7 @@ const steps: Step[] = [
     target: "files",
     icon: Archive,
     title: "Import i kopia zapasowa",
-    text: "„Importuj” przyjmuje plik lub wklejony JSON. „Kopia zapasowa” zapisuje lekcje, notatki i postępy w jednym pliku. Zrób ją przed zmianą telefonu.",
+    text: "„Importuj” przyjmuje plik lub wklejony JSON. „Kopia zapasowa” zapisuje lekcje, planer, notatki i postępy w jednym pliku. Zrób ją przed zmianą telefonu.",
   },
 ];
 

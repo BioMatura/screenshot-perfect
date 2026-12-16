@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DEMO_FILE, SAMPLE_JSON } from "@/lib/demo";
 import {
   computeStats,
+  weekOf,
   dueEntries,
   errorEntries,
   itemKey,
@@ -181,5 +182,42 @@ describe("bezpieczeństwo importu i sesji", () => {
     };
     expect(computeStats(data, "2027-02-02").examMax).toBe(3);
     expect(dueEntries(data, "2027-02-02").map((e) => e.type)).toContain("memory");
+  });
+});
+
+describe("planer", () => {
+  it("pokazuje od poniedziałku do niedzieli również na przełomie roku", () => {
+    expect(weekOf("2027-01-03")).toEqual([
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+    ]);
+  });
+  const task = { id: "a", day: "2026-12-16", text: "Fiszki", done: true };
+  const restore = (tasks: unknown) =>
+    parseBackup(
+      JSON.stringify({
+        kind: "biomatura-backup",
+        schemaVersion: 1,
+        data: { ...emptyData(), tasks },
+      }),
+    );
+  it("odtwarza zadania i starsze kopie", () => {
+    const result = restore([task]);
+    expect(result.ok && result.data.tasks).toEqual([task]);
+    expect(restore(undefined).ok).toBe(true);
+  });
+  it("odrzuca nieprawidłowe wpisy", () => {
+    for (const bad of [
+      [task, task],
+      [{ ...task, day: "2027-02-29" }],
+      [{ ...task, text: " " }],
+      [{ ...task, done: 1 }],
+    ])
+      expect(restore(bad).ok).toBe(false);
   });
 });

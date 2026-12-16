@@ -358,6 +358,25 @@ const flags = (raw: unknown): Record<string, true> =>
 const strings = (raw: unknown): string[] =>
   Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
 
+const date = (s: unknown) =>
+  typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
+function validTasks(raw: unknown): raw is NonNullable<AppData["tasks"]> {
+  if (!Array.isArray(raw)) return false;
+  const ids = new Set<string>();
+  return raw.every((task: unknown) => {
+    if (!isObj(task) || typeof task["id"] !== "string" || !task["id"] || ids.has(task["id"]))
+      return false;
+    ids.add(task["id"]);
+    return (
+      date(task["day"]) &&
+      typeof task["done"] === "boolean" &&
+      typeof task["text"] === "string" &&
+      !!task["text"].trim() &&
+      task["text"].length <= 150
+    );
+  });
+}
+
 /** Odczyt całego stanu aplikacji – z localStorage albo z kopii zapasowej. */
 export function readData(raw: unknown): BackupResult {
   if (!isObj(raw)) return { ok: false, errors: ["Nieprawidłowa struktura danych."] };
@@ -372,6 +391,7 @@ export function readData(raw: unknown): BackupResult {
       lessons,
       ...(validFocus(raw["focus"]) ? { focus: raw["focus"] } : {}),
       progress: readProgress(raw["progress"]),
+      ...(validTasks(raw["tasks"]) ? { tasks: raw["tasks"] } : {}),
       ...(validVideoNotes(raw["videoNotes"]) ? { videoNotes: raw["videoNotes"] } : {}),
       ...(raw["planDone"] !== undefined ? { planDone: flags(raw["planDone"]) } : {}),
       masteredReqs: flags(raw["masteredReqs"]),
@@ -409,10 +429,9 @@ export function parseBackup(text: string): BackupResult {
     ok: false as const,
     errors: ["Kopia jest niepełna lub zawiera nieprawidłowe wyniki, ustawienia albo daty."],
   };
-  const date = (s: unknown) =>
-    typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && addDays(s, 0) === s;
   if (
     !isObj(d) ||
+    (d["tasks"] !== undefined && !validTasks(d["tasks"])) ||
     (d["videoNotes"] !== undefined && !validVideoNotes(d["videoNotes"])) ||
     (d["planDone"] !== undefined &&
       (!isObj(d["planDone"]) || Object.values(d["planDone"]).some((x) => x !== true))) ||

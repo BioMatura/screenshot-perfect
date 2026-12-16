@@ -194,7 +194,8 @@ function Import() {
         </h2>
         <p className="hint">
           Dane są tylko w tej przeglądarce. Przed wyczyszczeniem pamięci lub zmianą urządzenia
-          pobierz kopię z lekcjami, ustawieniami i postępami. Na drugim urządzeniu wczytaj ten plik.
+          pobierz kopię z lekcjami, planerem, ustawieniami i postępami. Na drugim urządzeniu wczytaj
+          ten plik.
         </p>
         <Button
           size="md"

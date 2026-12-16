@@ -1,3 +1,4 @@
+import { Planner } from "@/components/Planner";
 import { Disclosure } from "@/components/Reveal";
 import { StartGuide } from "@/lib/guide";
 import { Compass } from "lucide-react";
@@ -201,6 +202,7 @@ function Home() {
           Filmy
         </Link>
       </div>
+      <Planner today={today} />
       {recent.length > 0 && (
         <section>
           <div className="row justify-between">

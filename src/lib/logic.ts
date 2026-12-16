@@ -279,3 +279,8 @@ export function computeStats(data: AppData, today: string) {
     streak: streak(data.studyDays, today),
   };
 }
+
+export function weekOf(day: string) {
+  const monday = addDays(day, -((parseDay(day).getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
