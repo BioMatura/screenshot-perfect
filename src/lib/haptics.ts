@@ -34,12 +34,17 @@ export function installHaptics() {
         "button, a[href], input[type=checkbox], input[type=radio], summary, [role=button]",
       );
       if (!target || target.matches(":disabled, [aria-disabled=true]")) return;
-      try {
-        navigator.vibrate(target.matches("input") ? 12 : 8);
-      } catch {
-        /* The browser may prohibit vibration. */
-      }
+      pulse(target.matches("input") ? 12 : 8);
     },
     true,
   );
+}
+
+export function pulse(ms: number) {
+  if (!enabled || !vibrates) return;
+  try {
+    navigator.vibrate(ms);
+  } catch {
+    /* System settings may block feedback. */
+  }
 }

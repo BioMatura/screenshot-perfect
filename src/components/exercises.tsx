@@ -1,5 +1,6 @@
+import { useSwipe } from "@/hooks/useSwipe";
 // Uniwersalne widoki ćwiczeń. Każdy dostaje dane z importu i raz wywołuje onDone z wynikiem.
-import { ArrowDown, ArrowUp, Check, Leaf, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowDown, ArrowUp, Check, Leaf, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { plural } from "@/lib/logic";
@@ -59,10 +60,12 @@ const promptClass = "font-display text-xl font-semibold leading-snug text-foregr
 
 export function FlashcardView({ item, onDone }: { item: Flashcard; onDone: DoneFn }) {
   const [flipped, setFlipped] = useState(false);
+  const swipe = useSwipe<HTMLDivElement>(flipped, 64, (direction) => onDone(direction > 0));
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={swipe} className="flash-swipe flex flex-col gap-4">
       <button
         type="button"
+        data-swipe={flipped ? "answer" : undefined}
         aria-pressed={flipped}
         onClick={() => setFlipped((f) => !f)}
         className={cn(
@@ -79,18 +82,28 @@ export function FlashcardView({ item, onDone }: { item: Flashcard; onDone: DoneF
         >
           {flipped ? item.back : item.front}
         </span>
-        {flipped ? null : (
+        {flipped ? (
+          <span className="text-xs text-muted-foreground [@media(hover:hover)]:hidden">
+            Przesuń kartę lub wybierz poniżej
+          </span>
+        ) : (
           <span className="text-sm text-muted-foreground">
-            Dotknij kartę, aby odsłonić odpowiedź
+            Dotknij karty, aby odsłonić odpowiedź
           </span>
         )}
       </button>
       {flipped ? (
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="outline" onClick={() => onDone(false)}>
-            Do powtórki
+          <Button
+            className="again px-1 text-[13px] gap-1"
+            variant="outline"
+            onClick={() => onDone(false)}
+          >
+            <ArrowLeft size={16} aria-hidden /> Do powtórki
           </Button>
-          <Button onClick={() => onDone(true)}>Umiem</Button>
+          <Button className="known" onClick={() => onDone(true)}>
+            Umiem <ArrowRight size={16} aria-hidden />
+          </Button>
         </div>
       ) : null}
     </div>

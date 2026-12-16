@@ -168,8 +168,12 @@ export function Landscape({
     <svg viewBox="0 0 360 174" className={paused ? "landscape still" : "landscape"} aria-hidden>
       <Scene />
       <g transform="translate(180 135)">
-        <g className="tree-breeze" key={plant}>
-          <Tree plant={plant} growth={progress} />
+        <g className="tree-drag">
+          <g key={plant} className="tree-enter">
+            <g className="tree-breeze">
+              <Tree plant={plant} growth={progress} />
+            </g>
+          </g>
         </g>
       </g>
     </svg>

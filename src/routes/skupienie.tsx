@@ -1,8 +1,10 @@
+import { useSwipe } from "@/hooks/useSwipe";
 import { hapticsEnabled, nativeSwitch, vibrates } from "@/lib/haptics";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   AudioLines,
+  ArrowLeftRight,
   Maximize,
   Minimize,
   Trees,
@@ -46,6 +48,9 @@ function FocusPage() {
   const running = f.timer.state === "running",
     finished = f.timer.state === "finished";
   const { expanded, toggle, fallback } = useImmersive(running);
+  const swipe = useSwipe<HTMLElement>(!active && !finished, 36, (direction) => {
+    settings({ plant: (plant - direction + plants.length) % plants.length });
+  });
   const today = todayStr();
   const [gardenOpen, showGarden] = useState(false);
   const { total, daily, counts } = useMemo(() => {
@@ -91,8 +96,11 @@ function FocusPage() {
           {expanded ? <Minimize size={19} /> : <Maximize size={19} />}
         </button>
       </header>
-      <section className="timer-panel overflow-hidden rounded-3xl border bg-card shadow-soft">
-        <div className="zen-sky pt-3">
+      <section
+        ref={swipe}
+        className="timer-panel overflow-hidden rounded-3xl border bg-card shadow-soft"
+      >
+        <div data-swipe={!active && !finished ? "tree" : undefined} className="zen-sky pt-3">
           <p className="text-center text-xs text-primary font-semibold">
             {finished
               ? "Drzewko trafiło do ogrodu!"
@@ -105,6 +113,12 @@ function FocusPage() {
           <div role="timer" className="clock-digits">
             {preview}
           </div>
+          {!active && !finished && (
+            <span className="tree-hint" aria-live="polite">
+              <ArrowLeftRight size={14} aria-hidden />{" "}
+              <span className="sr-only">{plants[plant]}. </span>Przesuń
+            </span>
+          )}
           <div className="clock-picture">
             <Landscape
               paused={active && !running}
@@ -139,13 +153,21 @@ function FocusPage() {
             </p>
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-1 rounded-2xl bg-background p-1">
+              <div
+                data-swipe="plants"
+                className="relative isolate grid grid-cols-3 rounded-2xl bg-background p-1"
+              >
+                <span
+                  aria-hidden
+                  className="plant-tab"
+                  style={{ transform: "translateX(" + plant * 100 + "%)" }}
+                />
                 {plants.map((x, i) => (
                   <button
                     key={x}
                     aria-pressed={i === plant}
                     onClick={() => settings({ plant: i })}
-                    className="min-h-10 rounded-xl text-sm font-medium aria-pressed:bg-secondary aria-pressed:text-primary"
+                    className="min-h-10 rounded-xl text-sm font-medium aria-pressed:text-primary aria-pressed:font-semibold"
                   >
                     {x}
                   </button>

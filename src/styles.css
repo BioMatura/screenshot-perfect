@@ -796,3 +796,68 @@ body:has(.zen.immersive) nav {
     opacity: 1;
   }
 }
+
+[data-swipe] {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tree-hint {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: start;
+  gap: 5px;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.plant-tab {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  z-index: -1;
+  border-radius: 0.75rem;
+  background: var(--secondary);
+}
+.flash-swipe {
+  overflow-x: clip;
+  overflow-clip-margin: 8px;
+}
+.flash-swipe[data-drag="-1"] .again {
+  background: var(--secondary);
+  border-color: var(--primary);
+}
+.flash-swipe[data-drag="1"] .known {
+  box-shadow: 0 0 0 4px var(--secondary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tree-drag,
+  .flip-card[data-swipe] {
+    translate: var(--drag, 0px) 0;
+    transition: translate 180ms ease-out;
+  }
+  [data-drag] .tree-drag,
+  [data-drag] .flip-card {
+    transition: none;
+  }
+  .plant-tab {
+    transition: transform 220ms ease-out;
+  }
+  [data-swipe] .tree-enter {
+    animation: plant-arrive 240ms ease-out;
+    transform-origin: 0 0;
+  }
+}
+@keyframes plant-arrive {
+  from {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
