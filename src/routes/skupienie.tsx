@@ -106,7 +106,7 @@ function FocusPage() {
         ref={swipe}
         className="timer-panel overflow-hidden rounded-3xl border bg-card shadow-soft"
       >
-        <div className="zen-sky pt-3">
+        <div data-guide="clock" className="zen-sky pt-3">
           {active || finished ? (
             <>
               <p className="text-center text-xs text-primary font-semibold">

@@ -1,8 +1,10 @@
+import { Guide } from "./Guide";
+import { StartGuide } from "@/lib/guide";
 import { useUpdateReady } from "@/lib/offline";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Sprout, House, Leaf, Repeat, TrendingUp } from "lucide-react";
 import { FocusClock, useClock } from "./FocusClock";
-import { useMemo, type ReactNode } from "react";
+import { useState, useMemo, type ReactNode } from "react";
 
 import { dueEntries, todayStr } from "@/lib/logic";
 import { useAppData } from "@/lib/store";
@@ -19,6 +21,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 function Shell({ children }: { children: ReactNode }) {
+  const [tour, setTour] = useState(false);
   const updated = useUpdateReady();
   const { active, time, f, act } = useClock();
   const { ready, data, saveError } = useAppData();
@@ -63,7 +66,7 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         )}
         {ready ? (
-          children
+          <StartGuide.Provider value={() => setTour(true)}>{children}</StartGuide.Provider>
         ) : (
           <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 text-muted-foreground">
             <Leaf className="size-8 animate-pulse text-primary" aria-hidden />
@@ -71,12 +74,15 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         )}
       </main>
+      {tour && (
+        <Guide active={active || f.timer.state === "finished"} onExit={() => setTour(false)} />
+      )}
       {focus ? null : (
         <nav
           aria-label="Główna nawigacja"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
         >
-          <div className="mx-auto flex max-w-2xl gap-0 px-1 py-1.5 sm:py-2">
+          <div data-guide="navigation" className="mx-auto flex max-w-2xl gap-0 px-1 py-1.5 sm:py-2">
             <Link
               to="/"
               activeOptions={{ exact: true }}

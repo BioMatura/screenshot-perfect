@@ -29,6 +29,7 @@ export function StudyNav() {
   const filtered = useLocation({ select: (l) => !!l.searchStr });
   return (
     <nav
+      data-guide="study"
       aria-label="Materiały do nauki"
       className="sticky top-0 z-30 bg-background pt-[env(safe-area-inset-top)] -mt-[env(safe-area-inset-top)] py-1 border-b grid grid-cols-[.8fr_1fr_1fr_1.25fr] gap-1"
     >

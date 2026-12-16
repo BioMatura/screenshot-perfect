@@ -46,7 +46,7 @@ function Stats() {
           ["🗂️", "Opanowane fiszki", s.flashMastered + " / " + s.flashTotal],
           ["🔥", "Seria dni nauki", s.streak],
         ].map(([symbol, label, val]) => (
-          <div key={label} className="rounded-3xl bg-secondary p-4">
+          <div data-guide="stats" key={label} className="rounded-3xl bg-secondary p-4">
             <div className="flex items-center justify-between gap-1">
               <strong className="text-2xl">{val}</strong>
               <Emoji>{String(symbol)}</Emoji>

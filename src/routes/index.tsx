@@ -1,3 +1,5 @@
+import { StartGuide } from "@/lib/guide";
+import { Compass } from "lucide-react";
 import { AppearanceButton } from "@/components/Appearance";
 import { applyAppearance, readAppearance } from "@/lib/appearance";
 import { Emoji } from "@/components/Emoji";
@@ -16,7 +18,7 @@ import {
   Sprout,
   ArrowRight,
 } from "lucide-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { LessonLink } from "@/components/catalog";
 import { Button, Modal } from "@/components/ui-kit";
 import { useAppData, updateSettings } from "@/lib/store";
@@ -99,6 +101,7 @@ function ThemeSwitch() {
 }
 
 function Home() {
+  const startGuide = useContext(StartGuide);
   const offlineStatus = useOfflineStatus();
   const { data } = useAppData();
   const [open, set] = useState(false);
@@ -111,7 +114,7 @@ function Home() {
   const due = dueEntries(data, today).length;
   return (
     <div className="stack dashboard">
-      <header className="row justify-between">
+      <header data-guide="settings" className="row justify-between">
         <div className="row gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
           <Sprout size={29} className="text-primary" />
           Biolca
@@ -122,9 +125,20 @@ function Home() {
           <Settings2 size={21} />
         </button>
       </header>
-      <h1 className="text-[1.4rem] sm:text-2xl">
-        {name ? "Cześć, " + name + "!" : "Dzień dobry!"} <Emoji>👋</Emoji>
-      </h1>
+      <div className="row justify-between gap-1">
+        <h1 className="text-[min(6.1vw,1.4rem)] sm:text-2xl">
+          {name ? "Cześć, " + name + "!" : "Dzień dobry!"} <Emoji>👋</Emoji>
+        </h1>
+        <button
+          data-guide="start"
+          onClick={startGuide}
+          className="flex items-center gap-1.5 min-h-11 px-2.5 rounded-2xl border bg-card text-primary font-semibold text-xs shrink-0"
+          aria-haspopup="dialog"
+        >
+          <Compass size={17} />
+          Poradnik
+        </button>
+      </div>
       <section className="grid grid-cols-2 gap-2.5">
         <button
           onClick={() => set(true)}
@@ -166,7 +180,10 @@ function Home() {
           </Link>
         </div>
       </section>
-      <div className="grid grid-cols-[1.4fr_1fr] gap-2 text-sm font-semibold">
+      <div
+        data-guide="shortcuts"
+        className="grid grid-cols-[1.4fr_1fr] gap-2 text-sm font-semibold"
+      >
         <Link
           to="/wymagania"
           className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
@@ -234,7 +251,7 @@ function Home() {
           </details>
         ))}
       </section>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div data-guide="files" className="grid grid-cols-2 gap-2.5">
         <Link to="/import" className="quick-action bg-primary text-primary-foreground">
           <Upload size={16} />
           Importuj<span className="sr-only"> materiały</span>

@@ -152,7 +152,7 @@ function Requirements() {
         {rows.map(({ title, number, all, visible, lessons, mastered }) => {
           const expanded = search ? opened !== -number : opened === number;
           return (
-            <section key={number} className="rounded-2xl bg-card border">
+            <section data-guide="module" key={number} className="rounded-2xl bg-card border">
               <button
                 aria-expanded={expanded}
                 onClick={() => {

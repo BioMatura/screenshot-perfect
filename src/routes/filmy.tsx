@@ -134,7 +134,7 @@ function Films({ initial }: { initial: number | undefined }) {
   );
   function renderFilm(v: Film) {
     return (
-      <div key={v.id} className="border-b last:border-0">
+      <div data-guide="film" key={v.id} className="border-b last:border-0">
         <div className="flex gap-1 items-center">
           <a
             href={watchUrl(v.id)}
@@ -152,6 +152,7 @@ function Films({ initial }: { initial: number | undefined }) {
             </span>
           </a>
           <button
+            data-guide="note"
             title={data.videoNotes?.[v.id] ? "Edytuj notatkę" : "Dodaj notatkę"}
             aria-expanded={note === v.id}
             aria-label={"Notatka · " + v.title}

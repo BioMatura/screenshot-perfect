@@ -20,7 +20,7 @@ function Reviews() {
         <Emoji>🧠</Emoji> Powtórki
       </h1>
       <Card className="space-y-4">
-        <div className="row">
+        <div data-guide="reviews" className="row">
           <Emoji>📅</Emoji>
           <h2>Na dziś · {due.length}</h2>
         </div>
