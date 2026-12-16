@@ -1,7 +1,15 @@
 // Curated by subject from the public @aniodbiologii playlists. Topic numbers
 // follow the stable bp-<topic>-<item> keys. Zero denotes a full exam paper.
 export const channel = "https://www.youtube.com/@aniodbiologii";
-export type Film = { id: string; title: string; topics: number[]; kind: string; duration: string };
+export type Film = {
+  id: string;
+  title: string;
+  topics: number[];
+  kind: string;
+  duration: string;
+  author?: string;
+  start?: number;
+};
 export const videos: Film[] = [
   {
     id: "aJpw-nDYhCw",
@@ -882,11 +890,278 @@ export const videos: Film[] = [
     kind: "Zadania",
     duration: "30:16",
   },
+  {
+    id: "oh4ZblHqb-I",
+    topics: [1],
+    kind: "Lekcja",
+    title: "Planowanie badań biologicznych",
+    author: "Biolchemiczna",
+    duration: "42:38",
+  },
+  {
+    id: "46YIHqZKB1s",
+    topics: [1],
+    kind: "Lekcja",
+    title: "Metodyka badań i analiza statystyczna",
+    author: "Piotr",
+    duration: "15:55",
+  },
+  {
+    id: "F6NTMsmz-3A",
+    topics: [28],
+    kind: "Lekcja",
+    title: "Różnorodność i funkcjonowanie zwierząt",
+    author: "Off Course",
+    duration: "1:11:35",
+  },
+  {
+    id: "ZpnTahdgwls",
+    topics: [37],
+    kind: "Lekcja",
+    title: "Biotechnologia – PCR, elektroforeza i enzymy restrykcyjne",
+    author: "Imago Biologia",
+    duration: "37:44",
+  },
+  {
+    id: "Bv0vZxOn67s",
+    topics: [38],
+    kind: "Lekcja",
+    title: "Czym są organizmy zmodyfikowane genetycznie?",
+    author: "Bio-Tech Media",
+    duration: "2:10",
+  },
+  {
+    id: "EoHr-hlO5-A",
+    topics: [38],
+    kind: "Lekcja",
+    title: "Klonowanie – powtórka maturalna",
+    author: "Dawid uczy",
+    duration: "33:25",
+  },
+  {
+    id: "j2YPwUX_OBM",
+    topics: [39],
+    kind: "Lekcja",
+    title: "Dowody ewolucji",
+    author: "Pi-stacja Biologia",
+    duration: "10:10",
+  },
+  {
+    id: "eK863LQ-g_s",
+    topics: [39],
+    kind: "Lekcja",
+    title: "Dobór naturalny i sztuczny",
+    author: "Pi-stacja Biologia",
+    duration: "9:21",
+  },
+  {
+    id: "3THuOKegrv4",
+    topics: [40],
+    kind: "Lekcja",
+    title: "Ewolucja i pochodzenie człowieka",
+    author: "PowelToJa",
+    duration: "36:10",
+  },
+  {
+    id: "LYLnCB4_Ynw",
+    topics: [40],
+    kind: "Lekcja",
+    title: "Prawo Hardy’ego i Weinberga w zadaniach maturalnych",
+    author: "matura_biologia",
+    duration: "29:45",
+  },
+  {
+    id: "2WjJPlvikdw",
+    topics: [41],
+    kind: "Lekcja",
+    title: "Podstawy ekologii – powtórka rozszerzona",
+    author: "PowelToJa",
+    duration: "33:34",
+  },
+  {
+    id: "08cyYciArOE",
+    topics: [42],
+    kind: "Lekcja",
+    title: "Obieg materii i przepływ energii",
+    author: "Pi-stacja Biologia",
+    duration: "9:25",
+  },
+  {
+    id: "wujtAkEI59Q",
+    topics: [42],
+    kind: "Lekcja",
+    title: "Ekologia – energia w ekosystemie oraz obiegi węgla i azotu",
+    author: "Off Course",
+    duration: "1:07:10",
+    start: 2365,
+  },
+  {
+    id: "BBn_u7-DO1A",
+    topics: [43],
+    kind: "Lekcja",
+    title: "Od komórki do układu narządów",
+    author: "Pi-stacja Biologia",
+    duration: "8:16",
+  },
+  {
+    id: "G5guDJ9vmVA",
+    topics: [44],
+    kind: "Lekcja",
+    title: "Budowa i funkcje skóry",
+    author: "OdwróconaLekcja",
+    duration: "8:02",
+  },
+  {
+    id: "8hPU6lJeOqc",
+    topics: [45],
+    kind: "Lekcja",
+    title: "Układ ruchu i skóra – powtórka rozszerzona",
+    author: "PowelToJa",
+    duration: "53:01",
+  },
+  {
+    id: "Z2Sh6H2HxCY",
+    topics: [48],
+    kind: "Lekcja",
+    title: "Układ krążenia – powtórka maturalna",
+    author: "Naukowców Dwóch",
+    duration: "2:00:29",
+  },
+  {
+    id: "jpf1DcrX97U",
+    topics: [49],
+    kind: "Lekcja",
+    title: "Budowa i działanie układu oddechowego",
+    author: "Pi-stacja Biologia",
+    duration: "9:24",
+  },
+  {
+    id: "4vFIzGehQng",
+    topics: [49],
+    kind: "Lekcja",
+    title: "Wymiana gazowa w płucach i tkankach",
+    author: "Pi-stacja Biologia",
+    duration: "6:41",
+  },
+  {
+    id: "f9KUOrnwTNg",
+    topics: [49],
+    kind: "Lekcja",
+    title: "Dyfuzja i transport gazów – powtórka maturalna",
+    author: "Off Course",
+    duration: "1:18:35",
+    start: 2545,
+  },
+  {
+    id: "mkG1aJPbi4s",
+    topics: [50],
+    kind: "Lekcja",
+    title: "Układ odpornościowy – powtórka maturalna",
+    author: "biologia dla cepa",
+    duration: "21:33",
+  },
+  {
+    id: "wxMm1xJ9fXw",
+    topics: [51],
+    kind: "Lekcja",
+    title: "Budowa i działanie układu wydalniczego",
+    author: "Pi-stacja Biologia",
+    duration: "8:56",
+  },
+  {
+    id: "gmdgGifmivs",
+    topics: [51],
+    kind: "Lekcja",
+    title: "Układ moczowo-płciowy – powtórka rozszerzona",
+    author: "PowelToJa",
+    duration: "46:21",
+  },
+  {
+    id: "quS-qS_i68E",
+    topics: [52],
+    kind: "Lekcja",
+    title: "Układ nerwowy – powtórka rozszerzona",
+    author: "PowelToJa",
+    duration: "36:04",
+  },
+  {
+    id: "oImeMYnb8Rc",
+    topics: [53],
+    kind: "Lekcja",
+    title: "Budowa oka i mechanizm widzenia",
+    author: "Pi-stacja Biologia",
+    duration: "11:37",
+  },
+  {
+    id: "lBWcbgd-v_s",
+    topics: [53],
+    kind: "Lekcja",
+    title: "Słuch i równowaga",
+    author: "Pi-stacja Biologia",
+    duration: "9:21",
+  },
+  {
+    id: "Wiu-yaZNXFo",
+    topics: [53],
+    kind: "Lekcja",
+    title: "Oko i ucho – powtórka maturalna",
+    author: "Off Course",
+    duration: "1:09:42",
+    start: 3680,
+  },
+  {
+    id: "2tzdWhqV7Rs",
+    topics: [54],
+    kind: "Lekcja",
+    title: "Wprowadzenie do hormonów i hormony tkankowe",
+    author: "Imago Biologia",
+    duration: "21:32",
+  },
+  {
+    id: "9hE0f5QWyro",
+    topics: [54],
+    kind: "Lekcja",
+    title: "Regulacja nerwowa i hormonalna",
+    author: "Naukowców Dwóch",
+    duration: "46:37",
+  },
+  {
+    id: "przI18bbMnA",
+    topics: [55],
+    kind: "Lekcja",
+    title: "Budowa układu rozrodczego",
+    author: "Imago Biologia",
+    duration: "25:55",
+  },
+  {
+    id: "45YBkbTngww",
+    topics: [55],
+    kind: "Lekcja",
+    title: "Powstawanie gamet i cykl miesiączkowy",
+    author: "Imago Biologia",
+    duration: "26:32",
+  },
+  {
+    id: "enBISD5jscw",
+    topics: [55],
+    kind: "Lekcja",
+    title: "Zapłodnienie i rozwój człowieka",
+    author: "Imago Biologia",
+    duration: "33:21",
+  },
 ];
 
 export function watchUrl(id: string) {
-  return "https://www.youtube.com/watch?v=" + id;
+  const offset = videos.find((v) => v.id === id)?.start;
+  return "https://www.youtube.com/watch?v=" + id + (offset ? "&t=" + offset + "s" : "");
 }
-export function filmsFor(section: number) {
-  return videos.filter((v) => v.topics.includes(section));
+export function filmRank(v: Film, topic: number) {
+  if (v.kind !== "Lekcja") return v.kind === "Zadania" ? 3 : 4;
+  if (v.author) return 2;
+  return v.topics[0] === topic ? 0 : 1;
+}
+export function filmsFor(section: number, list: Film[] = videos) {
+  return list
+    .filter((v) => v.topics.includes(section))
+    .sort((a, b) => filmRank(a, section) - filmRank(b, section));
 }

@@ -19,3 +19,29 @@ createRoot(document.getElementById("root")!).render(<RouterProvider router={rout
 
 void prepareOffline();
 installHaptics();
+
+// On iOS, WebKit can reserve edge gestures even when overscroll is disabled.
+// Restrict cancellation to a single touch in the outer gutter.
+if (
+  /iP(ad|hone|od)/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+) {
+  document.addEventListener(
+    "touchstart",
+    (event) => {
+      if (!event.cancelable || event.touches.length !== 1 || window.visualViewport?.scale !== 1)
+        return;
+      const touch = event.touches[0]!;
+      if (touch.clientX > 14 && touch.clientX < window.innerWidth - 14) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(
+          "a,button,input,textarea,select,summary,label,[contenteditable],[role=button]",
+        )
+      )
+        return;
+      event.preventDefault();
+    },
+    { passive: false },
+  );
+}

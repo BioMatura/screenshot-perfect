@@ -36,3 +36,25 @@ describe("Katalog nagrań", () => {
     expect(read({ ...data, videoNotes: { Jesyr2s6f90: 3 } }).ok).toBe(false);
   });
 });
+
+describe("Kolejność materiałów", () => {
+  it("każdy dział rozpoczyna lekcja, z pierwszeństwem dla Ani", () => {
+    sections.forEach((_, i) => {
+      const films = filmsFor(i + 1);
+      expect(films[0]?.kind).toBe("Lekcja");
+      if (films.some((v) => !v.author && v.kind === "Lekcja"))
+        expect(films[0]?.author).toBeUndefined();
+      const extra = films.findIndex((v) => v.kind !== "Lekcja");
+      if (extra >= 0) expect(films.slice(extra).some((v) => v.kind === "Lekcja")).toBe(false);
+    });
+  });
+  it("pokazuje lekcje o oddychaniu przed dodatkami i kieruje do właściwego rozdziału", () => {
+    expect(filmsFor(49)[0]?.id).toBe("jpf1DcrX97U");
+    expect(
+      filmsFor(49)
+        .filter((v) => v.title.includes("E-papierosy"))
+        .map((v) => v.kind),
+    ).toEqual(["Dodatek", "Dodatek"]);
+    expect(watchUrl("f9KUOrnwTNg")).toContain("&t=2545s");
+  });
+});
