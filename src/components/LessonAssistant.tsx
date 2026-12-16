@@ -1,7 +1,10 @@
+import gemini from "@/assets/chat/gemini-color.svg";
+import chatGPT from "@/assets/chat/openai.svg";
+import claude from "@/assets/chat/claude-color.svg";
 import { Reveal } from "@/components/Reveal";
 import { useState, useRef } from "react";
 import { Link } from "@tanstack/react-router";
-import { Copy, ExternalLink, FileInput, Sparkles } from "lucide-react";
+import { Copy, FileInput, Sparkles } from "lucide-react";
 import { Modal, buttonClass } from "./ui-kit";
 import { lessonPrompt } from "@/lib/lessonPrompt";
 import type { Film } from "@/lib/videos";
@@ -87,21 +90,28 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
           <div className="grid grid-cols-3 gap-1.5">
             {(
               [
-                ["Gemini", "https://gemini.google.com/app"],
+                ["Gemini", "https://gemini.google.com/app", gemini],
                 // ChatGPT registers /#native for new chats on iOS. The bare URL stays in Safari.
-                ["ChatGPT", "https://chatgpt.com/#native"],
-                ["Claude", "https://claude.ai/new"],
+                ["ChatGPT", "https://chatgpt.com/#native", chatGPT],
+                ["Claude", "https://claude.ai/new", claude],
               ] as const
-            ).map(([name, url]) => (
+            ).map(([name, url, icon]) => (
               <a
                 key={name}
-                className={buttonClass("primary", "md", "px-0 gap-1 text-sm max-[380px]:text-xs")}
+                aria-label={name}
+                title={name}
+                className={buttonClass("outline", "md", "min-h-14 px-0 shadow-sm")}
                 target="_blank"
                 rel="noopener noreferrer"
                 href={url}
               >
-                {name}
-                <ExternalLink size={14} className="hidden sm:block" />
+                <img
+                  src={icon}
+                  width={30}
+                  height={30}
+                  alt=""
+                  className={icon === chatGPT ? "dark:invert" : undefined}
+                />
               </a>
             ))}
           </div>
