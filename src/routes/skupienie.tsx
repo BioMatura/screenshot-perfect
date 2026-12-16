@@ -1,3 +1,4 @@
+import { PlantPicker } from "@/components/PlantPicker";
 import { useSwipe } from "@/hooks/useSwipe";
 import { hapticsEnabled, nativeSwitch, vibrates } from "@/lib/haptics";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -49,7 +50,8 @@ function FocusPage() {
     finished = f.timer.state === "finished";
   const { expanded, toggle, fallback } = useImmersive(running);
   const swipe = useSwipe<HTMLElement>(!active && !finished, 36, (direction) => {
-    settings({ plant: (plant - direction + plants.length) % plants.length });
+    const next = plant + direction;
+    if (next >= 0 && next < plants.length) settings({ plant: next });
   });
   const today = todayStr();
   const [gardenOpen, showGarden] = useState(false);
@@ -153,26 +155,7 @@ function FocusPage() {
             </p>
           ) : (
             <>
-              <div
-                data-swipe="plants"
-                className="relative isolate grid grid-cols-3 rounded-2xl bg-background p-1"
-              >
-                <span
-                  aria-hidden
-                  className="plant-tab"
-                  style={{ transform: "translateX(" + plant * 100 + "%)" }}
-                />
-                {plants.map((x, i) => (
-                  <button
-                    key={x}
-                    aria-pressed={i === plant}
-                    onClick={() => settings({ plant: i })}
-                    className="min-h-10 rounded-xl text-sm font-medium aria-pressed:text-primary aria-pressed:font-semibold"
-                  >
-                    {x}
-                  </button>
-                ))}
-              </div>
+              <PlantPicker plant={plant} onSelect={(index) => settings({ plant: index })} />
               <div className="flex items-center gap-2">
                 <button
                   className="stamp"
