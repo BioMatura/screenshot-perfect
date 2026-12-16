@@ -61,7 +61,10 @@ function useClockState() {
     } else if (
       change.ticking ||
       change.sound ||
-      (change.volume !== undefined && needsVolumeUpdate())
+      (change.volume !== undefined &&
+        change.volume > 0 &&
+        state.ticking &&
+        (state.timer.state !== "running" || needsVolumeUpdate()))
     ) {
       unlock(true);
     } else if (change.chime) void enableSound();

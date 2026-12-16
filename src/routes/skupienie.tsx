@@ -41,8 +41,17 @@ function FocusPage() {
   const { f, act, settings, active, time, ms, audioOK, audioFailed, unlock } = useClock();
   const [confirm, setConfirm] = useState(false);
   const [volume, draftVolume] = useState(f.volume ?? 55);
-  function commitVolume() {
-    if (volume !== (f.volume ?? 55)) settings({ volume });
+  // Native change fires when the slider is committed, including touch and assistive controls.
+  function bindVolume(input: HTMLInputElement | null) {
+    if (!input) return;
+    function commit() {
+      if (!input) return;
+      const value = input.valueAsNumber;
+      draftVolume(value);
+      settings({ volume: value });
+    }
+    input.addEventListener("change", commit);
+    return () => input.removeEventListener("change", commit);
   }
   const [minutes, draftMinutes] = useState(f.minutes);
   function setMinutes(value: number) {
@@ -272,27 +281,31 @@ function FocusPage() {
         )}
         <Reveal open={f.ticking}>
           <div className="volume mx-2 mt-1 border-t pt-1 flex gap-3 items-center text-xs font-medium">
-            {volume === 0 ? (
-              <button
-                className="min-h-10 text-primary font-semibold"
-                onClick={() => {
-                  draftVolume(55);
-                  settings({ ticking: true, volume: 55 });
-                }}
-              >
-                Włącz dźwięk
-              </button>
-            ) : running ? (
-              <Volume2 size={17} />
-            ) : (
-              <button
-                className="flex items-center gap-1 min-h-10 text-primary font-semibold"
-                aria-label="Odsłuchaj dźwięk tła"
-                onClick={() => void unlock(true)}
-              >
-                <Volume2 size={17} /> Odsłuch
-              </button>
-            )}
+            <div className={running ? "w-10 shrink-0" : "w-[5.25rem] shrink-0"}>
+              {volume === 0 ? (
+                <button
+                  aria-label="Włącz dźwięk"
+                  className="min-h-10 text-primary font-semibold flex items-center gap-1"
+                  onClick={() => {
+                    draftVolume(55);
+                    settings({ ticking: true, volume: 55 });
+                  }}
+                >
+                  <VolumeX size={17} />
+                  {!running && "Włącz"}
+                </button>
+              ) : running ? (
+                <Volume2 size={17} />
+              ) : (
+                <button
+                  className="flex items-center gap-1 min-h-10 text-primary font-semibold"
+                  aria-label="Odsłuchaj dźwięk tła"
+                  onClick={() => void unlock(true)}
+                >
+                  <Volume2 size={17} /> Odsłuch
+                </button>
+              )}
+            </div>
             <input
               type="range"
               min="0"
@@ -304,11 +317,9 @@ function FocusPage() {
                 draftVolume(value);
                 setVolume(value);
               }}
-              onPointerUp={commitVolume}
-              onPointerCancel={commitVolume}
-              onKeyUp={commitVolume}
-              onBlur={commitVolume}
-              className="min-w-0 flex-1 h-9 accent-primary"
+              ref={bindVolume}
+              aria-valuetext={volume + "%"}
+              className="min-w-0 flex-1 h-11 touch-none accent-primary"
             />
             <span className="w-10 text-right tabular-nums">{volume}%</span>
           </div>

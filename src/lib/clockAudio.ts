@@ -115,7 +115,9 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
       } catch {
         /* Hardware volume only. */
       }
-      fixedVolume = player.volume !== 0.5;
+      // Some mobile browsers reflect the assigned value but keep hardware gain.
+      fixedVolume = player.volume !== 0.5 || navigator.maxTouchPoints > 0;
+      if (fixedVolume && player.volume !== 1) player.volume = 1;
     }
     const gain = fixedVolume ? volume / 100 : 1;
     const key = sound + gain;
@@ -148,7 +150,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
 }
 
 export function needsVolumeUpdate() {
-  return fixedVolume && playing();
+  return fixedVolume || !playing();
 }
 
 export async function enableSound() {
