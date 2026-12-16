@@ -4,7 +4,7 @@ let audio: AudioContext | undefined;
 let player: HTMLAudioElement | undefined;
 let timer: number | undefined;
 let generation = 0;
-let cachedSound = "";
+let cachedSound: "rain" | "clock" | undefined;
 let volumeNode: GainNode | undefined;
 let preview = false;
 let rainData: Float32Array | undefined;
@@ -12,23 +12,31 @@ const header = Uint8Array.from(atob(recording.slice(recording.indexOf(",") + 1))
   c.charCodeAt(0),
 );
 
-// The bundled mono PCM16 WAV contains two short ticks. Read it synchronously so
-// the first tap needs neither a fetch nor a browser-specific audio decoder.
+const previewMs = { clock: 1250, rain: 4100 } as const;
+
+// Lower the pitch of one recorded tap and soften its attack. Repeat the
+// identical sample at one-second intervals, independent of UI timers.
 function clock() {
   const wav = new DataView(header.buffer);
   const hz = wav.getUint32(24, true);
   const frames = wav.getUint32(40, true) / 4;
-  const data = new Float32Array(2 * hz);
-  for (let tick = 0; tick < 2; tick++) {
-    // Round off the sharp attack without flattening the natural tick/tock contrast.
-    const blend = 1 - Math.exp((-2 * Math.PI * 2200) / hz);
-    let warm = 0;
-    for (let i = 0; i < frames; i++) {
-      const value = wav.getInt16(44 + 2 * (tick * frames + i), true);
-      warm += blend * (value / 32768 - warm);
-      const fade = Math.min(1, i / (hz * 0.003), (frames - 1 - i) / (hz * 0.01));
-      data[tick * hz + i] = 0.85 * Math.tanh(6 * warm) * fade;
-    }
+  const data = new Float32Array(8 * hz);
+  const speed = 0.8;
+  const length = Math.floor((frames - 1) / speed);
+  const blend = 1 - Math.exp((-2 * Math.PI * 1450) / hz);
+  let warm = 0;
+  for (let i = 0; i < length; i++) {
+    const pos = i * speed;
+    const index = Math.floor(pos);
+    const a = wav.getInt16(44 + 2 * index, true);
+    const b = wav.getInt16(46 + 2 * index, true);
+    const sample = (a + (b - a) * (pos - index)) / 32768;
+    warm += blend * (sample - warm);
+    const fade = Math.min(1, i / (hz * 0.005), (length - 1 - i) / (hz * 0.025));
+    data[i] = 0.78 * Math.tanh(6 * warm) * fade;
+  }
+  for (let offset = hz; offset < data.length; offset += hz) {
+    data.copyWithin(offset, 0, length);
   }
   return data;
 }
@@ -105,9 +113,9 @@ export function setVolume(value: number) {
 
 export function adjustVolume(value: number) {
   setVolume(value);
-  if (preview) {
+  if (preview && cachedSound) {
     window.clearTimeout(timer);
-    timer = window.setTimeout(stopClock, 4100);
+    timer = window.setTimeout(stopClock, previewMs[cachedSound]);
   }
 }
 
@@ -139,7 +147,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
     if (!player || volumeNode?.context.state === "closed") {
       player = new Audio();
       player.loop = true;
-      cachedSound = "";
+      cachedSound = undefined;
       volumeNode = undefined;
       if (audio) {
         try {
@@ -159,7 +167,10 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
     preview = end === undefined;
     setVolume(volume);
     const started = player.play();
-    timer = window.setTimeout(stopClock, end === undefined ? 4100 : Math.max(0, end - Date.now()));
+    timer = window.setTimeout(
+      stopClock,
+      end === undefined ? previewMs[sound] : Math.max(0, end - Date.now()),
+    );
     // A mobile browser can leave play() pending instead of rejecting it.
     let timeout = 0;
     try {
