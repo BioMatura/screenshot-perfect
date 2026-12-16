@@ -86,7 +86,16 @@ function Shell({ children }: { children: ReactNode }) {
               <House className="size-5" aria-hidden />
               Start
             </Link>
-            <Link to="/lekcje" className={itemClass} activeProps={{ className: activeClass }}>
+            <Link
+              to="/lekcje"
+              className={
+                itemClass +
+                (["/lekcja", "/filmy", "/wymagania", "/import"].includes(pathname)
+                  ? " " + activeClass
+                  : "")
+              }
+              activeProps={{ className: activeClass }}
+            >
               <BookOpen className="size-5" aria-hidden />
               Lekcje
             </Link>

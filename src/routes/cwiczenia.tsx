@@ -1,5 +1,5 @@
 import { ExerciseClock } from "@/components/FocusClock";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter, useCanGoBack } from "@tanstack/react-router";
 import { useState } from "react";
 import { Reward } from "@/components/Reward";
 import { X, Flame } from "lucide-react";
@@ -64,6 +64,14 @@ function Session({ id, mode }: { id: string; mode: string }) {
     setIndex(index + 1);
     window.scrollTo(0, 0);
   };
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  function returnToSource(event: React.MouseEvent) {
+    if (canGoBack && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      router.history.back();
+    }
+  }
   const exit = id ? { to: "/lekcja" as const, search: { id } } : { to: "/powtorki" as const };
   if (!e)
     return (
@@ -80,7 +88,7 @@ function Session({ id, mode }: { id: string; mode: string }) {
             </div>
           </div>
         )}
-        <Link {...exit} replace className={buttonClass()}>
+        <Link {...exit} onClick={returnToSource} replace className={buttonClass()}>
           {id ? "Wróć do lekcji" : "Wróć do powtórek"}
         </Link>
         {results.includes(false) && id && (
@@ -105,7 +113,13 @@ function Session({ id, mode }: { id: string; mode: string }) {
         <span className="ml-auto">
           {index + 1} / {queue.length}
         </span>
-        <Link {...exit} replace aria-label="Zakończ sesję" className="stamp">
+        <Link
+          {...exit}
+          onClick={returnToSource}
+          replace
+          aria-label="Zakończ sesję"
+          className="stamp"
+        >
           <X />
         </Link>
       </div>

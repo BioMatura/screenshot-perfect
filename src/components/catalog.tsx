@@ -1,24 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  BookOpen,
-  ChevronRight,
-  CircleCheck,
-  FilePlus2,
-  Microscope,
-} from "lucide-react";
+import { BookOpen, ChevronRight, CircleCheck, FilePlus2, Microscope } from "lucide-react";
 import { groupByModule, lessonEntries, itemKey } from "@/lib/logic";
 import { useAppData } from "@/lib/store";
 import type { Lesson } from "@/lib/types";
 import { buttonClass } from "./ui-kit";
 
-export function Back() {
-  return (
-    <Link to="/lekcje" className="plain">
-      <ArrowLeft size={18} /> Lekcje
-    </Link>
-  );
-}
+export { Back } from "./study-nav";
 export function ImportLink() {
   return (
     <Link to="/import" className={buttonClass()}>

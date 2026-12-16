@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { filmsFor } from "@/lib/videos";
 import { PlayCircle } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -8,7 +9,8 @@ import { sections } from "@/lib/checklist";
 import { useAppData, togglePlan } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 import { ProgressBar } from "@/components/ui-kit";
-import { Back } from "@/components/catalog";
+import { StudyNav, ModuleIcon } from "@/components/study-nav";
+import { useViewState } from "@/lib/view-state";
 export const Route = createFileRoute("/wymagania")({
   component: Requirements,
   head: () => pageHead("Wymagania", "Plan nauki według modułów BIOPoli"),
@@ -27,11 +29,11 @@ function readBookmark() {
 function Requirements() {
   const { data } = useAppData();
   const done = data.planDone ?? {};
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("Wszystkie");
+  const [query, setQuery] = useViewState("query", "");
+  const [filter, setFilter] = useViewState("filter", "Wszystkie");
   const [bookmark, saveBookmark] = useState(readBookmark);
-  const [opened, open] = useState<number | null>(null);
-  const [selected, select] = useState<string | null>(null);
+  const [opened, open] = useViewState<number | null>("opened", null);
+  const [selected, select] = useViewState<string | null>("selected", null);
   const last = sections.find((s) => s.items[0]?.id === bookmark);
   const search = normalize(query.trim());
   const items = sections.flatMap((s) => s.items);
@@ -86,12 +88,7 @@ function Requirements() {
   }
   return (
     <div className="stack gap-3">
-      <div className="row justify-between">
-        <Back />
-        <a className="plain text-sm" href={source} target="_blank" rel="noreferrer">
-          PDF BIOPoli <ExternalLink size={15} />
-        </a>
-      </div>
+      <StudyNav />
       <section className="rounded-3xl bg-secondary p-4 space-y-2">
         <div className="row justify-between">
           <h1 className="text-xl">Wymagania</h1>
@@ -100,7 +97,12 @@ function Requirements() {
           </b>
         </div>
         <ProgressBar value={count} max={items.length} label="Zaznaczone punkty" />
-        <p className="text-xs leading-relaxed">Skrócone hasła w kolejności z PDF-u.</p>
+        <div className="row justify-between text-xs">
+          Skrócone hasła{" "}
+          <a className="plain text-xs" href={source} target="_blank" rel="noreferrer">
+            PDF BIOPoli <ExternalLink size={15} />
+          </a>
+        </div>
         {last && (
           <button
             onClick={resume}
@@ -112,18 +114,25 @@ function Requirements() {
           </button>
         )}
       </section>
-      <input
-        type="search"
-        className="field"
-        placeholder="Szukaj, np. fotosynteza"
-        aria-label="Szukaj w planie"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          open(null);
-          select(null);
-        }}
-      />
+      <div className="relative">
+        <Search
+          size={17}
+          aria-hidden
+          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground"
+        />{" "}
+        <input
+          type="search"
+          className="field pl-9"
+          placeholder="Szukaj, np. fotosynteza"
+          aria-label="Szukaj w planie"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            open(null);
+            select(null);
+          }}
+        />
+      </div>
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1">
         {["Wszystkie", "Do nauki", "Umiem"].map((f) => (
           <button
@@ -149,10 +158,11 @@ function Requirements() {
                 }}
                 className="flex w-full items-center gap-2.5 p-3 text-left"
               >
-                <span className="grid place-items-center rounded-xl size-9 shrink-0 bg-secondary text-primary font-semibold">
-                  {mastered === all.length ? <Check size={18} /> : number}
-                </span>
+                <ModuleIcon number={number} />
                 <span className="flex-1 text-sm font-semibold">
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    Moduł {number} {mastered === all.length && <Check size={14} />}
+                  </span>
                   {title}
                   <span className="mt-1.5 block rounded-full h-1 bg-secondary overflow-hidden">
                     <span
@@ -194,7 +204,11 @@ function Requirements() {
                       selected === id || (!!search && visible.length === 1 && selected === null);
                     const n = s.items.filter((g) => done[g.id]).length;
                     return (
-                      <div key={id} id={id} className="border-t scroll-mt-3">
+                      <div
+                        key={id}
+                        id={id}
+                        className="border-t scroll-mt-[calc(4rem+env(safe-area-inset-top))]"
+                      >
                         <button
                           aria-expanded={show}
                           className="flex w-full min-h-12 py-2 gap-2 items-center text-left text-sm font-semibold"

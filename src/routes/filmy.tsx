@@ -1,7 +1,9 @@
+import { Search } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
-import { BookOpen, ChevronDown, ExternalLink, NotebookPen, Play, Copy } from "lucide-react";
-import { Back } from "@/components/catalog";
+import { LayoutGrid, ChevronDown, ExternalLink, NotebookPen, Play, Copy } from "lucide-react";
+import { StudyNav, ModuleIcon } from "@/components/study-nav";
+import { useViewState } from "@/lib/view-state";
 import { useAppData, saveVideoNote, getData } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 import { modules } from "@/lib/plan";
@@ -92,10 +94,10 @@ function Notes({ film }: { film: Film }) {
 
 function Films({ initial }: { initial: number | undefined }) {
   const { data } = useAppData();
-  const [query, search] = useState("");
-  const [filter, setFilter] = useState("Wszystkie");
-  const [note, setNote] = useState("");
-  const [open, setOpen] = useState(initial ? sections[initial - 1]?.module : undefined);
+  const [query, search] = useViewState("query", "");
+  const [filter, setFilter] = useViewState("filter", "Wszystkie");
+  const [note, setNote] = useViewState("note", "");
+  const [open, setOpen] = useViewState("open", initial ? sections[initial - 1]?.module : undefined);
   const q = norm(query.trim());
   const matches = videos.filter(
     (v) =>
@@ -131,32 +133,40 @@ function Films({ initial }: { initial: number | undefined }) {
     .filter((r) => r.count);
   return (
     <div className="stack gap-3">
-      <div className="row justify-between">
-        <Back />
-        <a href={channel} target="_blank" rel="noreferrer" className="plain text-sm">
-          @aniodbiologii <ExternalLink size={14} />
-        </a>
-      </div>
+      <StudyNav />
       <div>
-        <h1>{initial ? sections[initial - 1]?.title : "Filmy i notatki"}</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Dotknij tytułu, by otworzyć YouTube. Ikona notesu otwiera notatkę, która działa też
-          offline.
-        </p>
-        {initial && (
-          <Link to="/filmy" search={{}} className="plain text-sm">
-            Wszystkie moduły
-          </Link>
-        )}
+        <h1 className="text-xl">{initial ? sections[initial - 1]?.title : "Filmy i notatki"}</h1>
+        <div className="flex items-center justify-between gap-1 text-xs">
+          {initial ? (
+            <Link to="/filmy" search={{}} className="plain text-xs gap-1">
+              <LayoutGrid size={14} />
+              Wszystkie moduły
+            </Link>
+          ) : (
+            <span className="text-muted-foreground">
+              Filmy: {videos.length} · Moduły: {modules.length}
+            </span>
+          )}
+          <a href={channel} target="_blank" rel="noreferrer" className="plain text-xs gap-1">
+            @aniodbiologii <ExternalLink size={13} />
+          </a>
+        </div>
       </div>
-      <input
-        className="field"
-        type="search"
-        aria-label="Szukaj filmu lub notatki"
-        placeholder="Szukaj filmu, tematu lub notatki…"
-        value={query}
-        onChange={(e) => search(e.target.value)}
-      />
+      <div className="relative">
+        <Search
+          size={17}
+          aria-hidden
+          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground"
+        />{" "}
+        <input
+          className="field pl-9"
+          type="search"
+          aria-label="Szukaj filmu lub notatki"
+          placeholder="Szukaj filmu lub notatki…"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+      </div>
       <div className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1">
         {["Wszystkie", "Zadania", "Notatki"].map((f) => (
           <button
@@ -186,10 +196,13 @@ function Films({ initial }: { initial: number | undefined }) {
                 aria-expanded={show}
                 onClick={() => setOpen(show ? undefined : r.num)}
               >
-                <span className="size-8 grid place-items-center rounded-xl bg-secondary text-primary shrink-0">
-                  {r.num === 8 ? <BookOpen size={16} /> : r.num}
+                <ModuleIcon number={r.num} />
+                <span className="flex-1">
+                  {r.num <= modules.length && (
+                    <span className="block text-xs text-muted-foreground">Moduł {r.num}</span>
+                  )}
+                  {r.title}
                 </span>
-                <span className="flex-1">{r.title}</span>
                 <span className="text-xs text-muted-foreground">{r.count}</span>
                 <ChevronDown size={16} className={show ? "rotate-180" : ""} />
               </button>
@@ -222,6 +235,7 @@ function Films({ initial }: { initial: number | undefined }) {
                           </span>
                         </a>
                         <button
+                          title={data.videoNotes?.[v.id] ? "Edytuj notatkę" : "Dodaj notatkę"}
                           aria-expanded={note === v.id}
                           aria-label={"Notatka · " + v.title}
                           onClick={() => setNote(note === v.id ? "" : v.id)}
@@ -238,9 +252,6 @@ function Films({ initial }: { initial: number | undefined }) {
           </section>
         );
       })}
-      <Link className="plain text-sm" to="/wymagania">
-        Wymagania
-      </Link>
     </div>
   );
 }
