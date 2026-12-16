@@ -11,6 +11,7 @@ import {
   NotebookPen,
   ListChecks,
   CirclePlay,
+  Sparkles,
   Timer,
   Repeat,
   ChartNoAxesCombined,
@@ -66,6 +67,13 @@ const steps: Step[] = [
     icon: NotebookPen,
     title: "Zapisz własną notatkę",
     text: "Ikona notesu otwiera pole pod filmem. Tekst zapisuje się na urządzeniu. Filtr „Notatki” pokaże filmy, przy których coś zapisano.",
+  },
+  {
+    page: "/filmy",
+    target: "assistant",
+    icon: Sparkles,
+    title: "Z filmu do lekcji",
+    text: "„Lekcja” kopiuje link i polecenie. Wklej je do Gemini lub ChatGPT. Gotowy plik JSON wczytasz w Biolce przez „Importuj lekcję”.",
   },
   {
     page: "/lekcje",

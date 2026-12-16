@@ -1,7 +1,7 @@
 import { Emoji } from "@/components/Emoji";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Download, Upload, ArchiveRestore } from "lucide-react";
+import { useState, useRef } from "react";
+import { ClipboardPaste, Download, Upload, ArchiveRestore } from "lucide-react";
 import { Back } from "@/components/catalog";
 import { Card, Button, Modal, ErrorList, buttonClass } from "@/components/ui-kit";
 import { importLessons, restoreBackup, backupJson, useAppData } from "@/lib/store";
@@ -18,6 +18,21 @@ export const Route = createFileRoute("/import")({
 
 function Import() {
   const { data, saveError } = useAppData();
+  const pasteField = useRef<HTMLTextAreaElement>(null);
+  const [pasteHint, setPasteHint] = useState("");
+  async function pasteAnswer() {
+    try {
+      const answer = await navigator.clipboard.readText();
+      if (!answer.trim()) throw new Error();
+      setRaw(answer);
+      setMessage("");
+      setErrors([]);
+      setPasteHint("Wklejono. Sprawdź treść przed importem.");
+    } catch {
+      setPasteHint("Wklej kod ręcznie w polu poniżej.");
+      pasteField.current?.focus();
+    }
+  }
   const [raw, setRaw] = useState(""),
     [errors, setErrors] = useState<string[]>([]),
     [message, setMessage] = useState("");
@@ -39,6 +54,7 @@ function Import() {
     }
     importLessons(lessons, mode);
     setRaw("");
+    setPasteHint("");
     report([], "Gotowe. Liczba lekcji w bibliotece: " + merged.length + ".");
   }
   function check(text: string) {
@@ -118,12 +134,23 @@ function Import() {
       )}
       <Card className="space-y-4">
         {picker(false)}
+        <Button className="w-full" variant="secondary" size="md" onClick={pasteAnswer}>
+          <ClipboardPaste size={17} />
+          Wklej ze schowka
+        </Button>
+        {pasteHint && (
+          <p className="hint" role="status">
+            {pasteHint}
+          </p>
+        )}
         <label className="block">
-          lub wklej JSON
+          Kod JSON
           <textarea
+            ref={pasteField}
             rows={5}
             value={raw}
             onChange={(e) => {
+              setPasteHint("");
               setRaw(e.target.value);
               setMessage("");
               setErrors([]);

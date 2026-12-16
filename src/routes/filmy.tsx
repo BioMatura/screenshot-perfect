@@ -1,3 +1,4 @@
+import { LessonAssistant } from "@/components/LessonAssistant";
 import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -132,7 +133,7 @@ function Films({ initial }: { initial: number | undefined }) {
           ].join(" "),
         ).includes(q)),
   );
-  function renderFilm(v: Film) {
+  function renderFilm(v: Film, topic: number) {
     return (
       <div data-guide="film" key={v.id} className="border-b last:border-0">
         <div className="flex gap-1 items-center">
@@ -161,6 +162,7 @@ function Films({ initial }: { initial: number | undefined }) {
           >
             <NotebookPen size={19} />
           </button>
+          <LessonAssistant film={v} topic={topic} />
         </div>
         {note === v.id && <Notes film={v} />}
       </div>
@@ -271,7 +273,7 @@ function Films({ initial }: { initial: number | undefined }) {
                         ? "Moduł " + r.num + " · " + t.title
                         : t.title}
                   </h2>
-                  {t.lessons.map(renderFilm)}
+                  {t.lessons.map((v) => renderFilm(v, t.num))}
                   {t.fold && (
                     <button
                       className="flex items-center justify-between w-full gap-2 min-h-11 text-xs text-primary font-semibold"
@@ -296,7 +298,8 @@ function Films({ initial }: { initial: number | undefined }) {
                       />
                     </button>
                   )}
-                  {(!t.fold || expanded.includes(t.num)) && t.extras.map(renderFilm)}
+                  {(!t.fold || expanded.includes(t.num)) &&
+                    t.extras.map((v) => renderFilm(v, t.num))}
                 </div>
               ))}
           </section>
