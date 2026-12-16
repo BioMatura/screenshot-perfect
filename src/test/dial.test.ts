@@ -1,17 +1,28 @@
 import { describe, it, expect } from "vitest";
-import { angleAt, minutesAt } from "@/lib/dial";
-describe("Tarcze", () => {
+import { angleAt, startMinutes, turnMinutes } from "@/lib/dial";
+describe("Tarcza minutnika", () => {
   it("mierzy kąt od góry zgodnie z ruchem wskazówek", () => {
     expect([angleAt(0, -1), angleAt(1, 0), angleAt(0, 1), angleAt(-1, 0)]).toEqual([
       0, 90, 180, 270,
     ]);
   });
-  it("pozwala ustawić każdą minutę od 1 do 120", () => {
-    for (let m = 1; m <= 120; m++) {
-      const angle = ((m * 2.5 - 150) * Math.PI) / 180;
-      expect(minutesAt(angleAt(Math.sin(angle), -Math.cos(angle)))).toBe(m);
+  it("liczy dwa obroty po 60 minut i pozwala cofnąć oba", () => {
+    let total = startMinutes(25, 0);
+    for (let i = 1; i <= 720; i++) {
+      total = turnMinutes(total, (i - 1) % 360, i % 360);
+      expect(total).toBeCloseTo(i / 6);
     }
-    expect(minutesAt(181)).toBe(1);
-    expect(minutesAt(179)).toBe(120);
+    for (let i = 720; i > 0; i--) {
+      total = turnMinutes(total, i % 360, (i - 1) % 360);
+      expect(total).toBeCloseTo((i - 1) / 6);
+    }
+  });
+  it("wznawia obrót po puszczeniu na godzinie 12 i nie przeskakuje na końcach", () => {
+    expect(turnMinutes(startMinutes(60, 0), 0, 90)).toBe(75);
+    expect(turnMinutes(startMinutes(60, 0), 0, 354)).toBe(59);
+    expect(turnMinutes(120, 0, 6)).toBe(120);
+    expect(turnMinutes(0, 0, 354)).toBe(0);
+    expect(startMinutes(75, 90)).toBe(75);
+    expect(startMinutes(25, 90)).toBe(15);
   });
 });

@@ -966,7 +966,9 @@ html, body {
 .minute-dial {
   grid-column: 1;
   grid-row: 1/4;
-  width: min(100%, clamp(136px, 26dvh, 212px));
+  z-index: 1;
+  width: min(100%, clamp(155px, 27dvh, 232px));
+  -webkit-touch-callout: none;
   justify-self: center;
   margin-left: 6px;
 }
@@ -975,12 +977,13 @@ html, body {
   height: auto;
 }
 .zen:not(.in-session) .zen-sky {
+  grid-template-columns: 55% 45%;
   position: relative;
 }
 .zen:not(.in-session) .zen-sky .clock-picture {
   position: absolute;
   grid-area: auto;
-  inset: 0 0 0 48%;
+  inset: 0 0 0 55%;
   height: auto;
 }
 .zen:not(.in-session) .clock-picture .landscape {
@@ -1063,4 +1066,12 @@ html, body {
     margin-top: 0;
     font-size: 13px;
   }
+}
+
+.minute-dial .dial-arm span {
+  width: clamp(16px, 5vw, 21px);
+  height: clamp(16px, 5vw, 21px);
+}
+.minute-dial:active .dial-arm span {
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 18%, transparent);
 }
