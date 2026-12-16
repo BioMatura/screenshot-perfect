@@ -429,6 +429,7 @@ function Home() {
         open={open}
         onClose={() => set(false)}
         restoreFocus={restoreFocus}
+        focusDialogOnOpen
         title="Ustawienia"
         description="Imię i data matury są zapisane na tym urządzeniu."
       >

@@ -77,6 +77,7 @@ export function Modal({
   title,
   description,
   hideDescription = false,
+  focusDialogOnOpen = false,
   restoreFocus,
   children,
 }: {
@@ -85,6 +86,7 @@ export function Modal({
   title: string;
   description: string;
   hideDescription?: boolean;
+  focusDialogOnOpen?: boolean;
   restoreFocus?: () => void;
   children: ReactNode;
 }) {
@@ -98,6 +100,12 @@ export function Modal({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 modal-shade" />
         <Dialog.Content
+          onOpenAutoFocus={(event) => {
+            if (focusDialogOnOpen && event.currentTarget instanceof HTMLElement) {
+              event.preventDefault();
+              event.currentTarget.focus({ preventScroll: true });
+            }
+          }}
           onCloseAutoFocus={(event) => {
             if (restoreFocus) {
               event.preventDefault();
