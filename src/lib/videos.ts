@@ -1,5 +1,6 @@
 // Curated by subject from the public @aniodbiologii playlists. Topic numbers
 // follow the stable bp-<topic>-<item> keys. Zero denotes a full exam paper.
+export const primaryAuthor = "aniodbiologii";
 export const channel = "https://www.youtube.com/@aniodbiologii";
 export type Film = {
   id: string;
@@ -1151,6 +1152,10 @@ export const videos: Film[] = [
   },
 ];
 
+// Channel display names from YouTube oEmbed, kept locally for offline use.
+export function filmAuthor(film: Film) {
+  return film.author ?? primaryAuthor;
+}
 export function watchUrl(id: string) {
   const offset = videos.find((v) => v.id === id)?.start;
   return "https://www.youtube.com/watch?v=" + id + (offset ? "&t=" + offset + "s" : "");

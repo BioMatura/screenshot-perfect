@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { origin, pages, publicPaths, type Page } from "./src/lib/head";
 import { modules } from "./src/lib/plan";
 import { sections } from "./src/lib/checklist";
-import { videos, watchUrl } from "./src/lib/videos";
+import { filmAuthor, videos, watchUrl } from "./src/lib/videos";
 
 const escape = (s: string) =>
   s
@@ -26,7 +26,10 @@ function content(path: Page) {
       videos
         .filter((v) => v.kind === "Lekcja")
         .slice(0, 12)
-        .map((v) => `<li><a href="${escape(watchUrl(v.id))}">${escape(v.title)}</a></li>`)
+        .map(
+          (v) =>
+            `<li><a href="${escape(watchUrl(v.id))}">${escape(v.title)}</a> – ${escape(filmAuthor(v))}</li>`,
+        )
         .join("") +
       "</ul>"
     );

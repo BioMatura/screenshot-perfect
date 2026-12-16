@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { videos, filmsFor, watchUrl } from "@/lib/videos";
+import { filmAuthor, videos, filmsFor, watchUrl } from "@/lib/videos";
 import { sections } from "@/lib/checklist";
 import { modules } from "@/lib/plan";
 import { emptyData } from "@/lib/types";
 import { prune } from "@/lib/logic";
 import { parseBackup } from "@/lib/validate";
 describe("Katalog nagrań", () => {
+  it("pokazuje nazwy kanałów z YouTube", () => {
+    expect(filmAuthor(videos.find((v) => v.id === "Jesyr2s6f90")!)).toBe("aniodbiologii");
+    expect(filmAuthor(videos.find((v) => v.id === "j2YPwUX_OBM")!)).toBe("Pi-stacja Biologia");
+  });
   it("ma unikalne filmy, poprawne działy i obejmuje wszystkie moduły", () => {
     expect(new Set(videos.map((v) => v.id)).size).toBe(videos.length);
     const covered = new Set<number>();

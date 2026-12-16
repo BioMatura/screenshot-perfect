@@ -160,7 +160,7 @@ function Home() {
               disabled={editing}
               aria-label="Menu"
             >
-              <Menu size={22} />
+              <Menu className="home-burger" size={22} />
             </button>
           </PopoverTrigger>
           <PopoverContent
@@ -168,7 +168,7 @@ function Home() {
             align="end"
             sideOffset={10}
             collisionPadding={12}
-            className="w-64 max-w-[calc(100vw-24px)] rounded-3xl p-2 shadow-xl data-[state=open]:duration-200 data-[state=closed]:duration-150"
+            className="home-popover w-64 max-w-[calc(100vw-24px)] rounded-3xl p-2 shadow-xl"
             onCloseAutoFocus={(e) => {
               if (appearance || open) e.preventDefault();
             }}

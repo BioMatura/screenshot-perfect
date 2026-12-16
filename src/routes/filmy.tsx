@@ -11,7 +11,7 @@ import { useAppData, saveVideoNote, getData } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 import { modules } from "@/lib/plan";
 import { sections } from "@/lib/checklist";
-import { channel, filmsFor, videos, watchUrl, type Film } from "@/lib/videos";
+import { channel, filmAuthor, filmsFor, videos, watchUrl, type Film } from "@/lib/videos";
 
 export const Route = createFileRoute("/filmy")({
   component: Library,
@@ -128,7 +128,8 @@ function Films({ initial }: { initial: number | undefined }) {
           [
             v.title,
             v.kind,
-            v.author ?? "Ania @aniodbiologii",
+            filmAuthor(v),
+            !v.author ? "Ania od biologii @aniodbiologii" : "",
             data.videoNotes?.[v.id],
             ...v.topics.map((t) => sections[t - 1]?.title),
           ].join(" "),
@@ -142,14 +143,13 @@ function Films({ initial }: { initial: number | undefined }) {
             href={watchUrl(v.id)}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-1 items-center gap-2 py-3 text-sm font-semibold"
+            className="flex min-w-0 flex-1 items-center gap-2 py-3 text-sm font-semibold [overflow-wrap:anywhere]"
           >
             <Play size={16} className="shrink-0 text-primary" fill="currentColor" />
             <span>
               {v.title}
               <span className="block text-xs text-muted-foreground font-medium mt-0.5">
-                {v.kind} · {v.author ?? "Ania od biologii"} ·{" "}
-                {v.start ? "od " + formatOffset(v.start) : v.duration}
+                {v.kind} · {filmAuthor(v)} · {v.start ? "od " + formatOffset(v.start) : v.duration}
               </span>
             </span>
           </a>
@@ -220,8 +220,8 @@ function Films({ initial }: { initial: number | undefined }) {
         <input
           className="field pl-9"
           type="search"
-          aria-label="Szukaj filmu lub notatki"
-          placeholder="Szukaj filmu lub notatki…"
+          aria-label="Szukaj filmu, kanału lub notatki"
+          placeholder="Szukaj filmu, kanału lub notatki…"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
