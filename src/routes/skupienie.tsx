@@ -1,3 +1,4 @@
+import { Dial } from "@/components/Dial";
 import { Emoji } from "@/components/Emoji";
 import { PlantPicker } from "@/components/PlantPicker";
 import { useSwipe } from "@/hooks/useSwipe";
@@ -6,7 +7,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   AudioLines,
-  ArrowLeftRight,
   Maximize,
   Minimize,
   Trees,
@@ -70,7 +70,7 @@ function FocusPage() {
   }, [f.garden, today]);
   const progress = 1 - ms / (f.minutes * 60000);
   const choice = active || finished ? f.plant : plant;
-  const preview = active || finished ? time : String(minutes).padStart(2, "0") + ":00";
+
   const start = () => {
     setConfirm(false);
     if (!active) settings({ plant, minutes });
@@ -106,26 +106,24 @@ function FocusPage() {
         ref={swipe}
         className="timer-panel overflow-hidden rounded-3xl border bg-card shadow-soft"
       >
-        <div data-swipe={!active && !finished ? "tree" : undefined} className="zen-sky pt-3">
-          <p className="text-center text-xs text-primary font-semibold">
-            {finished
-              ? "Drzewko trafiło do ogrodu!"
-              : running
-                ? "Drzewko rośnie"
-                : active
-                  ? "Pauza"
-                  : "Czas skupienia"}
-          </p>
-          <div role="timer" className="clock-digits">
-            {preview}
-          </div>
-          {!active && !finished && (
-            <span className="tree-hint" aria-live="polite">
-              <ArrowLeftRight size={14} aria-hidden />{" "}
-              <span className="sr-only">{plants[plant]}. </span>Przesuń
-            </span>
+        <div className="zen-sky pt-3">
+          {active || finished ? (
+            <>
+              <p className="text-center text-xs text-primary font-semibold">
+                {finished ? "Drzewko trafiło do ogrodu!" : running ? "Drzewko rośnie" : "Pauza"}
+              </p>
+              <div role="timer" className="clock-digits">
+                {time}
+              </div>
+            </>
+          ) : (
+            <Dial value={minutes} onChange={draftMinutes} onCommit={setMinutes} />
           )}
-          <div className="clock-picture" data-slide={slide}>
+          <div
+            className="clock-picture"
+            data-slide={slide}
+            data-swipe={!active && !finished ? "tree" : undefined}
+          >
             <Landscape
               paused={active && !running}
               plant={choice}
@@ -166,7 +164,7 @@ function FocusPage() {
                   settings({ plant: index });
                 }}
               />
-              <div className="flex items-center gap-2">
+              <div className="minute-options flex justify-between gap-1">
                 <button
                   className="stamp"
                   aria-label="Odejmij minutę"
@@ -175,27 +173,7 @@ function FocusPage() {
                 >
                   <Minus size={17} />
                 </button>
-                <input
-                  aria-label="Czas skupienia w minutach"
-                  type="range"
-                  min="1"
-                  max="120"
-                  value={minutes}
-                  onChange={(e) => draftMinutes(Number(e.target.value))}
-                  onBlur={(e) => settings({ minutes: Number(e.target.value) })}
-                  onPointerUp={(e) => settings({ minutes: Number(e.currentTarget.value) })}
-                  className="h-10 min-w-0 flex-1 accent-primary"
-                />
-                <button
-                  className="stamp"
-                  aria-label="Dodaj minutę"
-                  disabled={minutes >= 120}
-                  onClick={() => setMinutes(minutes + 1)}
-                >
-                  <Plus size={17} />
-                </button>
-              </div>
-              <div className="flex justify-between gap-1">
+
                 {[10, 25, 45, 60].map((m) => (
                   <button
                     key={m}
@@ -206,6 +184,14 @@ function FocusPage() {
                     {m} min
                   </button>
                 ))}
+                <button
+                  className="stamp"
+                  aria-label="Dodaj minutę"
+                  disabled={minutes >= 120}
+                  onClick={() => setMinutes(minutes + 1)}
+                >
+                  <Plus size={17} />
+                </button>
               </div>
             </>
           )}

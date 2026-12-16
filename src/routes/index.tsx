@@ -1,3 +1,5 @@
+import { AppearanceButton } from "@/components/Appearance";
+import { applyAppearance, readAppearance } from "@/lib/appearance";
 import { Emoji } from "@/components/Emoji";
 import { checklist } from "@/lib/checklist";
 import { hapticsEnabled, saveHaptics, vibrates, nativeSwitch } from "@/lib/haptics";
@@ -82,9 +84,7 @@ function ThemeSwitch() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle("dark", next);
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", next ? "#0e1914" : "#487650");
+    applyAppearance(readAppearance());
     try {
       localStorage.setItem("biomatura:theme", next ? "dark" : "light");
     } catch {
@@ -92,7 +92,7 @@ function ThemeSwitch() {
     }
   }
   return (
-    <button className="stamp ml-auto" aria-label={label} title={label} onClick={toggle}>
+    <button className="stamp" aria-label={label} title={label} onClick={toggle}>
       {dark ? <Sun size={21} /> : <Moon size={21} />}
     </button>
   );
@@ -116,6 +116,7 @@ function Home() {
           <Sprout size={29} className="text-primary" />
           Biolca
         </div>
+        <AppearanceButton />
         <ThemeSwitch />
         <button className="stamp" aria-label="Ustawienia" onClick={() => set(true)}>
           <Settings2 size={21} />

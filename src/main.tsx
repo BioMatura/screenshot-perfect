@@ -1,3 +1,4 @@
+import { applyAppearance, readAppearance } from "./lib/appearance";
 import { installHaptics } from "./lib/haptics";
 import { prepareOffline } from "./lib/offline";
 import { createRoot } from "react-dom/client";
@@ -8,6 +9,7 @@ import "./styles.css";
 if (location.pathname === "/start.html") {
   history.replaceState(history.state, "", "/" + location.hash);
 }
+applyAppearance(readAppearance());
 const router = getRouter();
 declare module "@tanstack/react-router" {
   interface Register {

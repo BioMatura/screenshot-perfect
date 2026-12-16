@@ -798,18 +798,6 @@ body:has(.zen.immersive) nav {
   user-select: none;
   -webkit-user-select: none;
 }
-.tree-hint {
-  grid-column: 1;
-  grid-row: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  align-self: start;
-  gap: 5px;
-  color: var(--primary);
-  font-size: 0.72rem;
-  font-weight: 500;
-}
 .plant-tab {
   position: absolute;
   inset: 4px auto 4px 4px;
@@ -875,4 +863,204 @@ body:has(.zen.immersive) nav {
 /* Keep horizontal overscroll inside the app without disabling vertical scroll. */
 html, body {
   overscroll-behavior-x: none;
+}
+
+:root[data-tinted] {
+  --primary: oklch(48% 0.13 var(--hue));
+  --primary-foreground: white;
+  --secondary: oklch(94% 0.033 var(--hue));
+  --foreground: oklch(30% 0.052 var(--hue));
+  --muted: oklch(95% 0.016 var(--hue));
+  --muted-foreground: oklch(45% 0.04 var(--hue));
+  --background: oklch(98.5% 0.007 var(--hue));
+  --border: oklch(88% 0.027 var(--hue));
+  --input: var(--border);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --accent: var(--secondary);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --hero: oklch(34% 0.085 var(--hue));
+  --ring: var(--primary);
+}
+:root.dark[data-tinted] {
+  --background: oklch(18% 0.018 var(--hue));
+  --foreground: oklch(96% 0.014 var(--hue));
+  --primary: oklch(83% 0.105 var(--hue));
+  --primary-foreground: oklch(20% 0.038 var(--hue));
+  --secondary: oklch(31% 0.047 var(--hue));
+  --card: oklch(24% 0.023 var(--hue));
+  --muted: oklch(29% 0.025 var(--hue));
+  --muted-foreground: oklch(79% 0.034 var(--hue));
+  --border: oklch(39% 0.035 var(--hue));
+  --input: oklch(50% 0.033 var(--hue));
+}
+[data-tinted] .zen {
+  --zen-sky: var(--secondary);
+}
+.dial {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  outline-offset: 3px;
+}
+.dial:active {
+  cursor: grabbing;
+}
+.dial > * {
+  pointer-events: none;
+}
+.dial-arm {
+  position: absolute;
+  inset: 0;
+}
+.dial-arm span {
+  position: absolute;
+  left: 50%;
+  top: 8.75%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow:
+    0 1px 5px #0005,
+    0 0 0 1px #0002;
+}
+.hue-wheel {
+  width: min(48vw, 11rem);
+  min-width: 0;
+  background: conic-gradient(
+    oklch(72% 0.17 0),
+    oklch(72% 0.17 30),
+    oklch(72% 0.17 60),
+    oklch(72% 0.17 90),
+    oklch(72% 0.17 120),
+    oklch(72% 0.17 150),
+    oklch(72% 0.17 180),
+    oklch(72% 0.17 210),
+    oklch(72% 0.17 240),
+    oklch(72% 0.17 270),
+    oklch(72% 0.17 300),
+    oklch(72% 0.17 330),
+    oklch(72% 0.17 360)
+  );
+}
+.hue-wheel:before {
+  content: "";
+  position: absolute;
+  inset: 17.5%;
+  background: var(--secondary);
+  border-radius: 50%;
+}
+.hue-wheel > span:first-child {
+  position: relative;
+}
+.minute-dial {
+  grid-column: 1;
+  grid-row: 1/4;
+  width: min(100%, clamp(136px, 26dvh, 212px));
+  justify-self: center;
+  margin-left: 6px;
+}
+.minute-dial svg {
+  width: 100%;
+  height: auto;
+}
+.zen:not(.in-session) .zen-sky {
+  position: relative;
+}
+.zen:not(.in-session) .zen-sky .clock-picture {
+  position: absolute;
+  grid-area: auto;
+  inset: 0 0 0 48%;
+  height: auto;
+}
+.zen:not(.in-session) .clock-picture .landscape {
+  position: absolute;
+  top: 0;
+  max-width: none;
+}
+.minute-options .stamp {
+  width: clamp(32px, 10vw, 44px);
+  height: auto;
+  min-height: 40px;
+}
+@media (width<390px) {
+  .minute-options button {
+    font-size: 12px;
+  }
+  .zen header {
+    gap: 4px;
+  }
+  .zen header h1 {
+    font-size: 17px;
+  }
+}
+@media (pointer: coarse) {
+  input.field,
+  textarea.field,
+  select.field {
+    font-size: max(16px, 1rem);
+  }
+}
+
+@media (width < 400px) {
+  .dashboard header {
+    gap: 6px;
+  }
+  .dashboard header .stamp {
+    height: 42px;
+    width: 42px;
+  }
+  .dashboard header > div {
+    white-space: nowrap;
+    gap: 4px;
+  }
+  .dashboard .summary-stat {
+    font-size: min(0.8125rem, 3.55vw);
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .dashboard .summary-stat b {
+    white-space: nowrap;
+    font-size: min(1rem, 4.2vw);
+  }
+  .dashboard section strong {
+    font-size: min(1.75rem, 7.8vw);
+  }
+  .dashboard a[href*="wymagania"] {
+    font-size: min(0.9375rem, 4vw);
+    gap: 4px;
+  }
+  .dashboard a[href*="wymagania"] .tabular-nums {
+    font-size: min(0.8125rem, 3.6vw);
+    white-space: nowrap;
+  }
+  .dashboard .modules {
+    grid-template-columns: 1fr;
+  }
+  .dashboard .modules summary {
+    overflow-wrap: normal;
+  }
+}
+@media (height < 680px) {
+  [role="dialog"]:has(.hue-wheel) {
+    padding: 14px 18px max(14px, env(safe-area-inset-bottom));
+  }
+  [role="dialog"]:has(.hue-wheel) > div {
+    margin-top: 6px;
+    gap: 5px;
+  }
+  [role="dialog"]:has(.hue-wheel) > p {
+    margin-top: 0;
+    font-size: 13px;
+  }
 }
