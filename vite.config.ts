@@ -13,6 +13,8 @@ function offline(): Plugin {
     apply: "build",
     writeBundle({ dir }, bundle) {
       if (!dir || !bundle["index.html"]) throw new Error("Missing production index");
+      // An online entry point outside the URL list cached by older workers.
+      writeFileSync(join(dir, "start.html"), readFileSync(join(dir, "index.html")));
       const files = [
         "/",
         "/manifest.webmanifest",

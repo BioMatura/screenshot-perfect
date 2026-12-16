@@ -1,3 +1,4 @@
+import { useUpdateReady } from "@/lib/offline";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Sprout, House, Leaf, Repeat, TrendingUp } from "lucide-react";
 import { FocusClock, useClock } from "./FocusClock";
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 function Shell({ children }: { children: ReactNode }) {
+  const updated = useUpdateReady();
   const { active, time, f, act } = useClock();
   const { ready, data, saveError } = useAppData();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -30,6 +32,14 @@ function Shell({ children }: { children: ReactNode }) {
       <main
         className={`mx-auto w-full max-w-2xl px-4 sm:px-7 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:pt-[calc(1.25rem+env(safe-area-inset-top))] ${focus ? "pb-10" : "pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pb-[calc(5.5rem+env(safe-area-inset-bottom))]"}`}
       >
+        {updated && !focus && !saveError && pathname === "/" && (
+          <button
+            onClick={() => location.reload()}
+            className="mb-3 w-full rounded-2xl bg-primary text-primary-foreground text-sm font-semibold p-3"
+          >
+            Nowa wersja gotowa · Odśwież
+          </button>
+        )}
         {saveError ? (
           <p
             role="alert"

@@ -1,7 +1,9 @@
+import { plan } from "@/lib/plan";
 import { hapticsEnabled, saveHaptics, vibrates, nativeSwitch } from "@/lib/haptics";
 import { useOfflineStatus } from "@/lib/offline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  ListChecks,
   Upload,
   Archive,
   BookOpen,
@@ -166,6 +168,17 @@ function Home() {
           </Link>
         </div>
       </section>
+      <Link
+        to="/wymagania"
+        className="flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-secondary px-3 py-3 text-sm font-semibold"
+      >
+        <ListChecks className="text-primary shrink-0" size={20} />
+        Wymagania BIOPoli
+        <span className="ml-auto rounded-full bg-card px-2 py-1 text-xs tabular-nums">
+          {plan.filter((g) => data.planDone?.[g.id]).length}/{plan.length}
+        </span>
+        <ChevronRight className="shrink-0" size={16} />
+      </Link>
       {recent.length > 0 && (
         <section>
           <div className="row justify-between">
@@ -196,12 +209,7 @@ function Home() {
         </section>
       )}
       <section className="modules grid gap-2">
-        <div className="col-span-full row justify-between">
-          <h2 className="text-lg">Moje moduły</h2>
-          <Link to="/wymagania" className="plain text-xs">
-            Wymagania <ArrowRight size={15} />
-          </Link>
-        </div>
+        <h2 className="text-lg col-span-full">Moje moduły</h2>
         {groups.length === 0 && <p className="hint">Zaimportuj lekcje, aby zacząć naukę.</p>}
         {groups.map((g) => (
           <details key={g.key} className="group rounded-2xl border bg-card open:col-span-full">

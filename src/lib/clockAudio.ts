@@ -15,20 +15,18 @@ function clock(context: AudioContext) {
   const buffer = context.createBuffer(1, 2 * hz, hz);
   const data = buffer.getChannelData(0);
   for (let tick = 0; tick < 2; tick++) {
-    let peak = 1;
+    // Keep the original soft attack and natural difference between the two ticks.
     for (let i = 0; i < frames; i++) {
       const value = wav.getInt16(44 + 2 * (tick * frames + i), true);
-      data[tick * hz + i] = value;
-      peak = Math.max(peak, Math.abs(value));
+      data[tick * hz + i] = value / 32768;
     }
-    for (let i = 0; i < frames; i++) data[tick * hz + i]! *= 0.82 / peak;
   }
   return buffer;
 }
 
 export function setVolume(value: number) {
   if (!audio || !gainNode) return;
-  const level = Math.max(0, Math.min(1, value / 100));
+  const level = Math.max(0, Math.min(1, value / 100)) ** 1.5;
   if (!source || level === 0) gainNode.gain.setValueAtTime(level, audio.currentTime);
   else gainNode.gain.setTargetAtTime(level, audio.currentTime, 0.008);
 }
