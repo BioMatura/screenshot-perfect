@@ -18,7 +18,8 @@ export const getRouter = () =>
           search: query,
           hash: anchor,
           href: pathname + query + anchor,
-          state: window.history.state,
+          // A native fragment navigation can create an entry without router state.
+          state: window.history.state ?? { __TSR_index: 0 },
         };
       },
     }),
