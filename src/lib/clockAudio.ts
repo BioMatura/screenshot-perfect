@@ -1,20 +1,23 @@
 import recording from "@/assets/wall-clock.wav?inline";
 
 let audio: AudioContext | undefined;
-let sample: AudioBuffer | undefined;
-let rainSample: AudioBuffer | undefined;
-let gainNode: GainNode | undefined;
-let source: AudioBufferSourceNode | undefined;
+let player: HTMLAudioElement | undefined;
+let timer: number | undefined;
+let generation = 0;
+let cachedSound = "";
+let fixedVolume = false;
+let rainData: Float32Array | undefined;
+const header = Uint8Array.from(atob(recording.slice(recording.indexOf(",") + 1)), (c) =>
+  c.charCodeAt(0),
+);
 
 // The bundled mono PCM16 WAV contains two short ticks. Read it synchronously so
 // the first tap needs neither a fetch nor a browser-specific audio decoder.
-function clock(context: AudioContext) {
-  const raw = atob(recording.slice(recording.indexOf(",") + 1));
-  const wav = new DataView(Uint8Array.from(raw, (c) => c.charCodeAt(0)).buffer);
+function clock() {
+  const wav = new DataView(header.buffer);
   const hz = wav.getUint32(24, true);
   const frames = wav.getUint32(40, true) / 4;
-  const buffer = context.createBuffer(1, 2 * hz, hz);
-  const data = buffer.getChannelData(0);
+  const data = new Float32Array(2 * hz);
   for (let tick = 0; tick < 2; tick++) {
     // Round off the sharp attack without flattening the natural tick/tock contrast.
     const blend = 1 - Math.exp((-2 * Math.PI * 2200) / hz);
@@ -26,14 +29,13 @@ function clock(context: AudioContext) {
       data[tick * hz + i] = 0.85 * Math.tanh(6 * warm) * fade;
     }
   }
-  return buffer;
+  return data;
 }
 
 // Build once, then let the audio thread loop the buffer without JS timers.
-function rain(context: AudioContext) {
+function rain() {
   const hz = 24000;
-  const buffer = context.createBuffer(1, hz * 18, hz);
-  const data = buffer.getChannelData(0);
+  const data = new Float32Array(hz * 18);
   let soft = 0,
     low = 0,
     rumble = 0;
@@ -56,51 +58,97 @@ function rain(context: AudioContext) {
         data[index]! + amplitude * Math.sin(step * i) * Math.min(1, t * 24) * (1 - t) ** 4;
     }
   }
-  return buffer;
+  return data;
+}
+
+// Both sources are mono 24 kHz. Reuse the bundled PCM header for offline playback.
+function wavUrl(samples: Float32Array, gain: number) {
+  const size = samples.length * 2;
+  const bytes = new Uint8Array(44 + size);
+  bytes.set(header.subarray(0, 44));
+  const wav = new DataView(bytes.buffer);
+  wav.setUint32(4, size + 36, true);
+  wav.setUint32(40, size, true);
+  for (let i = 0; i < samples.length; i++) {
+    wav.setInt16(
+      44 + 2 * i,
+      Math.round(32767 * Math.max(-1, Math.min(1, samples[i]! * gain))),
+      true,
+    );
+  }
+  let raw = "";
+  for (let i = 0; i < bytes.length; i += 8192) {
+    raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return "data:audio/wav;base64," + btoa(raw);
 }
 
 export function setVolume(value: number) {
-  if (!audio || !gainNode) return;
-  const level = Math.max(0, Math.min(1, value / 100)) ** 1.35;
-  if (!source || level === 0) gainNode.gain.setValueAtTime(level, audio.currentTime);
-  else gainNode.gain.setTargetAtTime(level, audio.currentTime, 0.008);
+  if (!player) return;
+  player.muted = value === 0;
+  if (!fixedVolume) player.volume = value / 100;
 }
 
 export function stopClock() {
-  source?.stop();
-  source?.disconnect();
-  source = undefined;
+  generation++;
+  window.clearTimeout(timer);
+  if (player) {
+    player.pause();
+  }
 }
 
-export function playClock(sound: "rain" | "clock" = "clock", end?: number) {
-  const ctx = audio;
-  if (!ctx || !gainNode || !sample || ctx.state !== "running") return;
+export function playing() {
+  return !!player && !player.paused && !player.error && player.readyState >= 2;
+}
+
+// Call play directly in the tap handler, before any await or React effect.
+export async function playClock(sound: "rain" | "clock", volume: number, end?: number) {
   stopClock();
-  const seconds = end === undefined ? 4 : (end - Date.now()) / 1000;
-  if (seconds <= 0) return;
-  const node = ctx.createBufferSource();
-  node.buffer = sound === "rain" ? (rainSample ??= rain(ctx)) : sample;
-  node.loop = true;
-  const start = ctx.currentTime;
-  if (sound === "rain") {
-    const envelope = ctx.createGain();
-    const fade = Math.min(0.35, seconds / 2);
-    envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(1, start + fade);
-    envelope.gain.setValueAtTime(1, start + seconds - fade);
-    envelope.gain.linearRampToValueAtTime(0, start + seconds);
-    node.connect(envelope).connect(gainNode);
-  } else node.connect(gainNode);
-  node.onended = () => {
-    if (source === node) source = undefined;
-  };
-  // Always start at a complete tick, even after a slow unlock or a pause.
-  node.start(start);
-  node.stop(start + seconds);
-  source = node;
-  return () => {
-    if (source === node) stopClock();
-  };
+  const id = generation;
+  try {
+    if (!player) {
+      player = new Audio();
+      player.loop = true;
+      // Safari may ignore volume assignments. Apply gain to the PCM on those devices.
+      try {
+        player.volume = 0.5;
+      } catch {
+        /* Hardware volume only. */
+      }
+      fixedVolume = player.volume !== 0.5;
+    }
+    const gain = fixedVolume ? volume / 100 : 1;
+    const key = sound + gain;
+    if (cachedSound !== key || player.error) {
+      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : clock(), gain);
+      cachedSound = key;
+    } else player.currentTime = 0;
+    setVolume(volume);
+    const started = player.play();
+    timer = window.setTimeout(stopClock, end === undefined ? 4100 : Math.max(0, end - Date.now()));
+    // A mobile browser can leave play() pending instead of rejecting it.
+    let timeout = 0;
+    try {
+      await Promise.race([
+        started,
+        new Promise((_, reject) => {
+          timeout = window.setTimeout(reject, 2500);
+        }),
+      ]);
+    } finally {
+      window.clearTimeout(timeout);
+    }
+    if (id !== generation) return;
+    return playing();
+  } catch {
+    if (id !== generation) return;
+    stopClock();
+    return false;
+  }
+}
+
+export function needsVolumeUpdate() {
+  return fixedVolume && playing();
 }
 
 export async function enableSound() {
@@ -113,12 +161,9 @@ export async function enableSound() {
     }
     if (!audio || audio.state === "closed") {
       audio = new AudioContext();
-      gainNode = audio.createGain();
-      gainNode.connect(audio.destination);
-      sample = undefined;
     }
     const resume = audio.state !== "running" ? audio.resume() : undefined;
-    sample ??= clock(audio);
+
     await resume;
     return soundReady();
   } catch {
@@ -126,7 +171,7 @@ export async function enableSound() {
   }
 }
 export function soundReady() {
-  return !!sample && audio?.state === "running";
+  return audio?.state === "running";
 }
 function tone(hz: number, length: number, volume: number, delay = 0) {
   if (!audio || audio.state !== "running") return;

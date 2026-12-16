@@ -1,7 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { advance, displayTime, freshFocus, remaining, type Action, type Focus } from "@/lib/focus";
 import { getData, saveFocus, useAppData } from "@/lib/store";
-import { enableSound, ring, soundReady, playClock, stopClock, setVolume } from "@/lib/clockAudio";
+import {
+  enableSound,
+  ring,
+  soundReady,
+  playClock,
+  stopClock,
+  setVolume,
+  playing,
+  needsVolumeUpdate,
+} from "@/lib/clockAudio";
 import { Pause, Play } from "lucide-react";
 
 const initial = freshFocus();
@@ -13,41 +22,54 @@ function useClockState() {
   const [audioFailed, setAudioFailed] = useState(false);
   const active = f.timer.state === "running" || f.timer.state === "paused";
   const ms = remaining(f, now);
-  async function unlock(preview = false) {
-    const ok = await enableSound();
-    setAudioOK(ok);
-    setAudioFailed(!ok);
-    if (ok) {
-      const state = getData().focus ?? initial;
-      setVolume(state.volume ?? 55);
-      if (preview && state.ticking && state.timer.state !== "running") playClock(state.sound);
+  function unlock(preview = false) {
+    const state = getData().focus ?? initial;
+    setAudioFailed(false);
+    if (state.ticking && (preview || state.timer.state === "running")) {
+      const end = state.timer.state === "running" ? state.timer.end : undefined;
+      void playClock(state.sound ?? "clock", state.volume ?? 55, end).then((ok) => {
+        if (ok === undefined) return;
+        setAudioOK(ok);
+        setAudioFailed(!ok);
+      });
     }
+    if (state.chime)
+      void enableSound().then((ok) => {
+        if (!state.ticking) {
+          setAudioOK(ok);
+          setAudioFailed(!ok);
+        }
+      });
   }
   function act(action: Action) {
     const time = Date.now(),
       state = getData().focus ?? initial;
     stopClock();
-    if (action === "start" && (state.chime || state.ticking)) void unlock();
+    setAudioFailed(false);
     setNow(time);
     saveFocus(advance(state, action, time));
+    if (action === "start") unlock();
   }
   function settings(
     change: Partial<Pick<Focus, "minutes" | "plant" | "volume" | "sound" | "ticking" | "chime">>,
   ) {
     const state = getData().focus ?? initial;
-    if (change.ticking === false) stopClock();
-    if (change.ticking || change.chime || change.sound)
-      void unlock(!!(change.ticking || change.sound));
     saveFocus({ ...state, ...change });
+    if (change.ticking === false) {
+      stopClock();
+      setAudioFailed(false);
+    } else if (
+      change.ticking ||
+      change.sound ||
+      (change.volume !== undefined && needsVolumeUpdate())
+    ) {
+      unlock(true);
+    } else if (change.chime) void enableSound();
   }
   useEffect(() => {
     setVolume(f.volume ?? 55);
-  }, [f.volume, audioOK]);
-  useEffect(() => {
-    if (f.timer.state !== "running" || !f.ticking || !audioOK) return;
-    const end = f.timer.end;
-    return playClock(f.sound, end);
-  }, [f.timer, f.ticking, f.sound, audioOK]);
+  }, [f.volume]);
+  useEffect(() => () => stopClock(), []);
   useEffect(() => {
     if (f.timer.state !== "running") return;
     const end = f.timer.end;
@@ -61,17 +83,22 @@ function useClockState() {
       if (state?.timer.state !== "running" || state.timer.end !== end) return;
       const left = end - time;
       if (left <= 0) {
+        stopClock();
         saveFocus(advance(state, "expire", time));
         if (state.chime && left > -5000) ring();
         return;
       }
-      setAudioOK(soundReady());
+      setAudioOK(f.ticking ? playing() : soundReady());
       timeout = window.setTimeout(sync, document.hidden ? left : ((left - 1) % 1000) + 1);
     }
     sync();
     function restore() {
       sync();
-      if (!document.hidden && end > Date.now() && (f.ticking || f.chime) && !soundReady())
+      if (
+        !document.hidden &&
+        end > Date.now() &&
+        (f.ticking ? !playing() : f.chime && !soundReady())
+      )
         void unlock();
     }
     document.addEventListener("visibilitychange", restore);

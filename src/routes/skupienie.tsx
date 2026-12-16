@@ -277,8 +277,7 @@ function FocusPage() {
                 className="min-h-10 text-primary font-semibold"
                 onClick={() => {
                   draftVolume(55);
-                  settings({ volume: 55 });
-                  void unlock(!running);
+                  settings({ ticking: true, volume: 55 });
                 }}
               >
                 Włącz dźwięk
