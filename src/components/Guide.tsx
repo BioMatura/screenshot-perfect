@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   Compass,
+  PanelsTopLeft,
   CalendarCheck,
   ChevronDown,
   Palette,
@@ -167,6 +168,13 @@ const steps: Step[] = [
     icon: ChartNoAxesCombined,
     title: "Sprawdź postępy",
     text: "Zobaczysz tu ukończone lekcje, skuteczność, opanowane fiszki i serię dni nauki. Niżej są wyniki modułów i zadań maturalnych.",
+  },
+  {
+    page: "/",
+    target: "layout",
+    icon: PanelsTopLeft,
+    title: "Twój ekran startowy",
+    text: "Odznacz zbędne elementy i wybierz „Zapisz”. „Pokaż wszystko” przywraca pełny układ. Podczas poradnika widać też ukryte skróty.",
   },
   {
     page: "/",

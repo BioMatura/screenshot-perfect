@@ -221,3 +221,25 @@ describe("planer", () => {
       expect(restore(bad).ok).toBe(false);
   });
 });
+
+describe("układ startowy", () => {
+  const restore = (hiddenHome: unknown) => {
+    const data = emptyData();
+    return parseBackup(
+      JSON.stringify({
+        kind: "biomatura-backup",
+        schemaVersion: 1,
+        data: { ...data, settings: { ...data.settings, hiddenHome } },
+      }),
+    );
+  };
+  it("przywraca widoczność i obsługuje stare kopie", () => {
+    const result = restore(["planner", "guide"]);
+    expect(result.ok && result.data.settings.hiddenHome).toEqual(["planner", "guide"]);
+    expect(restore(undefined).ok).toBe(true);
+  });
+  it("nie pozwala ukryć edytora ani ustawień w kopii", () => {
+    for (const bad of [["layout"], ["settings"], ["guide", "guide"], "videos"])
+      expect(restore(bad).ok).toBe(false);
+  });
+});

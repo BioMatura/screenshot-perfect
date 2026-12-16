@@ -1,3 +1,3 @@
 import { createContext } from "react";
 
-export const StartGuide = createContext<() => void>(() => {});
+export const StartGuide = createContext({ active: false, start: () => {} });

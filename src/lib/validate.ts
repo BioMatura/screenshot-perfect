@@ -1,3 +1,4 @@
+import { validHiddenHome } from "./homeLayout";
 import { validFocus } from "./focus";
 // Walidacja formatu importu i kopii zapasowej. Komunikaty po polsku, bo czyta je użytkownik.
 import { INTERVALS, addDays } from "./logic";
@@ -399,6 +400,7 @@ export function readData(raw: unknown): BackupResult {
       recent: strings(raw["recent"]),
       studyDays: strings(raw["studyDays"]),
       settings: {
+        ...(validHiddenHome(s["hiddenHome"]) ? { hiddenHome: s["hiddenHome"] } : {}),
         name: typeof s["name"] === "string" ? s["name"] : "",
         examDate:
           typeof examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(examDate)
@@ -437,6 +439,7 @@ export function parseBackup(text: string): BackupResult {
       (!isObj(d["planDone"]) || Object.values(d["planDone"]).some((x) => x !== true))) ||
     (d["focus"] !== undefined && !validFocus(d["focus"])) ||
     !isObj(d["settings"]) ||
+    (d["settings"]["hiddenHome"] !== undefined && !validHiddenHome(d["settings"]["hiddenHome"])) ||
     !date(d["settings"]["examDate"]) ||
     typeof d["settings"]["name"] !== "string" ||
     !isObj(d["progress"]) ||

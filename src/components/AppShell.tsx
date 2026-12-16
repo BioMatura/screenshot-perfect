@@ -66,7 +66,9 @@ function Shell({ children }: { children: ReactNode }) {
           </div>
         )}
         {ready ? (
-          <StartGuide.Provider value={() => setTour(true)}>{children}</StartGuide.Provider>
+          <StartGuide.Provider value={{ active: tour, start: () => setTour(true) }}>
+            {children}
+          </StartGuide.Provider>
         ) : (
           <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 text-muted-foreground">
             <Leaf className="size-8 animate-pulse text-primary" aria-hidden />
