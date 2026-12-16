@@ -9,7 +9,7 @@ import {
   stopClock,
   setVolume,
   playing,
-  needsVolumeUpdate,
+  hasPlayback,
 } from "@/lib/clockAudio";
 import { Pause, Play } from "lucide-react";
 
@@ -32,8 +32,7 @@ function useClockState() {
         setAudioOK(ok);
         setAudioFailed(!ok);
       });
-    }
-    if (state.chime)
+    } else if (state.chime)
       void enableSound().then((ok) => {
         if (!state.ticking) {
           setAudioOK(ok);
@@ -61,10 +60,7 @@ function useClockState() {
     } else if (
       change.ticking ||
       change.sound ||
-      (change.volume !== undefined &&
-        change.volume > 0 &&
-        state.ticking &&
-        (state.timer.state !== "running" || needsVolumeUpdate()))
+      (change.volume !== undefined && change.volume > 0 && state.ticking && !hasPlayback())
     ) {
       unlock(true);
     } else if (change.chime) void enableSound();

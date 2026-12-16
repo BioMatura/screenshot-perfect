@@ -1375,3 +1375,32 @@ body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: none; }
 }
+
+.sound-level {
+  appearance: none;
+  background-color: transparent;
+  background-size: 100% 6px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.sound-level::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 3px solid var(--card);
+  background: var(--primary);
+  box-shadow: 0 1px 5px #0003;
+  transition: transform 140ms ease;
+}
+.sound-level::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--card);
+  background: var(--primary);
+  box-shadow: 0 1px 5px #0003;
+  transition: transform 140ms ease;
+}
+.sound-level:active::-webkit-slider-thumb { transform: scale(1.16); }
+.sound-level:active::-moz-range-thumb { transform: scale(1.16); }

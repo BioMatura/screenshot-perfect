@@ -5,7 +5,8 @@ let player: HTMLAudioElement | undefined;
 let timer: number | undefined;
 let generation = 0;
 let cachedSound = "";
-let fixedVolume = false;
+let volumeNode: GainNode | undefined;
+let preview = false;
 let rainData: Float32Array | undefined;
 const header = Uint8Array.from(atob(recording.slice(recording.indexOf(",") + 1)), (c) =>
   c.charCodeAt(0),
@@ -62,7 +63,7 @@ function rain() {
 }
 
 // Both sources are mono 24 kHz. Reuse the bundled PCM header for offline playback.
-function wavUrl(samples: Float32Array, gain: number) {
+function wavUrl(samples: Float32Array) {
   const size = samples.length * 2;
   const bytes = new Uint8Array(44 + size);
   bytes.set(header.subarray(0, 44));
@@ -70,11 +71,7 @@ function wavUrl(samples: Float32Array, gain: number) {
   wav.setUint32(4, size + 36, true);
   wav.setUint32(40, size, true);
   for (let i = 0; i < samples.length; i++) {
-    wav.setInt16(
-      44 + 2 * i,
-      Math.round(32767 * Math.max(-1, Math.min(1, samples[i]! * gain))),
-      true,
-    );
+    wav.setInt16(44 + 2 * i, Math.round(32767 * Math.max(-1, Math.min(1, samples[i]!))), true);
   }
   let raw = "";
   for (let i = 0; i < bytes.length; i += 8192) {
@@ -83,14 +80,40 @@ function wavUrl(samples: Float32Array, gain: number) {
   return "data:audio/wav;base64," + btoa(raw);
 }
 
+// Keep the media element and its playback position intact throughout a gesture.
 export function setVolume(value: number) {
   if (!player) return;
-  player.muted = value === 0;
-  if (!fixedVolume) player.volume = value / 100;
+  const level = Math.max(0, Math.min(1, value / 100));
+  if (volumeNode) {
+    const param = volumeNode.gain;
+    const now = volumeNode.context.currentTime;
+    if (player.paused) {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(level, now);
+    } else {
+      param.setTargetAtTime(level, now, 0.015);
+    }
+  } else {
+    player.muted = level === 0;
+    try {
+      player.volume = level;
+    } catch {
+      /* Hardware volume only. */
+    }
+  }
+}
+
+export function adjustVolume(value: number) {
+  setVolume(value);
+  if (preview) {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(stopClock, 4100);
+  }
 }
 
 export function stopClock() {
   generation++;
+  preview = false;
   window.clearTimeout(timer);
   if (player) {
     player.pause();
@@ -98,7 +121,13 @@ export function stopClock() {
 }
 
 export function playing() {
-  return !!player && !player.paused && !player.error && player.readyState >= 2;
+  return (
+    !!player &&
+    !player.paused &&
+    !player.error &&
+    player.readyState >= 2 &&
+    (!volumeNode || soundReady())
+  );
 }
 
 // Call play directly in the tap handler, before any await or React effect.
@@ -106,25 +135,28 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
   stopClock();
   const id = generation;
   try {
-    if (!player) {
+    const ready = enableSound();
+    if (!player || volumeNode?.context.state === "closed") {
       player = new Audio();
       player.loop = true;
-      // Safari may ignore volume assignments. Apply gain to the PCM on those devices.
-      try {
-        player.volume = 0.5;
-      } catch {
-        /* Hardware volume only. */
+      cachedSound = "";
+      volumeNode = undefined;
+      if (audio) {
+        try {
+          const gain = audio.createGain();
+          gain.connect(audio.destination);
+          audio.createMediaElementSource(player).connect(gain);
+          volumeNode = gain;
+        } catch {
+          // Native volume remains available without Web Audio routing.
+        }
       }
-      // Some mobile browsers reflect the assigned value but keep hardware gain.
-      fixedVolume = player.volume !== 0.5 || navigator.maxTouchPoints > 0;
-      if (fixedVolume && player.volume !== 1) player.volume = 1;
     }
-    const gain = fixedVolume ? volume / 100 : 1;
-    const key = sound + gain;
-    if (cachedSound !== key || player.error) {
-      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : clock(), gain);
-      cachedSound = key;
+    if (cachedSound !== sound || player.error) {
+      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : clock());
+      cachedSound = sound;
     } else player.currentTime = 0;
+    preview = end === undefined;
     setVolume(volume);
     const started = player.play();
     timer = window.setTimeout(stopClock, end === undefined ? 4100 : Math.max(0, end - Date.now()));
@@ -132,7 +164,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
     let timeout = 0;
     try {
       await Promise.race([
-        started,
+        volumeNode ? Promise.all([started, ready]) : started,
         new Promise((_, reject) => {
           timeout = window.setTimeout(reject, 2500);
         }),
@@ -149,8 +181,8 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
   }
 }
 
-export function needsVolumeUpdate() {
-  return fixedVolume || !playing();
+export function hasPlayback() {
+  return !!player && !player.paused && !player.error;
 }
 
 export async function enableSound() {

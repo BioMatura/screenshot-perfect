@@ -23,7 +23,7 @@ import {
   Plus,
   Volume2,
 } from "lucide-react";
-import { setVolume } from "@/lib/clockAudio";
+import { adjustVolume, hasPlayback } from "@/lib/clockAudio";
 import { useImmersive } from "@/hooks/useImmersive";
 import { useClock } from "@/components/FocusClock";
 import { Landscape, Grove } from "@/components/Garden";
@@ -315,11 +315,18 @@ function FocusPage() {
               onChange={(event) => {
                 const value = Number(event.target.value);
                 draftVolume(value);
-                setVolume(value);
+                adjustVolume(value);
+              }}
+              onPointerDown={() => {
+                if (!hasPlayback() && volume > 0) unlock(true);
+                adjustVolume(volume);
               }}
               ref={bindVolume}
               aria-valuetext={volume + "%"}
-              className="min-w-0 flex-1 h-11 touch-none accent-primary"
+              style={{
+                backgroundImage: `linear-gradient(to right, var(--primary) ${volume}%, var(--secondary) ${volume}%)`,
+              }}
+              className="sound-level min-w-0 flex-1 h-11 touch-none cursor-pointer"
             />
             <span className="w-10 text-right tabular-nums">{volume}%</span>
           </div>
