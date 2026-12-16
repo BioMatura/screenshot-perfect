@@ -83,7 +83,8 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
             {(
               [
                 ["Gemini", "https://gemini.google.com/app"],
-                ["ChatGPT", "https://chatgpt.com/"],
+                // ChatGPT registers /#native for new chats on iOS. The bare URL stays in Safari.
+                ["ChatGPT", "https://chatgpt.com/#native"],
               ] as const
             ).map(([name, url]) => (
               <a
