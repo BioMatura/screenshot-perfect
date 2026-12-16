@@ -1,4 +1,4 @@
-import { plan } from "@/lib/plan";
+import { checklist } from "@/lib/checklist";
 import { hapticsEnabled, saveHaptics, vibrates, nativeSwitch } from "@/lib/haptics";
 import { useOfflineStatus } from "@/lib/offline";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -175,7 +175,7 @@ function Home() {
         <ListChecks className="text-primary shrink-0" size={20} />
         Wymagania BIOPoli
         <span className="ml-auto rounded-full bg-card px-2 py-1 text-xs tabular-nums">
-          {plan.filter((g) => data.planDone?.[g.id]).length}/{plan.length}
+          {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
         </span>
         <ChevronRight className="shrink-0" size={16} />
       </Link>
