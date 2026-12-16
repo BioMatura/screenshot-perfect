@@ -173,7 +173,7 @@ function Home() {
         className="flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-secondary px-3 py-3 text-sm font-semibold"
       >
         <ListChecks className="text-primary shrink-0" size={20} />
-        Wymagania BIOPoli
+        Wymagania
         <span className="ml-auto rounded-full bg-card px-2 py-1 text-xs tabular-nums">
           {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
         </span>

@@ -15,7 +15,7 @@ function Stats() {
       <div className="row justify-between">
         <h1>Postępy</h1>
         <Link to="/wymagania" className="plain text-sm">
-          Plan BIOPoli
+          Wymagania
         </Link>
       </div>
       <Card className="space-y-3">

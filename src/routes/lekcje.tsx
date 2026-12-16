@@ -21,7 +21,7 @@ function Lessons() {
       <div className="row justify-between">
         <h1>Lekcje</h1>
         <Link to="/wymagania" className="plain text-sm bg-secondary rounded-xl px-3">
-          Wymagania BIOPoli
+          Wymagania
         </Link>
       </div>
       <input

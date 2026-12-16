@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown, ExternalLink, BookOpen, Check, Bookmark, ArrowRight } from "lucide-react";
-import { modules, plan, source } from "@/lib/plan";
+import { modules, source } from "@/lib/plan";
 import { sections } from "@/lib/checklist";
 import { useAppData, togglePlan } from "@/lib/store";
 import { pageHead } from "@/lib/head";
@@ -14,13 +14,6 @@ export const Route = createFileRoute("/wymagania")({
 function normalize(text: string) {
   return text.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
 }
-const review = modules.map((_, i) => ({
-  module: i + 1,
-  title: "Pytania do samooceny",
-  items: plan
-    .filter((g) => g.module === i + 1)
-    .map((g) => ({ id: g.id, page: g.page, text: g.title + " · " + g.question })),
-}));
 const bookmarkKey = "biomatura:section";
 function readBookmark() {
   try {
@@ -32,21 +25,19 @@ function readBookmark() {
 function Requirements() {
   const { data } = useAppData();
   const done = data.planDone ?? {};
-  const [legacy, setLegacy] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("Wszystkie");
   const [bookmark, saveBookmark] = useState(readBookmark);
   const [opened, open] = useState<number | null>(null);
   const [selected, select] = useState<string | null>(null);
-  const list = legacy ? review : sections;
   const last = sections.find((s) => s.items[0]?.id === bookmark);
   const search = normalize(query.trim());
-  const items = list.flatMap((s) => s.items);
+  const items = sections.flatMap((s) => s.items);
   const count = items.filter((g) => done[g.id]).length;
   const rows = modules
     .map((title, i) => {
       const number = i + 1;
-      const group = list.filter((s) => s.module === number);
+      const group = sections.filter((s) => s.module === number);
       const all = group.flatMap((s) => s.items);
       const visible = group
         .map((s) => ({
@@ -72,7 +63,7 @@ function Requirements() {
     .filter((r) => r.visible.length);
   function choose(id: string | null) {
     select(id);
-    if (!legacy && id) {
+    if (id) {
       saveBookmark(id);
       try {
         localStorage.setItem(bookmarkKey, id);
@@ -99,38 +90,16 @@ function Requirements() {
           PDF BIOPoli <ExternalLink size={15} />
         </a>
       </div>
-      <div className="grid grid-cols-2 gap-1 rounded-2xl bg-secondary p-1">
-        {["Planer BIOPoli", "Samoocena"].map((title, i) => (
-          <button
-            key={title}
-            aria-pressed={legacy === !!i}
-            onClick={() => {
-              setLegacy(!!i);
-              setQuery("");
-              setFilter("Wszystkie");
-              open(null);
-              select(null);
-            }}
-            className="min-h-10 rounded-xl text-sm font-semibold aria-pressed:bg-card aria-pressed:shadow-sm"
-          >
-            {title}
-          </button>
-        ))}
-      </div>
       <section className="rounded-3xl bg-secondary p-4 space-y-2">
         <div className="row justify-between">
-          <h1 className="text-xl">{legacy ? "Samoocena" : "Wymagania"}</h1>
+          <h1 className="text-xl">Wymagania</h1>
           <b className="text-sm tabular-nums">
             {count} / {items.length}
           </b>
         </div>
         <ProgressBar value={count} max={items.length} label="Zaznaczone punkty" />
-        <p className="text-xs leading-relaxed">
-          {legacy
-            ? "Wcześniejsza lista pytań. Jej wyniki są liczone osobno."
-            : "Jedna kratka odpowiada jednej kratce w PDF-ie. Hasła są skrócone. Numeracja zaczyna się od 1 w każdym dziale."}
-        </p>
-        {!legacy && last && (
+        <p className="text-xs leading-relaxed">Skrócone hasła w kolejności z PDF-u.</p>
+        {last && (
           <button
             onClick={resume}
             className="flex items-center w-full text-left text-sm font-semibold gap-2 min-h-11 rounded-xl bg-card px-3 py-2"
@@ -218,26 +187,22 @@ function Requirements() {
                   {visible.map((s) => {
                     const id = s.items[0]!.id;
                     const show =
-                      legacy ||
-                      selected === id ||
-                      (!!search && visible.length === 1 && selected === null);
+                      selected === id || (!!search && visible.length === 1 && selected === null);
                     const n = s.items.filter((g) => done[g.id]).length;
                     return (
                       <div key={id} id={id} className="border-t scroll-mt-3">
-                        {!legacy && (
-                          <button
-                            aria-expanded={show}
-                            className="flex w-full min-h-12 py-2 gap-2 items-center text-left text-sm font-semibold"
-                            onClick={() => choose(show ? "" : id)}
-                          >
-                            <span className="flex-1">{s.title}</span>
-                            <span className="text-xs text-primary">
-                              {n === s.items.length ? "✓ " : ""}
-                              {n}/{s.items.length}
-                            </span>
-                            <ChevronDown size={15} className={show ? "rotate-180" : ""} />
-                          </button>
-                        )}
+                        <button
+                          aria-expanded={show}
+                          className="flex w-full min-h-12 py-2 gap-2 items-center text-left text-sm font-semibold"
+                          onClick={() => choose(show ? "" : id)}
+                        >
+                          <span className="flex-1">{s.title}</span>
+                          <span className="text-xs text-primary">
+                            {n === s.items.length ? "✓ " : ""}
+                            {n}/{s.items.length}
+                          </span>
+                          <ChevronDown size={15} className={show ? "rotate-180" : ""} />
+                        </button>
                         {show && (
                           <>
                             <div className="flex flex-wrap gap-3 items-center text-xs text-primary">
@@ -265,7 +230,7 @@ function Requirements() {
                                   checked={!!done[g.id]}
                                   onChange={() => {
                                     togglePlan(g.id);
-                                    if (!legacy) choose(id);
+                                    choose(id);
                                   }}
                                 />
                                 <span className="text-xs mt-0.5 text-muted-foreground tabular-nums">

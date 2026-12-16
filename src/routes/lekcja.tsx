@@ -131,7 +131,7 @@ function Topic() {
       )}
       {!!l.requirements.length && (
         <section
-          aria-label="Wymagania BIOPoli"
+          aria-label="Wymagania"
           className="rounded-2xl border bg-card px-3.5 pt-3 pb-1"
         >
           <div className="flex items-center justify-between gap-2 mb-2">
