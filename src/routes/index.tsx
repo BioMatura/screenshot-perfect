@@ -1,5 +1,5 @@
-import { HomeEditor } from "@/components/HomeEditor";
-import type { HomeItem } from "@/lib/homeLayout";
+import { useHomeEditor } from "@/components/HomeEditor";
+
 import { Planner } from "@/components/Planner";
 import { Disclosure } from "@/components/Reveal";
 import { StartGuide } from "@/lib/guide";
@@ -109,7 +109,7 @@ function Home() {
   const { data } = useAppData();
   const [open, set] = useState(false);
   const { name, examDate, hiddenHome = [] } = data.settings;
-  const show = (id: HomeItem) => tour || !hiddenHome.includes(id);
+  const { show, widget, toolbar, trigger, editing } = useHomeEditor(hiddenHome, tour);
   const statsVisible = show("reviews") || show("completed");
   const today = todayStr(),
     days = daysBetween(today, examDate),
@@ -118,65 +118,77 @@ function Home() {
   const groups = groupByModule(data.lessons);
   const due = dueEntries(data, today).length;
   return (
-    <div className="stack dashboard">
+    <div className="stack dashboard" data-editing={editing || undefined}>
+      {toolbar}
       <header data-guide="settings" className="row justify-between">
         <div className="mr-auto row gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
           <Sprout size={29} className="text-primary" />
           Biolca
         </div>
-        {show("appearance") && <AppearanceButton />}
-        {show("theme") && <ThemeSwitch />}
-        <button className="stamp" aria-label="Ustawienia" onClick={() => set(true)}>
+        {show("appearance") && widget("appearance", <AppearanceButton />)}
+        {show("theme") && widget("theme", <ThemeSwitch />)}
+        <button
+          className="stamp"
+          disabled={editing}
+          aria-label="Ustawienia"
+          onClick={() => set(true)}
+        >
           <Settings2 size={21} />
         </button>
       </header>
       {(show("greeting") || show("guide")) && (
         <div className="row justify-between gap-1">
-          {show("greeting") && (
-            <h1 className="text-[min(6.1vw,1.4rem)] sm:text-2xl">
-              {name ? "Cześć, " + name + "!" : "Dzień dobry!"} <Emoji>👋</Emoji>
-            </h1>
-          )}
-          {show("guide") && (
-            <button
-              data-guide="start"
-              onClick={startGuide}
-              className="flex items-center gap-1.5 min-h-11 px-2.5 rounded-2xl border bg-card text-primary font-semibold text-xs shrink-0"
-              aria-haspopup="dialog"
-            >
-              <Compass size={17} />
-              Poradnik
-            </button>
-          )}
+          {show("greeting") &&
+            widget(
+              "greeting",
+              <h1 className="text-[min(6.1vw,1.4rem)] sm:text-2xl">
+                {name ? "Cześć, " + name + "!" : "Dzień dobry!"} <Emoji>👋</Emoji>
+              </h1>,
+            )}
+          {show("guide") &&
+            widget(
+              "guide",
+              <button
+                data-guide="start"
+                onClick={startGuide}
+                className="flex items-center gap-1.5 min-h-11 px-2.5 rounded-2xl border bg-card text-primary font-semibold text-xs shrink-0"
+                aria-haspopup="dialog"
+              >
+                <Compass size={17} />
+                Poradnik
+              </button>,
+            )}
         </div>
       )}
       {(show("exam") || statsVisible) && (
         <section className={show("exam") && statsVisible ? "grid grid-cols-2 gap-2.5" : "grid"}>
-          {show("exam") && (
-            <button
-              onClick={() => set(true)}
-              className="relative overflow-hidden rounded-[1.15rem] bg-(--hero) p-3.5 text-left text-[#fafbf7]"
-            >
-              <Frond />
-              <div className="relative flex flex-col gap-1">
-                <span className="text-xs font-medium">Matura z biologii</span>
-                <strong className="text-[1.75rem] font-semibold tracking-tight leading-tight">
-                  {days === 0
-                    ? "Dzisiaj"
-                    : days < 0
-                      ? "Po maturze"
-                      : days + (days === 1 ? " dzień" : " dni")}
-                </strong>
-                <span className="text-xs">
-                  {parseDay(examDate).toLocaleDateString("pl-PL", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </span>
-              </div>
-            </button>
-          )}
+          {show("exam") &&
+            widget(
+              "exam",
+              <button
+                onClick={() => set(true)}
+                className="relative overflow-hidden rounded-[1.15rem] bg-(--hero) p-3.5 text-left text-[#fafbf7]"
+              >
+                <Frond />
+                <div className="relative flex flex-col gap-1">
+                  <span className="text-xs font-medium">Matura z biologii</span>
+                  <strong className="text-[1.75rem] font-semibold tracking-tight leading-tight">
+                    {days === 0
+                      ? "Dzisiaj"
+                      : days < 0
+                        ? "Po maturze"
+                        : days + (days === 1 ? " dzień" : " dni")}
+                  </strong>
+                  <span className="text-xs">
+                    {parseDay(examDate).toLocaleDateString("pl-PL", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+              </button>,
+            )}
           {statsVisible && (
             <div
               className={
@@ -185,24 +197,28 @@ function Home() {
                   : "grid gap-2"
               }
             >
-              {show("reviews") && (
-                <Link to="/powtorki" className="summary-stat bg-secondary">
-                  <Emoji>🧠</Emoji>
-                  <span>
-                    Na dziś<span className="sr-only"> do powtórki</span>
-                  </span>
-                  <b>{due}</b>
-                </Link>
-              )}
-              {show("completed") && (
-                <Link to="/postepy" className="summary-stat bg-muted">
-                  <Emoji>✅</Emoji>
-                  <span>Ukończone</span>
-                  <b>
-                    {stats.lessonsCompleted}/{stats.lessonsTotal}
-                  </b>
-                </Link>
-              )}
+              {show("reviews") &&
+                widget(
+                  "reviews",
+                  <Link to="/powtorki" className="summary-stat bg-secondary">
+                    <Emoji>🧠</Emoji>
+                    <span>
+                      Na dziś<span className="sr-only"> do powtórki</span>
+                    </span>
+                    <b>{due}</b>
+                  </Link>,
+                )}
+              {show("completed") &&
+                widget(
+                  "completed",
+                  <Link to="/postepy" className="summary-stat bg-muted">
+                    <Emoji>✅</Emoji>
+                    <span>Ukończone</span>
+                    <b>
+                      {stats.lessonsCompleted}/{stats.lessonsTotal}
+                    </b>
+                  </Link>,
+                )}
             </div>
           )}
         </section>
@@ -215,106 +231,124 @@ function Home() {
             (show("requirements") && show("videos") ? "grid-cols-[1.4fr_1fr]" : "")
           }
         >
-          {show("requirements") && (
-            <Link
-              to="/wymagania"
-              className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
-            >
-              <Emoji>🎯</Emoji> Wymagania
-              <span className="text-xs tabular-nums">
-                {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
-              </span>
-            </Link>
-          )}
-          {show("videos") && (
-            <Link
-              to="/filmy"
-              className="flex items-center justify-center gap-2 rounded-2xl border bg-card min-h-12"
-            >
-              <Emoji>🎬</Emoji>
-              Filmy
-            </Link>
-          )}
+          {show("requirements") &&
+            widget(
+              "requirements",
+              <Link
+                to="/wymagania"
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
+              >
+                <Emoji>🎯</Emoji> Wymagania
+                <span className="text-xs tabular-nums">
+                  {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
+                </span>
+              </Link>,
+            )}
+          {show("videos") &&
+            widget(
+              "videos",
+              <Link
+                to="/filmy"
+                className="flex items-center justify-center gap-2 rounded-2xl border bg-card min-h-12"
+              >
+                <Emoji>🎬</Emoji>
+                Filmy
+              </Link>,
+            )}
         </div>
       )}
-      {show("planner") && <Planner today={today} />}
-      {show("recent") && recent.length > 0 && (
-        <section>
-          <div className="row justify-between">
-            <h2 className="text-lg">Ostatnie lekcje</h2>
-            <Link to="/lekcje" className="plain text-xs">
-              Wszystkie <ArrowRight size={15} />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            {recent.map((l) => (
-              <Link
-                key={l.id}
-                to="/lekcja"
-                search={{ id: l.id }}
-                className="mini-card only:col-span-full"
-              >
-                <span className="flex items-center gap-1.5 text-primary text-xs font-medium">
-                  <Emoji>📖</Emoji>
-                  {l.demo ? "Demo" : "Moduł " + l.moduleNumber}
-                  <ChevronRight size={14} className="ml-auto" />
-                </span>
-                <span className="line-clamp-3 text-[0.875rem] font-semibold leading-snug">
-                  {l.topic}
-                </span>
+      {show("planner") && widget("planner", <Planner today={today} />)}
+      {show("recent") &&
+        (editing || recent.length > 0) &&
+        widget(
+          "recent",
+          <section>
+            <div className="row justify-between">
+              <h2 className="text-lg">Ostatnie lekcje</h2>
+              <Link to="/lekcje" className="plain text-xs">
+                Wszystkie <ArrowRight size={15} />
               </Link>
-            ))}
-          </div>
-        </section>
-      )}
-      {show("modules") && (
-        <section className="modules grid gap-2">
-          <h2 className="text-lg col-span-full">Moje moduły</h2>
-          {groups.length === 0 && <p className="hint">Zaimportuj lekcje, aby zacząć naukę.</p>}
-          {groups.map((g) => (
-            <Disclosure
-              key={g.key}
-              className="rounded-2xl border bg-card data-[expanded=true]:col-span-full"
-              summaryClass="px-3 min-h-12 py-2 text-sm font-medium"
-              label={
-                <>
-                  <span className="grid min-w-7 min-h-7 place-items-center rounded-lg bg-secondary px-1 text-primary text-xs">
-                    {g.lessons.every((l) => l.demo) ? <Emoji>🔬</Emoji> : g.number}
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {!recent.length && (
+                <p className="hint col-span-full">Tu pojawią się otwarte lekcje.</p>
+              )}
+              {recent.map((l) => (
+                <Link
+                  key={l.id}
+                  to="/lekcja"
+                  search={{ id: l.id }}
+                  className="mini-card only:col-span-full"
+                >
+                  <span className="flex items-center gap-1.5 text-primary text-xs font-medium">
+                    <Emoji>📖</Emoji>
+                    {l.demo ? "Demo" : "Moduł " + l.moduleNumber}
+                    <ChevronRight size={14} className="ml-auto" />
                   </span>
-                  {g.title}
-                  <span className="ml-auto text-xs text-muted-foreground">{g.lessons.length}</span>
-                </>
-              }
-            >
-              <div className="grid gap-2 p-2 pt-0 sm:grid-cols-2">
-                {g.lessons.map((l) => (
-                  <LessonLink key={l.id} lesson={l} />
-                ))}
-              </div>
-            </Disclosure>
-          ))}
-        </section>
-      )}
+                  <span className="line-clamp-3 text-[0.875rem] font-semibold leading-snug">
+                    {l.topic}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>,
+        )}
+      {show("modules") &&
+        widget(
+          "modules",
+          <section className="modules grid gap-2">
+            <h2 className="text-lg col-span-full">Moje moduły</h2>
+            {groups.length === 0 && <p className="hint">Zaimportuj lekcje, aby zacząć naukę.</p>}
+            {groups.map((g) => (
+              <Disclosure
+                key={g.key}
+                className="rounded-2xl border bg-card data-[expanded=true]:col-span-full"
+                summaryClass="px-3 min-h-12 py-2 text-sm font-medium"
+                label={
+                  <>
+                    <span className="grid min-w-7 min-h-7 place-items-center rounded-lg bg-secondary px-1 text-primary text-xs">
+                      {g.lessons.every((l) => l.demo) ? <Emoji>🔬</Emoji> : g.number}
+                    </span>
+                    {g.title}
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {g.lessons.length}
+                    </span>
+                  </>
+                }
+              >
+                <div className="grid gap-2 p-2 pt-0 sm:grid-cols-2">
+                  {g.lessons.map((l) => (
+                    <LessonLink key={l.id} lesson={l} />
+                  ))}
+                </div>
+              </Disclosure>
+            ))}
+          </section>,
+        )}
       {(show("import") || show("backup")) && (
         <div
           data-guide="files"
           className={show("import") && show("backup") ? "grid grid-cols-2 gap-2.5" : "grid"}
         >
-          {show("import") && (
-            <Link to="/import" className="quick-action bg-primary text-primary-foreground">
-              <Upload size={16} />
-              Importuj<span className="sr-only"> materiały</span>
-            </Link>
-          )}
-          {show("backup") && (
-            <Link to="/import" hash="kopia" className="quick-action border bg-card">
-              <Archive size={16} />
-              Kopia zapasowa
-            </Link>
-          )}
+          {show("import") &&
+            widget(
+              "import",
+              <Link to="/import" className="quick-action bg-primary text-primary-foreground">
+                <Upload size={16} />
+                Importuj<span className="sr-only"> materiały</span>
+              </Link>,
+            )}
+          {show("backup") &&
+            widget(
+              "backup",
+              <Link to="/import" hash="kopia" className="quick-action border bg-card">
+                <Archive size={16} />
+                Kopia zapasowa
+              </Link>,
+            )}
         </div>
       )}
-      <HomeEditor hidden={hiddenHome} />
+      {trigger}
       <Modal
         open={open}
         onClose={() => set(false)}

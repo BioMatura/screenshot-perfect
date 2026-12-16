@@ -174,7 +174,7 @@ const steps: Step[] = [
     target: "layout",
     icon: PanelsTopLeft,
     title: "Twój ekran startowy",
-    text: "Odznacz zbędne elementy i wybierz „Zapisz”. „Pokaż wszystko” przywraca pełny układ. Podczas poradnika widać też ukryte skróty.",
+    text: "Dotknij minusa przy widżecie, żeby go ukryć. „Dodaj” przywraca ukryte elementy. Wybierz „Gotowe”, aby zapisać układ.",
   },
   {
     page: "/",

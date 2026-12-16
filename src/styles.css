@@ -1242,3 +1242,87 @@ html:has(.guide[open]) {
     animation: soften-in 205ms ease-out;
   }
 }
+
+/* Live home layout preview */
+.dashboard[data-editing] {
+  gap: 1.25rem;
+  padding-inline: 3px;
+}
+body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
+  display: none;
+}
+.edit-toolbar {
+  top: 0;
+  margin: calc(-0.75rem - env(safe-area-inset-top)) -1rem 0;
+  padding: calc(0.55rem + env(safe-area-inset-top)) 1rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+[data-widget] {
+  scroll-margin-block: calc(7rem + env(safe-area-inset-top)) 1.5rem;
+}
+[data-widget="guide"],
+[data-widget="theme"],
+[data-widget="appearance"] {
+  flex-shrink: 0;
+}
+[data-widget="modules"],
+[data-widget="recent"],
+[data-widget="greeting"] {
+  padding: 0.6rem;
+  outline: 1px dashed var(--border);
+}
+.widget-remove span {
+  width: 24px;
+  height: 24px;
+  left: -9px;
+  top: -10px;
+}
+.widget-remove:focus-visible {
+  outline: 2px solid var(--primary);
+}
+@media (width<370px) {
+  .edit-toolbar button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .dashboard[data-editing] header {
+    gap: 4px;
+  }
+  .dashboard[data-editing] header .stamp {
+    height: 38px;
+    width: 38px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-widget] {
+    animation: widget-in 320ms ease-out;
+  }
+  .widget-remove span {
+    animation: widget-in 340ms ease-out;
+  }
+  @keyframes widget-in {
+    from {
+      opacity: 0.4;
+      transform: scale(0.94);
+    }
+    65% {
+      transform: scale(1.015);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+[data-widget="recent"] .plain {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (width < 370px) {
+  [data-widget="recent"] .plain { display: none; }
+  [data-widget="greeting"] h1 { font-size: 5vw; }
+  [data-widget="greeting"] { padding-inline: 5px; }
+  [data-widget="guide"] button[data-guide] { padding-inline: 6px; }
+  .edit-toolbar button { white-space: nowrap; }
+}
