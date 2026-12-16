@@ -77,6 +77,7 @@ export function Modal({
   title,
   description,
   hideDescription = false,
+  restoreFocus,
   children,
 }: {
   open: boolean;
@@ -84,6 +85,7 @@ export function Modal({
   title: string;
   description: string;
   hideDescription?: boolean;
+  restoreFocus?: () => void;
   children: ReactNode;
 }) {
   return (
@@ -95,7 +97,15 @@ export function Modal({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50 modal-shade" />
-        <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl modal-sheet sm:bottom-6 sm:rounded-3xl">
+        <Dialog.Content
+          onCloseAutoFocus={(event) => {
+            if (restoreFocus) {
+              event.preventDefault();
+              restoreFocus();
+            }
+          }}
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-card p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl modal-sheet sm:bottom-6 sm:rounded-3xl"
+        >
           <SheetBody open={open}>
             <Dialog.Title className="font-display text-xl font-semibold">{title}</Dialog.Title>
             <Dialog.Description

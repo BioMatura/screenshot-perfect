@@ -4,7 +4,8 @@ import { Planner } from "@/components/Planner";
 import { Disclosure } from "@/components/Reveal";
 import { StartGuide } from "@/lib/guide";
 import { Compass } from "lucide-react";
-import { AppearanceButton } from "@/components/Appearance";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { AppearanceDialog } from "@/components/Appearance";
 import { applyAppearance, readAppearance } from "@/lib/appearance";
 import { Emoji } from "@/components/Emoji";
 import { checklist } from "@/lib/checklist";
@@ -16,12 +17,13 @@ import {
   Archive,
   ChevronRight,
   Settings2,
+  Menu,
+  Palette,
   Moon,
-  Sun,
   Sprout,
   ArrowRight,
 } from "lucide-react";
-import { useContext, useState } from "react";
+import { useContext, useState, useRef } from "react";
 import { LessonLink } from "@/components/catalog";
 import { Button, Modal } from "@/components/ui-kit";
 import { useAppData, updateSettings } from "@/lib/store";
@@ -82,6 +84,8 @@ function Frond() {
     </svg>
   );
 }
+const menuRow =
+  "flex items-center w-full min-h-12 gap-3 rounded-xl px-3 text-sm font-medium hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-primary";
 function ThemeSwitch() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const label = dark ? "Włącz tryb jasny" : "Włącz tryb ciemny";
@@ -97,8 +101,23 @@ function ThemeSwitch() {
     }
   }
   return (
-    <button className="stamp" aria-label={label} title={label} onClick={toggle}>
-      {dark ? <Sun size={21} /> : <Moon size={21} />}
+    <button className={menuRow} role="switch" aria-checked={dark} title={label} onClick={toggle}>
+      <Moon size={19} className="text-primary" />
+      Tryb ciemny
+      <span
+        aria-hidden
+        className={
+          "ml-auto flex rounded-full p-1 w-10 transition-colors " +
+          (dark ? "bg-primary" : "bg-border")
+        }
+      >
+        <span
+          className={
+            "size-4 rounded-full bg-card shadow-sm transition-transform " +
+            (dark ? "translate-x-4" : "")
+          }
+        />
+      </span>
     </button>
   );
 }
@@ -108,6 +127,12 @@ function Home() {
   const offlineStatus = useOfflineStatus();
   const { data } = useAppData();
   const [open, set] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const returnTo = useRef<HTMLButtonElement | null>(null);
+  const restoreFocus = () =>
+    (returnTo.current ?? menuButton.current)?.focus({ preventScroll: true });
+  const [menu, setMenu] = useState(false);
+  const [appearance, setAppearance] = useState(false);
   const { name, examDate, hiddenHome = [] } = data.settings;
   const { show, widget, toolbar, trigger, editing } = useHomeEditor(hiddenHome, tour);
   const statsVisible = show("reviews") || show("completed");
@@ -126,16 +151,58 @@ function Home() {
           <Sprout size={29} className="text-primary" />
           Biolca
         </div>
-        {show("appearance") && widget("appearance", <AppearanceButton />)}
-        {show("theme") && widget("theme", <ThemeSwitch />)}
-        <button
-          className="stamp"
-          disabled={editing}
-          aria-label="Ustawienia"
-          onClick={() => set(true)}
-        >
-          <Settings2 size={21} />
-        </button>
+        <Popover open={menu} onOpenChange={setMenu}>
+          <PopoverTrigger asChild>
+            <button
+              ref={menuButton}
+              data-guide="palette"
+              className="stamp"
+              disabled={editing}
+              aria-label="Menu"
+            >
+              <Menu size={22} />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            aria-label="Menu aplikacji"
+            align="end"
+            sideOffset={10}
+            collisionPadding={12}
+            className="w-64 max-w-[calc(100vw-24px)] rounded-3xl p-2 shadow-xl data-[state=open]:duration-200 data-[state=closed]:duration-150"
+            onCloseAutoFocus={(e) => {
+              if (appearance || open) e.preventDefault();
+            }}
+          >
+            <ThemeSwitch />
+            <button
+              className={menuRow}
+              aria-haspopup="dialog"
+              onClick={() => {
+                returnTo.current = menuButton.current;
+                setMenu(false);
+                setAppearance(true);
+              }}
+            >
+              <Palette size={19} className="text-primary" />
+              Kolor i rozmiar
+              <ChevronRight size={16} className="ml-auto text-muted-foreground" />
+            </button>
+            <div className="border-t mx-3 my-1" />
+            <button
+              className={menuRow}
+              aria-haspopup="dialog"
+              onClick={() => {
+                returnTo.current = menuButton.current;
+                setMenu(false);
+                set(true);
+              }}
+            >
+              <Settings2 size={19} className="text-primary" />
+              Ustawienia
+              <ChevronRight size={16} className="ml-auto text-muted-foreground" />
+            </button>
+          </PopoverContent>
+        </Popover>
       </header>
       {(show("greeting") || show("guide")) && (
         <div className="row justify-between gap-1">
@@ -167,7 +234,10 @@ function Home() {
             widget(
               "exam",
               <button
-                onClick={() => set(true)}
+                onClick={(e) => {
+                  returnTo.current = e.currentTarget;
+                  set(true);
+                }}
                 className="relative overflow-hidden rounded-[1.15rem] bg-(--hero) p-3.5 text-left text-[#fafbf7]"
               >
                 <Frond />
@@ -350,9 +420,15 @@ function Home() {
         </div>
       )}
       {trigger}
+      <AppearanceDialog
+        restoreFocus={restoreFocus}
+        open={appearance}
+        onClose={() => setAppearance(false)}
+      />
       <Modal
         open={open}
         onClose={() => set(false)}
+        restoreFocus={restoreFocus}
         title="Ustawienia"
         description="Imię i data matury są zapisane na tym urządzeniu."
       >

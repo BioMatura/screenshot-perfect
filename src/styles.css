@@ -1260,9 +1260,7 @@ body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
 [data-widget] {
   scroll-margin-block: calc(7rem + env(safe-area-inset-top)) 1.5rem;
 }
-[data-widget="guide"],
-[data-widget="theme"],
-[data-widget="appearance"] {
+[data-widget="guide"] {
   flex-shrink: 0;
 }
 [data-widget="modules"],

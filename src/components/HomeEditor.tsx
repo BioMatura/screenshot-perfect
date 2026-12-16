@@ -5,8 +5,6 @@ import {
   X,
   Minus,
   Plus,
-  Palette,
-  Moon,
   Hand,
   Compass,
   CalendarDays,
@@ -26,8 +24,6 @@ import { updateSettings } from "@/lib/store";
 import { Modal } from "./ui-kit";
 
 const icons: Record<HomeItem, LucideIcon> = {
-  appearance: Palette,
-  theme: Moon,
   greeting: Hand,
   guide: Compass,
   exam: CalendarDays,

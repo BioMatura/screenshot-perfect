@@ -238,6 +238,10 @@ describe("układ startowy", () => {
     expect(result.ok && result.data.settings.hiddenHome).toEqual(["planner", "guide"]);
     expect(restore(undefined).ok).toBe(true);
   });
+  it("zachowuje układ ze starszej kopii po przeniesieniu wyglądu do menu", () => {
+    const result = restore(["theme", "planner", "appearance"]);
+    expect(result.ok && result.data.settings.hiddenHome).toEqual(["planner"]);
+  });
   it("nie pozwala ukryć edytora ani ustawień w kopii", () => {
     for (const bad of [["layout"], ["settings"], ["guide", "guide"], "videos"])
       expect(restore(bad).ok).toBe(false);

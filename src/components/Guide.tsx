@@ -48,14 +48,14 @@ const steps: Step[] = [
     target: "settings",
     icon: Settings2,
     title: "Dopasuj aplikację",
-    text: "Słońce lub księżyc przełącza tryb jasny i ciemny. W ustawieniach po prawej zmienisz imię, datę matury i haptykę, jeśli telefon ją obsługuje.",
+    text: "Dotknij trzech kresek przy logo. W menu przełączysz tryb jasny i ciemny. W „Ustawieniach” zmienisz imię, datę matury i haptykę.",
   },
   {
     page: "/",
     target: "palette",
     icon: Palette,
     title: "Kolor i rozmiar",
-    text: "Otwórz paletę. Wybierz jeden z 8 kolorów lub własny odcień na kole. Suwakiem ustaw rozmiar interfejsu od 90% do 115% i wybierz „Zapisz”.",
+    text: "W menu wybierz „Kolor i rozmiar”. Ustaw odcień na kole lub wybierz gotowy kolor. Suwakiem dopasuj rozmiar od 90% do 115% i zapisz.",
   },
   {
     page: "/",

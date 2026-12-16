@@ -2,8 +2,6 @@ export const homeGroups = [
   [
     "Nagłówek",
     [
-      ["appearance", "Paleta kolorów"],
-      ["theme", "Tryb jasny i ciemny"],
       ["greeting", "Powitanie"],
       ["guide", "Poradnik"],
     ],
@@ -36,11 +34,17 @@ export const homeGroups = [
 ] as const;
 export type HomeItem = (typeof homeGroups)[number][1][number][0];
 const keys = new Set<string>(homeGroups.flatMap(([, items]) => items.map(([id]) => id)));
-export function validHiddenHome(value: unknown): value is HomeItem[] {
+// Older backups can hide the two header buttons now inside the permanent menu.
+const legacyKeys = new Set(["appearance", "theme"]);
+export function readHiddenHome(value: unknown): HomeItem[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.filter((id): id is HomeItem => keys.has(id));
+}
+export function validHiddenHome(value: unknown): boolean {
   return (
     Array.isArray(value) &&
-    value.length <= keys.size &&
-    value.every((id) => keys.has(id)) &&
+    value.length <= keys.size + legacyKeys.size &&
+    value.every((id) => keys.has(id) || legacyKeys.has(id)) &&
     new Set(value).size === value.length
   );
 }

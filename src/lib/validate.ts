@@ -1,4 +1,4 @@
-import { validHiddenHome } from "./homeLayout";
+import { readHiddenHome, validHiddenHome } from "./homeLayout";
 import { validFocus } from "./focus";
 // Walidacja formatu importu i kopii zapasowej. Komunikaty po polsku, bo czyta je użytkownik.
 import { INTERVALS, addDays } from "./logic";
@@ -386,6 +386,7 @@ export function readData(raw: unknown): BackupResult {
   if (v.errors.length) return { ok: false, errors: v.errors };
   const s = isObj(raw["settings"]) ? raw["settings"] : {};
   const examDate = s["examDate"];
+  const hiddenHome = readHiddenHome(s["hiddenHome"]);
   return {
     ok: true,
     data: {
@@ -400,7 +401,7 @@ export function readData(raw: unknown): BackupResult {
       recent: strings(raw["recent"]),
       studyDays: strings(raw["studyDays"]),
       settings: {
-        ...(validHiddenHome(s["hiddenHome"]) ? { hiddenHome: s["hiddenHome"] } : {}),
+        ...(hiddenHome ? { hiddenHome } : {}),
         name: typeof s["name"] === "string" ? s["name"] : "",
         examDate:
           typeof examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(examDate)
