@@ -137,7 +137,10 @@ function Requirements() {
           }}
         />
       </div>
-      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1">
+      <div
+        data-guide="requirementFilters"
+        className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1"
+      >
         {["Wszystkie", "Do nauki", "Umiem"].map((f) => (
           <button
             key={f}

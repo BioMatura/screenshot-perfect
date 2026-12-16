@@ -5,6 +5,13 @@ import {
   ArrowRight,
   Check,
   Compass,
+  ChevronDown,
+  Palette,
+  Filter,
+  ClipboardPaste,
+  FileJson,
+  Trees,
+  Volume2,
   type LucideIcon,
   Settings2,
   BookOpen,
@@ -19,7 +26,8 @@ import {
 } from "lucide-react";
 
 type Step = {
-  page: "/" | "/lekcje" | "/filmy" | "/wymagania" | "/skupienie" | "/powtorki" | "/postepy";
+  page:
+    "/import" | "/" | "/lekcje" | "/filmy" | "/wymagania" | "/skupienie" | "/powtorki" | "/postepy";
   target: string;
   title: string;
   text: string;
@@ -31,14 +39,21 @@ const steps: Step[] = [
     target: "navigation",
     icon: Compass,
     title: "Poznaj Biolcę",
-    text: "Dolny pasek prowadzi do pięciu głównych zakładek. Domek zawsze przywraca ekran startowy. Przejdźmy razem przez aplikację.",
+    text: "Dolny pasek prowadzi do pięciu zakładek. Domek przywraca ekran startowy. Dotknij numeru kroku u góry tej karty, żeby wybrać temat poradnika.",
   },
   {
     page: "/",
     target: "settings",
     icon: Settings2,
     title: "Dopasuj aplikację",
-    text: "Paleta zmienia kolory i rozmiar, a słońce lub księżyc przełącza tryb jasny i ciemny. W ustawieniach po prawej wpiszesz imię i datę matury.",
+    text: "Słońce lub księżyc przełącza tryb jasny i ciemny. W ustawieniach po prawej zmienisz imię, datę matury i haptykę, jeśli telefon ją obsługuje.",
+  },
+  {
+    page: "/",
+    target: "palette",
+    icon: Palette,
+    title: "Kolor i rozmiar",
+    text: "Otwórz paletę. Wybierz jeden z 8 kolorów lub własny odcień na kole. Suwakiem ustaw rozmiar interfejsu od 90% do 115% i wybierz „Zapisz”.",
   },
   {
     page: "/",
@@ -53,6 +68,20 @@ const steps: Step[] = [
     icon: ListChecks,
     title: "Zaplanuj naukę",
     text: "Rozwiń moduł, potem temat. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
+  },
+  {
+    page: "/wymagania",
+    target: "requirementFilters",
+    icon: Filter,
+    title: "Co jeszcze zostało?",
+    text: "„Do nauki” pokazuje tylko nieodhaczone wymagania. Wybierz „Umiem”, żeby przejrzeć opanowane punkty, lub „Wszystkie”, żeby wrócić do pełnej listy.",
+  },
+  {
+    page: "/filmy",
+    target: "filmFilters",
+    icon: Filter,
+    title: "Znajdź film",
+    text: "Wybierz „Lekcje”, gdy chcesz poznać temat, lub „Zadania”, żeby poćwiczyć. Wyszukiwarka zawęzi listę do wpisanego hasła.",
   },
   {
     page: "/filmy",
@@ -73,7 +102,21 @@ const steps: Step[] = [
     target: "assistant",
     icon: Sparkles,
     title: "Z filmu do lekcji",
-    text: "„Lekcja” kopiuje link i polecenie. Wklej je do Gemini lub ChatGPT. Gotowy plik JSON wczytasz w Biolce przez „Importuj lekcję”.",
+    text: "„Lekcja” kopiuje polecenie z linkiem do filmu. Wybierz Gemini lub ChatGPT, wklej polecenie i wyślij. Pobierz plik JSON lub skopiuj kod z odpowiedzi.",
+  },
+  {
+    page: "/import",
+    target: "paste",
+    icon: ClipboardPaste,
+    title: "Wczytaj gotową lekcję",
+    text: "Wybierz plik JSON lub „Wklej ze schowka”. Kod możesz też wkleić ręcznie. Po wklejeniu użyj „Sprawdź i importuj”.",
+  },
+  {
+    page: "/import",
+    target: "format",
+    icon: FileJson,
+    title: "Własne materiały",
+    text: "Dołącz do notatek w czacie przykład JSON i dokumentację Biolki.",
   },
   {
     page: "/lekcje",
@@ -88,6 +131,20 @@ const steps: Step[] = [
     icon: Timer,
     title: "Ustaw czas skupienia",
     text: "Przesuń palcem po tarczy. Jeden obrót to 60 minut, dwa to 120. Przesuń drzewko, żeby je zmienić, i wybierz „Rozpocznij sesję”.",
+  },
+  {
+    page: "/skupienie",
+    target: "sound",
+    icon: Volume2,
+    title: "Dźwięki sesji",
+    text: "Włącz „Tykanie”, żeby zobaczyć suwak głośności. „Dzwonek” sygnalizuje koniec sesji. Możesz włączyć sam dzwonek i uczyć się w ciszy.",
+  },
+  {
+    page: "/skupienie",
+    target: "focusTools",
+    icon: Trees,
+    title: "Ogród i pełny ekran",
+    text: "Dotknij liczby minut obok drzewek, żeby otworzyć swój ogród. Ikona w prawym rogu przełącza widok skupienia na pełny ekran.",
   },
   {
     page: "/powtorki",
@@ -235,7 +292,23 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
             <span className="grid place-items-center size-9 rounded-xl bg-secondary">
               <Icon size={19} />
             </span>
-            Poradnik · {index + 1} z {steps.length}
+            <label className="relative flex items-center gap-1 min-h-11 rounded-lg focus-within:ring-2 whitespace-nowrap">
+              Poradnik · {index + 1} z {steps.length}
+              <ChevronDown size={15} />
+              <select
+                aria-label="Wybierz krok poradnika"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base"
+                value={index}
+                disabled={busy}
+                onChange={(e) => void go(Number(e.currentTarget.value))}
+              >
+                {steps.map((item, i) => (
+                  <option key={item.target} value={i}>
+                    {i + 1}. {item.title}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <button
             className="text-sm font-medium min-h-11 px-2 text-muted-foreground"

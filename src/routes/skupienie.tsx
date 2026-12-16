@@ -81,7 +81,7 @@ function FocusPage() {
     <div
       className={`zen stack gap-3 max-w-md mx-auto ${expanded ? "immersive" : ""} ${active || finished ? "in-session" : ""}`}
     >
-      <header className="row justify-between">
+      <header data-guide="focusTools" className="row justify-between">
         <h1 className="text-xl whitespace-nowrap">
           <Emoji>🌳</Emoji> Skupienie
         </h1>
@@ -220,7 +220,7 @@ function FocusPage() {
           </div>
         </div>
       </section>
-      <div className="sound-toggle grid grid-cols-2 gap-2">
+      <div data-guide="sound" className="sound-toggle grid grid-cols-2 gap-2">
         {(["ticking", "chime"] as const).map((key) => (
           <label
             key={key}

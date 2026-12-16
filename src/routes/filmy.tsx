@@ -226,7 +226,7 @@ function Films({ initial }: { initial: number | undefined }) {
           onChange={(e) => search(e.target.value)}
         />
       </div>
-      <div className="grid grid-cols-4 gap-1 rounded-2xl bg-secondary p-1">
+      <div data-guide="filmFilters" className="grid grid-cols-4 gap-1 rounded-2xl bg-secondary p-1">
         {["Wszystkie", "Lekcje", "Zadania", "Notatki"].map((f) => (
           <button
             key={f}

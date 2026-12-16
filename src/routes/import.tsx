@@ -134,7 +134,13 @@ function Import() {
       )}
       <Card className="space-y-4">
         {picker(false)}
-        <Button className="w-full" variant="secondary" size="md" onClick={pasteAnswer}>
+        <Button
+          data-guide="paste"
+          className="w-full"
+          variant="secondary"
+          size="md"
+          onClick={pasteAnswer}
+        >
           <ClipboardPaste size={17} />
           Wklej ze schowka
         </Button>
@@ -164,7 +170,7 @@ function Import() {
           Sprawdź i importuj
         </Button>
       </Card>
-      <section>
+      <section data-guide="format">
         <h2>
           <Emoji>📄</Emoji> Format JSON · wersja 1
         </h2>

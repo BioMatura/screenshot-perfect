@@ -38,6 +38,7 @@ export function AppearanceButton() {
   return (
     <>
       <button
+        data-guide="palette"
         className="stamp ml-auto"
         aria-label="Wygląd"
         title="Wygląd"
