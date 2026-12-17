@@ -145,7 +145,7 @@ function Requirements() {
             className="flex items-center w-full text-left text-sm font-semibold gap-2 min-h-11 rounded-xl bg-card px-3 py-2"
           >
             <Bookmark className="shrink-0 text-primary" size={16} />
-            Wróć · {"Kl. " + last.grade + " · "}
+            Wróć · {"Cz. " + last.grade + " · "}
             {last.title}
             <ArrowRight size={16} className="shrink-0 ml-auto" />
           </button>

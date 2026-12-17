@@ -4,7 +4,7 @@ export function GradeTabs({ onSelect }: { onSelect: () => void }) {
   return (
     <div
       role="group"
-      aria-label="Klasa"
+      aria-label="Część podręcznika"
       className="grid grid-cols-4 rounded-2xl bg-secondary p-1 gap-1"
     >
       {[1, 2, 3, 4].map((grade) => (
@@ -15,9 +15,9 @@ export function GradeTabs({ onSelect }: { onSelect: () => void }) {
             updateSettings({ grade });
             onSelect();
           }}
-          className="min-h-11 rounded-xl text-sm font-semibold text-muted-foreground aria-pressed:text-primary aria-pressed:bg-card aria-pressed:shadow-sm"
+          className="min-h-11 rounded-xl whitespace-nowrap max-[380px]:text-xs text-sm font-semibold text-muted-foreground aria-pressed:text-primary aria-pressed:bg-card aria-pressed:shadow-sm"
         >
-          Klasa {grade}
+          Część {grade}
         </button>
       ))}
     </div>
