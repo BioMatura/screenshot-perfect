@@ -1,13 +1,15 @@
+import { studyPlan } from "@/lib/studyPlan";
+import { PlanPicker } from "@/components/PlanPicker";
 import { Disclosure, Reveal } from "@/components/Reveal";
 import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
-import { filmsFor } from "@/lib/videos";
+import { filmsForTopics } from "@/lib/videos";
 import { PlayCircle } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown, ExternalLink, BookOpen, Check, Bookmark, ArrowRight } from "lucide-react";
-import { modules, ckeGuide, curriculum, planCredit } from "@/lib/plan";
-import { sections } from "@/lib/checklist";
+import { ckeGuide, curriculum } from "@/lib/plan";
+import { checklist } from "@/lib/checklist";
 import { useAppData, togglePlan } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 import { ProgressBar } from "@/components/ui-kit";
@@ -36,34 +38,44 @@ function Requirements() {
   const [bookmark, saveBookmark] = useState(readBookmark);
   const [opened, open] = useViewState<number | null>("opened", null);
   const [selected, select] = useViewState<string | null>("selected", null);
-  const last = sections.find((s) => s.items[0]?.id === bookmark);
+  const plan = studyPlan(data.settings);
+  const custom = data.settings.studyMode === "biolca";
+  const lastGroup = plan.find((g) =>
+    g.topics.some((s) => s.items.some((item) => item.id === bookmark)),
+  );
+  const last = lastGroup?.topics.find((s) => s.items.some((item) => item.id === bookmark));
   const search = normalize(query.trim());
-  const items = sections.flatMap((s) => s.items);
+  const items = checklist;
   const count = items.filter((g) => done[g.id]).length;
-  const rows = modules
-    .map((title, i) => {
-      const number = i + 1;
-      const group = sections.filter((s) => s.module === number);
+  const rows = plan
+    .map(({ title, number, icon, label, topics: group }) => {
       const all = group.flatMap((s) => s.items);
+      const requirements = new Set(all.map((item) => item.id));
       const visible = group
         .map((s) => ({
           ...s,
           matches: s.items.filter(
             (g) =>
               (filter === "Wszystkie" || (filter === "Umiem") === !!done[g.id]) &&
-              normalize("Moduł " + number + " " + title + " " + s.title + " " + g.text).includes(
-                search,
-              ),
+              normalize(label + " " + title + " " + s.title + " " + g.text).includes(search),
           ),
         }))
         .filter((s) => s.matches.length);
       return {
         number,
+        icon,
+        label,
         title,
         all,
         visible,
         mastered: all.filter((g) => done[g.id]).length,
-        lessons: data.lessons.filter((l) => !l.demo && Number(l.moduleNumber) === number),
+        lessons: data.lessons.filter(
+          (l) =>
+            !l.demo &&
+            (custom
+              ? l.requirements.some((r) => requirements.has(r.id))
+              : Number(l.moduleNumber) === number),
+        ),
       };
     })
     .filter((r) => r.visible.length);
@@ -79,13 +91,14 @@ function Requirements() {
     }
   }
   function resume() {
-    if (!last || !bookmark) return;
+    const target = last?.items[0]?.id;
+    if (!lastGroup || !target) return;
     setFilter("Wszystkie");
     setQuery("");
-    open(last.module);
-    select(bookmark);
+    open(lastGroup.number);
+    select(target);
     requestAnimationFrame(() =>
-      document.getElementById(bookmark)?.scrollIntoView({ block: "start" }),
+      document.getElementById(target)?.scrollIntoView({ block: "start" }),
     );
   }
   return (
@@ -102,7 +115,12 @@ function Requirements() {
         </div>
         <ProgressBar value={count} max={items.length} label="Zaznaczone punkty" />
         <div className="text-xs text-muted-foreground space-y-1">
-          <p>{planCredit}</p>
+          <div className="flex items-center justify-between gap-2">
+            <PlanPicker />
+            <span className="text-right">
+              {custom ? "Podział źródłowy @biopola_matura" : "Podział według @biopola_matura"}
+            </span>
+          </div>
           <p>Hasła w planerze są skrócone. Pełne wymagania znajdziesz w podstawie programowej.</p>
           <div className="flex flex-wrap gap-x-4">
             <a className="plain text-xs" href={ckeGuide} target="_blank" rel="noreferrer">
@@ -164,7 +182,7 @@ function Requirements() {
         ))}
       </div>
       <div className="grid gap-2">
-        {rows.map(({ title, number, all, visible, lessons, mastered }) => {
+        {rows.map(({ title, number, icon, label, all, visible, lessons, mastered }) => {
           const expanded = search ? opened !== -number : opened === number;
           return (
             <section data-guide="module" key={number} className="rounded-2xl bg-card border">
@@ -176,10 +194,10 @@ function Requirements() {
                 }}
                 className="flex w-full items-center gap-2.5 p-3 text-left"
               >
-                <ModuleIcon number={number} />
+                <ModuleIcon number={icon} />
                 <span className="flex-1 text-sm font-semibold">
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                    Moduł {number} {mastered === all.length && <Check size={14} />}
+                    {label} {mastered === all.length && <Check size={14} />}
                   </span>
                   {title}
                   <span className="mt-1.5 block rounded-full h-1 bg-secondary overflow-hidden">
@@ -202,7 +220,8 @@ function Requirements() {
                       summaryClass="text-xs font-semibold py-3"
                       label={
                         <>
-                          Lekcje z modułu {number} ({lessons.length})
+                          {custom ? "Lekcje powiązane z wymaganiami" : "Lekcje z modułu " + number}{" "}
+                          ({lessons.length})
                         </>
                       }
                     >
@@ -221,8 +240,8 @@ function Requirements() {
                   )}
                   {visible.map((s) => {
                     const id = s.items[0]!.id;
-                    const topic = Number(id.split("-")[1]);
-                    const filmCount = filmsFor(topic).length;
+                    const topic = s.num;
+                    const filmCount = filmsForTopics(s.ids).length;
                     const show =
                       selected === id || (!!search && visible.length === 1 && selected === null);
                     const n = s.items.filter((g) => done[g.id]).length;
@@ -256,14 +275,17 @@ function Requirements() {
                                 Filmy ({filmCount})
                               </Link>
                             )}
-                            <a
-                              className="plain text-xs"
-                              href={curriculum + "#page=" + s.curriculumPage}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              Podstawa · s. {s.curriculumPage} <ExternalLink size={13} />
-                            </a>
+                            {s.pages.map((page) => (
+                              <a
+                                key={page}
+                                className="plain text-xs"
+                                href={curriculum + "#page=" + page}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                Podstawa · s. {page} <ExternalLink size={13} />
+                              </a>
+                            ))}
                           </div>
                           {s.matches.map((g) => (
                             <label

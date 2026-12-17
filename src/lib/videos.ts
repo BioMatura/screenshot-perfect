@@ -1170,3 +1170,14 @@ export function filmsFor(section: number, list: Film[] = videos) {
     .filter((v) => v.topics.includes(section))
     .sort((a, b) => filmRank(a, section) - filmRank(b, section));
 }
+
+export function filmsForTopics(ids: number[], list: Film[] = videos) {
+  const seen = new Set<string>();
+  return ids
+    .flatMap((id) => filmsFor(id, list))
+    .filter((film) => {
+      if (seen.has(film.id)) return false;
+      seen.add(film.id);
+      return true;
+    });
+}

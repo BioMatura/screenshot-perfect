@@ -1,3 +1,5 @@
+import { blocks, studyPlan } from "@/lib/studyPlan";
+import { filmsForTopics, videos } from "@/lib/videos";
 import { sections, checklist } from "@/lib/checklist";
 import { describe, expect, it } from "vitest";
 import { modules } from "@/lib/plan";
@@ -27,4 +29,43 @@ it("zachowuje identyfikatory zaznaczeń we wszystkich działach", () => {
   sections.forEach((s, i) =>
     s.items.forEach((item, j) => expect(item.id).toBe(`bp-${i + 1}-${j + 1}`)),
   );
+});
+
+describe("Dwa układy planu", () => {
+  const settings = emptyData().settings;
+  it("domyślnie zachowuje moduły i kolejność BIOPoli", () => {
+    const plan = studyPlan(settings);
+    expect(plan.map((b) => b.title)).toEqual(modules);
+    expect(plan.flatMap((b) => b.topics.map((t) => t.title))).toEqual(sections.map((s) => s.title));
+  });
+  it("pokazuje każdy punkt jeden raz i łączy filmy bez powtórzeń", () => {
+    const plan = studyPlan({ ...settings, studyMode: "biolca" });
+    const topics = plan.flatMap((b) => b.topics);
+    expect(topics.flatMap((t) => t.items.map((i) => i.id)).sort()).toEqual(
+      checklist.map((i) => i.id).sort(),
+    );
+    expect(topics.find((t) => t.title === "Genetyka molekularna")?.ids).toEqual([29, 30, 31]);
+    for (const t of topics) {
+      const ids = filmsForTopics(t.ids).map((v) => v.id);
+      expect(ids.sort()).toEqual(
+        videos
+          .filter((v) => v.topics.some((id) => t.ids.includes(id)))
+          .map((v) => v.id)
+          .sort(),
+      );
+    }
+  });
+  it("przywraca własną kolejność i odrzuca zduplikowane bloki w kopii", () => {
+    const order = blocks.map((b) => b.number).reverse();
+    const data = {
+      ...emptyData(),
+      settings: { ...settings, studyMode: "biolca" as const, blockOrder: order },
+    };
+    const read = () =>
+      parseBackup(JSON.stringify({ kind: "biomatura-backup", schemaVersion: 1, data }));
+    expect(read()).toEqual({ ok: true, data });
+    expect(studyPlan(data.settings).map((b) => b.number)).toEqual(order);
+    order[0] = order[1]!;
+    expect(read().ok).toBe(false);
+  });
 });

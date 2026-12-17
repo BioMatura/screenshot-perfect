@@ -1,3 +1,5 @@
+import { studyPlan } from "@/lib/studyPlan";
+import { PlanPicker } from "@/components/PlanPicker";
 import { Reveal } from "@/components/Reveal";
 import { LessonAssistant } from "@/components/LessonAssistant";
 import { Emoji } from "@/components/Emoji";
@@ -9,9 +11,9 @@ import { StudyNav, ModuleIcon } from "@/components/study-nav";
 import { useViewState } from "@/lib/view-state";
 import { useAppData, saveVideoNote, getData } from "@/lib/store";
 import { pageHead } from "@/lib/head";
-import { modules } from "@/lib/plan";
+
 import { sections } from "@/lib/checklist";
-import { channel, filmAuthor, filmsFor, videos, watchUrl, type Film } from "@/lib/videos";
+import { channel, filmAuthor, filmsForTopics, videos, watchUrl, type Film } from "@/lib/videos";
 
 export const Route = createFileRoute("/filmy")({
   component: Library,
@@ -28,10 +30,6 @@ function Library() {
 function norm(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
 }
-const topics = sections.map((s, i) => ({ num: i + 1, title: s.title, module: s.module }));
-topics.push({ num: 0, title: "Arkusze maturalne", module: 8 });
-const groups = [...modules, "Całe arkusze"];
-
 function Notes({ film }: { film: Film }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [message, setMessage] = useState("");
@@ -108,10 +106,24 @@ function formatOffset(seconds: number) {
 
 function Films({ initial }: { initial: number | undefined }) {
   const { data } = useAppData();
+  const plan = studyPlan(data.settings);
+  const groups = [
+    ...plan,
+    {
+      number: 8,
+      icon: 8,
+      label: "",
+      title: "Całe arkusze",
+      topics: [{ num: 0, ids: [0], title: "Arkusze maturalne" }],
+    },
+  ];
+  const current = initial
+    ? plan.flatMap((g) => g.topics).find((t) => t.ids.includes(initial))
+    : undefined;
   const [query, search] = useViewState("query", "");
   const [filter, setFilter] = useViewState("filter", "Wszystkie");
   const [note, setNote] = useViewState("note", "");
-  const [open, setOpen] = useViewState("open", initial ? sections[initial - 1]?.module : undefined);
+  const [open, setOpen] = useViewState("open", undefined as number | undefined);
   const [expanded, setExpanded] = useViewState<number[]>("extras", []);
   const q = norm(query.trim());
   const matches = videos.filter(
@@ -122,7 +134,6 @@ function Films({ initial }: { initial: number | undefined }) {
           : filter === "Lekcje"
             ? v.kind === "Lekcja"
             : filter === v.kind)) &&
-      (!initial || v.topics.includes(initial)) &&
       (!q ||
         norm(
           [
@@ -172,12 +183,12 @@ function Films({ initial }: { initial: number | undefined }) {
     );
   }
   const rows = groups
-    .map((title, i) => {
+    .map(({ title, number, icon, label, topics }) => {
       const used = new Set<string>();
       const parts = topics
-        .filter((t) => t.module === i + 1 && (!initial || t.num === initial))
+        .filter((t) => !initial || t.ids.includes(initial))
         .map((t) => {
-          const films = filmsFor(t.num, matches).filter((v) => !used.has(v.id));
+          const films = filmsForTopics(t.ids, matches).filter((v) => !used.has(v.id));
           const lessons = films.filter((v) => v.kind === "Lekcja");
           const extras = films.filter((v) => v.kind !== "Lekcja");
           const fold = !q && filter === "Wszystkie" && lessons.length > 0 && extras.length > 0;
@@ -185,7 +196,7 @@ function Films({ initial }: { initial: number | undefined }) {
           return { ...t, films, lessons, extras, fold };
         })
         .filter((t) => t.films.length);
-      return { num: i + 1, title, parts, count: used.size };
+      return { num: number, icon, label, title, parts, count: used.size };
     })
     .filter((r) => r.count);
   return (
@@ -193,18 +204,16 @@ function Films({ initial }: { initial: number | undefined }) {
       <StudyNav />
       <div>
         <h1 className="text-xl">
-          <Emoji>🎬</Emoji> {initial ? sections[initial - 1]?.title : "Filmy i notatki"}
+          <Emoji>🎬</Emoji> {current?.title ?? "Filmy i notatki"}
         </h1>
         <div className="flex items-center justify-between gap-1 text-xs">
           {initial ? (
             <Link to="/filmy" search={{}} className="plain text-xs gap-1">
               <LayoutGrid size={14} />
-              Wszystkie moduły
+              Wszystkie filmy
             </Link>
           ) : (
-            <span className="text-muted-foreground">
-              Filmy: {videos.length} · Moduły: {modules.length}
-            </span>
+            <PlanPicker />
           )}
           <a href={channel} target="_blank" rel="noreferrer" className="plain text-xs gap-1">
             @aniodbiologii <ExternalLink size={13} />
@@ -255,10 +264,10 @@ function Films({ initial }: { initial: number | undefined }) {
                 aria-expanded={show}
                 onClick={() => setOpen(show ? undefined : r.num)}
               >
-                <ModuleIcon number={r.num} />
+                <ModuleIcon number={r.icon} />
                 <span className="flex-1">
-                  {r.num <= modules.length && (
-                    <span className="block text-xs text-muted-foreground">Moduł {r.num}</span>
+                  {r.label && (
+                    <span className="block text-xs text-muted-foreground">{r.label}</span>
                   )}
                   {r.title}
                 </span>
@@ -271,12 +280,14 @@ function Films({ initial }: { initial: number | undefined }) {
                 <div key={t.num} className="px-3">
                   <h2 className="rounded-xl bg-secondary text-sm px-3 py-2 my-1">
                     {initial
-                      ? "Moduł " + r.num + " · Filmy"
-                      : rows.length === 1 && r.num <= modules.length
-                        ? "Moduł " + r.num + " · " + t.title
+                      ? r.label + " · Filmy"
+                      : rows.length === 1 && r.label
+                        ? r.label + " · " + t.title
                         : t.title}
                   </h2>
-                  {t.lessons.map((v) => renderFilm(v, t.num))}
+                  {t.lessons.map((v) =>
+                    renderFilm(v, t.ids.find((id) => v.topics.includes(id)) ?? t.num),
+                  )}
                   {t.fold && (
                     <button
                       className="flex items-center justify-between w-full gap-2 min-h-11 text-xs text-primary font-semibold"
@@ -302,7 +313,9 @@ function Films({ initial }: { initial: number | undefined }) {
                     </button>
                   )}
                   <Reveal open={!t.fold || expanded.includes(t.num)}>
-                    {t.extras.map((v) => renderFilm(v, t.num))}
+                    {t.extras.map((v) =>
+                      renderFilm(v, t.ids.find((id) => v.topics.includes(id)) ?? t.num),
+                    )}
                   </Reveal>
                 </div>
               ))}

@@ -1,3 +1,4 @@
+import { validOrder } from "./studyPlan";
 import { readHiddenHome, validHiddenHome } from "./homeLayout";
 import { validFocus } from "./focus";
 // Walidacja formatu importu i kopii zapasowej. Komunikaty po polsku, bo czyta je użytkownik.
@@ -401,6 +402,10 @@ export function readData(raw: unknown): BackupResult {
       recent: strings(raw["recent"]),
       studyDays: strings(raw["studyDays"]),
       settings: {
+        ...(s["studyMode"] === "biolca" || s["studyMode"] === "biopola"
+          ? { studyMode: s["studyMode"] }
+          : {}),
+        ...(validOrder(s["blockOrder"]) ? { blockOrder: s["blockOrder"] } : {}),
         ...(hiddenHome ? { hiddenHome } : {}),
         name: typeof s["name"] === "string" ? s["name"] : "",
         examDate:
@@ -440,6 +445,10 @@ export function parseBackup(text: string): BackupResult {
       (!isObj(d["planDone"]) || Object.values(d["planDone"]).some((x) => x !== true))) ||
     (d["focus"] !== undefined && !validFocus(d["focus"])) ||
     !isObj(d["settings"]) ||
+    (d["settings"]["studyMode"] !== undefined &&
+      d["settings"]["studyMode"] !== "biopola" &&
+      d["settings"]["studyMode"] !== "biolca") ||
+    (d["settings"]["blockOrder"] !== undefined && !validOrder(d["settings"]["blockOrder"])) ||
     (d["settings"]["hiddenHome"] !== undefined && !validHiddenHome(d["settings"]["hiddenHome"])) ||
     !date(d["settings"]["examDate"]) ||
     typeof d["settings"]["name"] !== "string" ||

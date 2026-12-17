@@ -76,7 +76,7 @@ const steps: Step[] = [
     target: "module",
     icon: ListChecks,
     title: "Zaplanuj naukę",
-    text: "Rozwiń moduł, potem temat. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
+    text: "Domyślnie masz plan BIOPoli. Dotknij nazwy planu, aby wybrać układ Biolca i zmienić kolejność bloków. Rozwiń moduł, potem temat. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
   },
   {
     page: "/wymagania",

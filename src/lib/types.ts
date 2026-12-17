@@ -109,7 +109,13 @@ export type AppData = {
   completed: Record<string, true>;
   recent: string[];
   studyDays: string[];
-  settings: { name: string; examDate: string; hiddenHome?: import("./homeLayout").HomeItem[] };
+  settings: {
+    studyMode?: "biopola" | "biolca";
+    blockOrder?: number[];
+    name: string;
+    examDate: string;
+    hiddenHome?: import("./homeLayout").HomeItem[];
+  };
 };
 
 export const DEFAULT_EXAM_DATE = "2027-05-10";
