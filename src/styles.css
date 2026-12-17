@@ -565,6 +565,7 @@
 }
 .clock-picture {
   overflow: hidden;
+  --sky-fade: linear-gradient(to bottom, transparent, #0002 7%, #0009 16%, #000e 24%, #000 31%);
 }
 .landscape {
   display: block;
@@ -682,6 +683,9 @@ body:has(.zen.immersive) nav {
     transform: translateX(-50%);
   }
 }
+.immersive.in-session .clock-picture {
+  mask-image: var(--sky-fade);
+}
 @media (height>=720px) {
   .zen.in-session:not(.immersive) .zen-sky {
     display: block;
@@ -693,7 +697,7 @@ body:has(.zen.immersive) nav {
   }
   .zen.in-session:not(.immersive) .clock-picture {
     height: auto;
-    mask-image: none;
+    mask-image: var(--sky-fade);
   }
   .zen.in-session:not(.immersive) .landscape {
     width: 100%;

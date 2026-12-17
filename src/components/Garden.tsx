@@ -174,7 +174,10 @@ const Scene = memo(function Scene({ rain }: { rain: boolean }) {
         <g fill="url(#cloudBank)">
           <path d="M0 0H360V51Q332 61 291 54T229 58Q201 70 161 59T96 55Q63 70 0 57Z" />
           <path d="M0 1H360V37Q330 47 316 39Q291 48 256 38T192 41Q172 47 150 40Q122 51 84 41Q32 58 0 43Z" />
-          <path opacity=".6" d="M0 23Q29 19 52 33T121 39Q170 49 184 70Q145 61 119 67T59 68Q22 75 0 71Z" />
+          <path
+            opacity=".6"
+            d="M0 23Q29 19 52 33T121 39Q170 49 184 70Q145 61 119 67T59 68Q22 75 0 71Z"
+          />
         </g>
       ) : (
         <>
