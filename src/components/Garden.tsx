@@ -47,74 +47,114 @@ const Foliage = memo(function Foliage({ pink, variant }: { pink: boolean; varian
     </>
   );
 });
+const needles = ["#174c40", "#195944", "#20674c", "#257451", "#31845b", "#429560", "#57a864"];
+
+// Each whorl opens at the stem first. Older branches broaden and bend down
+// while the leading shoot keeps gaining height.
+function Spruce({ growth, height, leader }: { growth: number; height: number; leader: number }) {
+  const tip = 0.46 + 0.54 * stage(growth, 0, 1);
+  return (
+    <>
+      {needles.map((color, i) => {
+        const start = 0.015 + i * 0.103;
+        const open = stage(growth, start, 0.23);
+        const settle = stage(growth, start + 0.06, 0.3);
+        const width = height * (1 - 0.115 * i) * (0.63 * open + 0.37 * settle);
+        const depth = height * (1 - 0.075 * i) * (0.32 * open + 0.68 * settle);
+        return (
+          <g
+            key={color}
+            className="growing"
+            style={{
+              transform: `translateY(${-(37 + i * 10) * height}px) scale(${i % 2 ? -width : width},${depth})`,
+            }}
+          >
+            <path
+              fill={color}
+              d="M0 -12Q-6 -1 -17 3L-13 4Q-25 12 -35 11L-30 14Q-38 19 -45 17Q-40 24 -26 20L-30 24Q-17 24 -10 19L-13 23Q-6 22 0 18Q9 25 19 23L15 19Q28 25 37 22L33 19Q41 21 45 16Q35 18 27 11L32 11Q18 7 11 1L15 2Q5 -4 0 -12Z"
+            />
+            <path
+              fill="#092f31"
+              opacity=".32"
+              d="M0 -4Q9 10 24 13L20 14Q31 20 41 18L33 19L37 22Q28 25 15 19L19 23Q9 25 0 18L-6 20Q1 13 0 -4Z"
+            />
+            <path
+              fill="#b9e583"
+              opacity=".55"
+              d="M0 -10Q-8 3 -23 9L-17 9L-33 16Q-19 15 -9 8L-13 14Q-4 10 0 3L7 9Z"
+            />
+          </g>
+        );
+      })}
+      <g className="growing" style={{ transform: `translateY(${-leader}px) scale(${tip})` }}>
+        <path
+          fill="#438e56"
+          d="M0 -17Q-2 -6 -9 0L-5 -1L-14 8Q-6 7 0 4Q6 8 13 7L5 -1L8 0Q2 -6 0 -17Z"
+        />
+        <path fill="#a0d96d" d="M0 -17Q-2 -6 -9 0L-3 -3L-6 3L0 -1Z" />
+      </g>
+    </>
+  );
+}
 function Tree({ plant, growth = 1 }: { plant: number; growth?: number }) {
   const pink = plant === 2;
   const height = 0.13 + 0.47 * Math.sqrt(growth) + 0.4 * stage(growth, 0.05, 0.94);
+  const leader = (44 + growth * 54) * height;
   const starter = 1 - stage(growth, 0.18, 0.27);
   return (
     <g>
       <ellipse cy={1} rx={10 + growth * 20} ry={3.5} fill="#16392f" opacity=".27" />
-      <g className="growing" style={{ transform: `scale(${0.36 + 0.64 * growth},${height})` }}>
-        <path d="M-7 1 Q-2 -4 -3 -20 L-1 -88 L2 -57 L3 -18 Q3 -3 8 1Z" fill="#604333" />
-        <path d="M-4 0 Q0 -11 -1 -43 L1 -23 L1 0Z" fill="#aa7149" />
-      </g>
       <g
         className="growing"
         style={{
-          transform: `translateY(${-83 * height}px) scale(${starter * (0.65 + 0.35 * stage(growth, 0, 0.14))})`,
+          transform: `scale(${0.36 + 0.64 * growth},${plant === 1 ? leader / 88 : height})`,
         }}
       >
-        <path d="M0 0 Q-16 4 -19 -12 Q-1 -13 0 0" fill="#44884c" />
-        <path d="M0 0 Q-1 -16 17 -18 Q17 -2 0 0" fill="#8abe53" />
+        <path d="M-7 1 Q-2 -4 -3 -20 L-1 -88 L2 -57 L3 -18 Q3 -3 8 1Z" fill="#604333" />
+        <path d="M-4 0 Q0 -11 -1 -43 L1 -23 L1 0Z" fill="#aa7149" />
       </g>
-      {plant === 1
-        ? Array.from({ length: 6 }, (_, i) => {
-            const s = stage(growth, 0.045 + i * 0.106, 0.425);
-            return (
+      {plant !== 1 && (
+        <g
+          className="growing"
+          style={{
+            transform: `translateY(${-83 * height}px) scale(${starter * (0.65 + 0.35 * stage(growth, 0, 0.14))})`,
+          }}
+        >
+          <path d="M0 0 Q-16 4 -19 -12 Q-1 -13 0 0" fill="#44884c" />
+          <path d="M0 0 Q-1 -16 17 -18 Q17 -2 0 0" fill="#8abe53" />
+        </g>
+      )}
+      {plant === 1 ? (
+        <Spruce growth={growth} height={height} leader={leader} />
+      ) : (
+        branches.map(([x, y, r], i) => {
+          const s = stage(growth, 0.025 + i * 0.067, 0.37);
+          const canopy = stage(growth, 0.085 + i * 0.064, 0.403);
+          return (
+            <g
+              key={i}
+              className="growing"
+              style={{ transform: `translateY(${(y + 22) * height}px) scale(${s})` }}
+            >
+              <path d={`M0 2Q${x * 0.68} -4 ${x} -23 Q${x * 0.6} -9 0 -2Z`} fill="#624632" />
+              <path
+                d={`M${x * 0.56} -10 q${x * -0.1} -5 ${x * 0.02} -12`}
+                fill="none"
+                stroke="#624632"
+                strokeWidth="1.25"
+              />
               <g
-                key={i}
                 className="growing"
                 style={{
-                  transform: `translateY(${(-19 - i * 12) * height}px) scale(${s * (1 - i * 0.11)})`,
+                  transform: `translate(${x}px,-22px) scale(${(canopy * r) / 18}) rotate(${(1 - canopy) * (i % 2 ? 18 : -18)}deg)`,
                 }}
               >
-                <path
-                  d="M0 -54Q-12 -21 -40 0L-25 -3L-32 4L-15 1L-19 6L0 3L22 7L16 1L37 4L31 -2L43 0Q15 -20 0 -54"
-                  fill={["#174a3a", "#1b5844", "#22674b", "#2c7952", "#438f62", "#62af6f"][i]}
-                />
-                <path
-                  d="M0 -54Q-13 -21 -40 0L-14 -14L-19 -5L-2 -16L7 -9Z"
-                  fill="#cfe785"
-                  opacity=".4"
-                />
+                <Foliage pink={pink} variant={i % 2} />
               </g>
-            );
-          })
-        : branches.map(([x, y, r], i) => {
-            const s = stage(growth, 0.025 + i * 0.061, 0.29);
-            const canopy = stage(growth, 0.09 + i * 0.065, 0.39);
-            return (
-              <g
-                key={i}
-                className="growing"
-                style={{ transform: `translateY(${(y + 22) * height}px) scale(${s})` }}
-              >
-                <path d={`M0 2Q${x * 0.68} -4 ${x} -23 Q${x * 0.6} -9 0 -2Z`} fill="#624632" />
-                <path
-                  d={`M${x * 0.56} -10 q${x * -0.1} -5 ${x * 0.02} -12`}
-                  fill="none"
-                  stroke="#624632"
-                  strokeWidth="1.25"
-                />
-                <g
-                  className="growing"
-                  style={{ transform: `translate(${x}px,-22px) scale(${(canopy * r) / 18})` }}
-                >
-                  <Foliage pink={pink} variant={i % 2} />
-                </g>
-              </g>
-            );
-          })}
+            </g>
+          );
+        })
+      )}
     </g>
   );
 }
@@ -136,7 +176,8 @@ function showers(count: number, length: number, seed: number) {
   }
   return d;
 }
-const fineRain = showers(66, 6, 124),
+const drizzle = showers(9, 5, 124),
+  fineRain = showers(57, 6, 421),
   nearRain = showers(28, 12, 571);
 const flowers = Array.from({ length: 46 }, (_, i) => (
   <g
@@ -214,13 +255,10 @@ const Scene = memo(function Scene() {
       <rect width="360" height="174" fill="var(--zen-tint)" />
       <g className="wet-weather">
         <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="url(#rainMist)" />
-        <path
-          className="shower distant"
-          d={fineRain}
-          stroke="#d7f0ff"
-          opacity=".46"
-          strokeWidth=".72"
-        />
+        <g className="shower distant" stroke="#d7f0ff" opacity=".46" strokeWidth=".72">
+          <path className="wet-weather drizzle" d={drizzle} />
+          <path className="wet-weather steady-rain" d={fineRain} />
+        </g>
       </g>
     </>
   );
@@ -250,6 +288,8 @@ export const Landscape = memo(function Landscape({
       </g>
       <g className="wet-weather rainfall" stroke="#e1f6ff" fill="none" strokeLinecap="round">
         <path className="shower" d={nearRain} strokeWidth=".94" opacity=".52" />
+      </g>
+      <g className="wet-weather puddles" stroke="#e1f6ff" fill="none">
         <path
           fill="#b7d9e3"
           stroke="none"

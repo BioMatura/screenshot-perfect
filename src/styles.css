@@ -1486,11 +1486,21 @@ body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
   .fair-weather {
     transition: opacity 850ms ease-in-out, visibility 850ms;
   }
-  .rainfall {
-    transition-duration: 580ms;
+  .zen[data-weather="rain"] .drizzle {
+    transition-duration: 1100ms;
+    transition-delay: 450ms;
+  }
+  .zen[data-weather="rain"] .steady-rain {
+    transition-duration: 2100ms;
+    transition-delay: 1200ms;
   }
   .zen[data-weather="rain"] .rainfall {
-    transition-delay: 160ms;
+    transition-duration: 2200ms;
+    transition-delay: 2050ms;
+  }
+  .zen[data-weather="rain"] .puddles {
+    transition-duration: 1500ms;
+    transition-delay: 2800ms;
   }
 }
 
