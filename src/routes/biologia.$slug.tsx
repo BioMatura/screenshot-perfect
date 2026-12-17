@@ -57,12 +57,12 @@ function TopicPage() {
         }}
       >
         <TopicSheet topic={t} interactive>
-          <label className="flex gap-3 items-center p-4 rounded-2xl bg-secondary font-semibold text-sm cursor-pointer">
+          <label className="flex gap-3 items-center p-3.5 rounded-2xl border bg-card has-checked:bg-complete/10 has-checked:border-complete/50 has-checked:text-complete font-semibold text-sm cursor-pointer">
             <input
               type="checkbox"
               checked={!!data.planDone?.[id]}
               onChange={() => togglePlan(id)}
-              className="accent-primary size-5"
+              className="accent-complete size-5"
             />
             Temat przerobiony
           </label>

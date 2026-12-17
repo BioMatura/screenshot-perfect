@@ -47,6 +47,11 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-sans);
   --shadow-soft: 0 8px 24px -14px oklch(0.328 0.046 156.2 / 0.35);
+  --color-question: var(--question);
+  --color-film: var(--film);
+  --color-note: var(--note);
+  --color-review: var(--review);
+  --color-complete: var(--complete);
   --color-warning: var(--warning);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -1524,4 +1529,30 @@ body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
       }
     }
   }
+}
+
+
+.topic-sheet {
+  --question: oklch(0.45 0.145 295);
+  --film: oklch(0.48 0.16 24);
+  --note: oklch(0.44 0.13 251);
+  --review: oklch(0.45 0.09 71);
+  --complete: oklch(0.43 0.09 150);
+  --card: oklch(1 0 0);
+  --border: oklch(0.87 0.01 150);
+}
+.dark .topic-sheet {
+  --question: oklch(0.83 0.095 295);
+  --film: oklch(0.78 0.12 24);
+  --note: oklch(0.81 0.093 245);
+  --review: oklch(0.81 0.087 78);
+  --complete: oklch(0.82 0.105 150);
+  --card: oklch(0.248 0.006 190);
+  --border: oklch(0.37 0.01 165);
+}
+.topic-question {
+  background: color-mix(in oklch, var(--question) 10%, var(--card));
+}
+.topic-question summary::-webkit-details-marker {
+  display: none;
 }
