@@ -1,5 +1,6 @@
 // Jedyna wbudowana treść biologiczna: lekcja demonstracyjna. Ten sam obiekt jest przykładowym
 // plikiem JSON do pobrania, więc przykład zawsze zgadza się z zaimplementowanym formatem.
+import { ckeGuide, curriculum, planCredit } from "./plan";
 import { SCHEMA_VERSION, type ImportFile } from "./types";
 
 export const DEMO_FILE: ImportFile = {
@@ -257,10 +258,13 @@ export const FORMAT_DOC = [
   "# Biolca – format importu lekcji (schemaVersion 1)",
   "",
   "Ten dokument opisuje plik JSON, który można zaimportować do aplikacji Biolca.",
-  "Dołącz go do materiału z kursu BIOPola w wybranym czacie i poproś o przygotowanie lekcji dokładnie w tym formacie.",
+  "Dołącz go do własnych notatek w wybranym czacie i poproś o przygotowanie lekcji dokładnie w tym formacie.",
   "",
   "## Zasady ogólne",
-  "- Użyj wymagań z https://kurs.biopola.pl/storage/wymagania-cke.pdf zgodnie z dostarczonym materiałem. Nie kopiuj oznaczenia demo. Nie używaj :: ani nazw właściwości Object.prototype w identyfikatorach.",
+  planCredit,
+  `Podstawa programowa biologii rozszerzonej: ${curriculum}#page=248`,
+  `Informator CKE: ${ckeGuide}`,
+  "- Korzystaj z własnych notatek i oficjalnych wymagań. Nie kopiuj oznaczenia demo. Nie używaj :: ani nazw właściwości Object.prototype w identyfikatorach.",
   "",
   '- Plik to jeden obiekt JSON: `{ "schemaVersion": 1, "lessons": [ ... ] }`.',
   "- `lessons` może zawierać jedną albo wiele lekcji.",

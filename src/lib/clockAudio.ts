@@ -1,4 +1,4 @@
-import recording from "@/assets/wall-clock.wav?inline";
+const hz = 24000;
 
 let audio: AudioContext | undefined;
 let player: HTMLAudioElement | undefined;
@@ -8,42 +8,25 @@ let cachedSound: "rain" | "clock" | undefined;
 let volumeNode: GainNode | undefined;
 let preview = false;
 let rainData: Float32Array | undefined;
-const header = Uint8Array.from(atob(recording.slice(recording.indexOf(",") + 1)), (c) =>
-  c.charCodeAt(0),
-);
-
 const previewMs = { clock: 1250, rain: 4100 } as const;
 
-// Lower the pitch of one recorded tap and soften its attack. Repeat the
-// identical sample at one-second intervals, independent of UI timers.
-function clock() {
-  const wav = new DataView(header.buffer);
-  const hz = wav.getUint32(24, true);
-  const frames = wav.getUint32(40, true) / 4;
+// Integer frequencies keep the tone continuous across each one-second pulse.
+// A quiet floor keeps the sound audible between peaks without hard attacks.
+function pulse() {
   const data = new Float32Array(8 * hz);
-  const speed = 0.8;
-  const length = Math.floor((frames - 1) / speed);
-  const blend = 1 - Math.exp((-2 * Math.PI * 1450) / hz);
-  let warm = 0;
-  for (let i = 0; i < length; i++) {
-    const pos = i * speed;
-    const index = Math.floor(pos);
-    const a = wav.getInt16(44 + 2 * index, true);
-    const b = wav.getInt16(46 + 2 * index, true);
-    const sample = (a + (b - a) * (pos - index)) / 32768;
-    warm += blend * (sample - warm);
-    const fade = Math.min(1, i / (hz * 0.005), (length - 1 - i) / (hz * 0.025));
-    data[i] = 0.78 * Math.tanh(6 * warm) * fade;
+  for (let i = 0; i < hz; i++) {
+    const phase = (2 * Math.PI * i) / hz;
+    const swell = (0.5 + 0.5 * Math.cos(phase - Math.PI / 4)) ** 4;
+    const tone =
+      Math.sin(220 * phase) + 0.24 * Math.sin(440 * phase) + 0.07 * Math.sin(660 * phase);
+    data[i] = (0.016 + 0.055 * swell) * tone;
   }
-  for (let offset = hz; offset < data.length; offset += hz) {
-    data.copyWithin(offset, 0, length);
-  }
+  for (let offset = hz; offset < data.length; offset += hz) data.copyWithin(offset, 0, hz);
   return data;
 }
 
 // Build once, then let the audio thread loop the buffer without JS timers.
 function rain() {
-  const hz = 24000;
   const data = new Float32Array(hz * 18);
   let soft = 0,
     low = 0,
@@ -70,13 +53,23 @@ function rain() {
   return data;
 }
 
-// Both sources are mono 24 kHz. Reuse the bundled PCM header for offline playback.
+// Both sources are mono 24 kHz. Write the PCM header for offline playback.
 function wavUrl(samples: Float32Array) {
   const size = samples.length * 2;
   const bytes = new Uint8Array(44 + size);
-  bytes.set(header.subarray(0, 44));
+  const ascii = new TextEncoder();
+  bytes.set(ascii.encode("RIFF"));
+  bytes.set(ascii.encode("WAVEfmt "), 8);
+  bytes.set(ascii.encode("data"), 36);
   const wav = new DataView(bytes.buffer);
   wav.setUint32(4, size + 36, true);
+  wav.setUint32(16, 16, true);
+  wav.setUint16(20, 1, true);
+  wav.setUint16(22, 1, true);
+  wav.setUint32(24, hz, true);
+  wav.setUint32(28, hz * 2, true);
+  wav.setUint16(32, 2, true);
+  wav.setUint16(34, 16, true);
   wav.setUint32(40, size, true);
   for (let i = 0; i < samples.length; i++) {
     wav.setInt16(44 + 2 * i, Math.round(32767 * Math.max(-1, Math.min(1, samples[i]!))), true);
@@ -161,7 +154,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
       }
     }
     if (cachedSound !== sound || player.error) {
-      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : clock());
+      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : pulse());
       cachedSound = sound;
     } else player.currentTime = 0;
     preview = end === undefined;

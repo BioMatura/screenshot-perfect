@@ -144,7 +144,7 @@ function Session({ id, mode }: { id: string; mode: string }) {
         )}
         <div className="hint">
           {e.lesson.topic}
-          {req && <Disclosure label={<>Wymaganie BIOPoli</>}>{req.text}</Disclosure>}
+          {req && <Disclosure label={<>Wymaganie z lekcji</>}>{req.text}</Disclosure>}
         </div>
         {exercise(e, done)}
         {results.length > index && (

@@ -6,7 +6,7 @@ import { PlayCircle } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown, ExternalLink, BookOpen, Check, Bookmark, ArrowRight } from "lucide-react";
-import { modules, source } from "@/lib/plan";
+import { modules, ckeGuide, curriculum, planCredit } from "@/lib/plan";
 import { sections } from "@/lib/checklist";
 import { useAppData, togglePlan } from "@/lib/store";
 import { pageHead } from "@/lib/head";
@@ -101,11 +101,22 @@ function Requirements() {
           </b>
         </div>
         <ProgressBar value={count} max={items.length} label="Zaznaczone punkty" />
-        <div className="row justify-between text-xs">
-          Skrócone hasła{" "}
-          <a className="plain text-xs" href={source} target="_blank" rel="noreferrer">
-            PDF BIOPoli <ExternalLink size={15} />
-          </a>
+        <div className="text-xs text-muted-foreground space-y-1">
+          <p>{planCredit}</p>
+          <p>Hasła w planerze są skrócone. Pełne wymagania znajdziesz w podstawie programowej.</p>
+          <div className="flex flex-wrap gap-x-4">
+            <a className="plain text-xs" href={ckeGuide} target="_blank" rel="noreferrer">
+              Informator CKE <ExternalLink size={14} />
+            </a>
+            <a
+              className="plain text-xs"
+              href={curriculum + "#page=248"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Podstawa programowa <ExternalLink size={14} />
+            </a>
+          </div>
         </div>
         {last && (
           <button
@@ -245,18 +256,14 @@ function Requirements() {
                                 Filmy ({filmCount})
                               </Link>
                             )}
-                            {[...new Set(s.items.map((g) => g.page))].map((page) => (
-                              <a
-                                key={page}
-                                className="plain text-xs"
-                                href={source + "#page=" + page}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                PDF · s. {page}
-                                <ExternalLink size={13} />
-                              </a>
-                            ))}
+                            <a
+                              className="plain text-xs"
+                              href={curriculum + "#page=" + s.curriculumPage}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Podstawa · s. {s.curriculumPage} <ExternalLink size={13} />
+                            </a>
                           </div>
                           {s.matches.map((g) => (
                             <label

@@ -6,7 +6,7 @@ import { useSwipe } from "@/hooks/useSwipe";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
-  Clock3,
+  AudioLines,
   CloudRain,
   VolumeX,
   BellOff,
@@ -242,7 +242,7 @@ function FocusPage() {
               [
                 ["off", "Cisza", VolumeX],
                 ["rain", "Deszcz", CloudRain],
-                ["clock", "Tykanie", Clock3],
+                ["clock", "Puls", AudioLines],
               ] as const
             ).map(([id, label, Icon]) => (
               <button

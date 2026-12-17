@@ -175,8 +175,8 @@ function Import() {
           <Emoji>📄</Emoji> Format JSON · wersja 1
         </h2>
         <p className="hint mt-2">
-          Dołącz oba pliki do materiałów BIOPoli w wybranym czacie. Dla nowego tematu użyj nowego ID
-          i pomiń pole demo.
+          Dołącz oba pliki i własne notatki w wybranym czacie. Dla nowego tematu użyj nowego ID i
+          pomiń pole demo.
         </p>
         <button className="plain" onClick={() => save(SAMPLE_JSON, "Biolca_przyklad_importu.json")}>
           <Download size={17} />

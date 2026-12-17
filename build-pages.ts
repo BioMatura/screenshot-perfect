@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { origin, pages, publicPaths, type Page } from "./src/lib/head";
-import { modules } from "./src/lib/plan";
+import { modules, ckeGuide, curriculum, planCredit } from "./src/lib/plan";
 import { sections } from "./src/lib/checklist";
 import { filmAuthor, videos, watchUrl } from "./src/lib/videos";
 
@@ -14,12 +14,15 @@ const escape = (s: string) =>
 // Only public catalogue data. Never render a user's lessons or progress into the shell.
 function content(path: Page) {
   if (path === "/wymagania")
-    return modules
-      .map(
-        (name, i) =>
-          `<h2>${i + 1}. ${escape(name)}</h2><ul>${sections.map((s, j) => (s.module === i + 1 ? `<li><a href="/filmy?dzial=${j + 1}">${escape(s.title)}</a></li>` : "")).join("")}</ul>`,
-      )
-      .join("");
+    return (
+      `<p>${escape(planCredit)}</p><p><a href="${ckeGuide}">Informator CKE</a> · <a href="${curriculum}#page=248">Podstawa programowa</a></p>` +
+      modules
+        .map(
+          (name, i) =>
+            `<h2>${i + 1}. ${escape(name)}</h2><ul>${sections.map((s, j) => (s.module === i + 1 ? `<li><a href="/filmy?dzial=${j + 1}">${escape(s.title)}</a></li>` : "")).join("")}</ul>`,
+        )
+        .join("")
+    );
   if (path === "/filmy")
     return (
       "<h2>Wybrane lekcje na YouTube</h2><ul>" +
