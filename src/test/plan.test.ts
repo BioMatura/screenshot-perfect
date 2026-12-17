@@ -1,6 +1,6 @@
-import { bookTopics, bookChecks } from "@/lib/textbook";
-import { blocks, studyPlan } from "@/lib/studyPlan";
-import { filmsForTopics, videos } from "@/lib/videos";
+import { bookTopics, bookChecks, textbook } from "@/lib/textbook";
+
+import { filmsForTopics } from "@/lib/videos";
 import { sections, checklist } from "@/lib/checklist";
 import { describe, expect, it } from "vitest";
 import { modules } from "@/lib/plan";
@@ -32,32 +32,10 @@ it("zachowuje identyfikatory zaznaczeń we wszystkich działach", () => {
   );
 });
 
-describe("Dwa układy planu", () => {
+describe("Starsze kopie", () => {
   const settings = emptyData().settings;
-  it("zachowuje moduły i kolejność BIOPoli", () => {
-    const plan = studyPlan({ ...settings, studyMode: "biopola" });
-    expect(plan.map((b) => b.title)).toEqual(modules);
-    expect(plan.flatMap((b) => b.topics.map((t) => t.title))).toEqual(sections.map((s) => s.title));
-  });
-  it("pokazuje każdy punkt jeden raz i łączy filmy bez powtórzeń", () => {
-    const plan = studyPlan({ ...settings, studyMode: "biolca" });
-    const topics = plan.flatMap((b) => b.topics);
-    expect(topics.flatMap((t) => t.items.map((i) => i.id)).sort()).toEqual(
-      checklist.map((i) => i.id).sort(),
-    );
-    expect(topics.find((t) => t.title === "Genetyka molekularna")?.ids).toEqual([29, 30, 31]);
-    for (const t of topics) {
-      const ids = filmsForTopics(t.ids).map((v) => v.id);
-      expect(ids.sort()).toEqual(
-        videos
-          .filter((v) => v.topics.some((id) => t.ids.includes(id)))
-          .map((v) => v.id)
-          .sort(),
-      );
-    }
-  });
   it("przywraca własną kolejność i odrzuca zduplikowane bloki w kopii", () => {
-    const order = blocks.map((b) => b.number).reverse();
+    const order = [18, 17, 16, 15, 14, 13, 12, 11];
     const data = {
       ...emptyData(),
       settings: { ...settings, studyMode: "biolca" as const, blockOrder: order },
@@ -65,7 +43,7 @@ describe("Dwa układy planu", () => {
     const read = () =>
       parseBackup(JSON.stringify({ kind: "biomatura-backup", schemaVersion: 1, data }));
     expect(read()).toEqual({ ok: true, data });
-    expect(studyPlan(data.settings).map((b) => b.number)).toEqual(order);
+
     order[0] = order[1]!;
     expect(read().ok).toBe(false);
   });
@@ -73,7 +51,7 @@ describe("Dwa układy planu", () => {
 
 describe("Podręczniki", () => {
   it("domyślnie pokazuje 27 rozdziałów i 169 kolejnych tematów", () => {
-    expect(studyPlan(emptyData().settings)).toHaveLength(27);
+    expect(textbook).toHaveLength(27);
     expect([1, 2, 3, 4].map((g) => bookTopics.filter((t) => t.grade === g).length)).toEqual([
       24, 51, 54, 40,
     ]);
@@ -102,4 +80,12 @@ describe("Podręczniki", () => {
       ),
     ).toEqual({ ok: true, data });
   });
+});
+it("każdy temat otwiera film, a lekcje Ani mają pierwszeństwo", () => {
+  for (const t of bookTopics) {
+    const films = filmsForTopics(t.ids);
+    expect(films[0]?.kind, t.title).toBe("Lekcja");
+    if (films.some((f) => !f.author && f.kind === "Lekcja"))
+      expect(films[0]?.author, t.title).toBeUndefined();
+  }
 });

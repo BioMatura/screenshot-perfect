@@ -1,4 +1,4 @@
-import { bookChecks, usesBook } from "@/lib/textbook";
+import { bookChecks } from "@/lib/textbook";
 import { useHomeEditor } from "@/components/HomeEditor";
 
 import { Planner } from "@/components/Planner";
@@ -9,7 +9,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { AppearanceDialog } from "@/components/Appearance";
 import { applyAppearance, readAppearance } from "@/lib/appearance";
 import { Emoji } from "@/components/Emoji";
-import { checklist } from "@/lib/checklist";
+
 import { hapticsEnabled, saveHaptics, vibrates, nativeSwitch } from "@/lib/haptics";
 import { useOfflineStatus } from "@/lib/offline";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -134,7 +134,7 @@ function Home() {
     (returnTo.current ?? menuButton.current)?.focus({ preventScroll: true });
   const [menu, setMenu] = useState(false);
   const [appearance, setAppearance] = useState(false);
-  const planItems = usesBook(data.settings) ? bookChecks : checklist;
+  const planItems = bookChecks;
   const { name, examDate, hiddenHome = [] } = data.settings;
   const { show, widget, toolbar, trigger, editing } = useHomeEditor(hiddenHome, tour);
   const statsVisible = show("reviews") || show("completed");
@@ -311,7 +311,7 @@ function Home() {
                 to="/wymagania"
                 className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
               >
-                <Emoji>🎯</Emoji> {usesBook(data.settings) ? "Tematy" : "Wymagania"}
+                <Emoji>🎯</Emoji> Tematy
                 <span className="text-xs tabular-nums">
                   {planItems.filter((g) => data.planDone?.[g.id]).length}/{planItems.length}
                 </span>

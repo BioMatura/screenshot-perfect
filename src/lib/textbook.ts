@@ -1,10 +1,5 @@
 import { bookData } from "./bookData";
 import { sections } from "./checklist";
-import type { AppData } from "./types";
-
-export function usesBook(settings: AppData["settings"]) {
-  return (settings.studyMode ?? "book") === "book";
-}
 const requirements = new Map(
   sections.flatMap((s) =>
     s.items.map((item) => [item.id, { item, page: s.curriculumPage }] as const),

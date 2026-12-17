@@ -1,7 +1,6 @@
 import { GradeTabs } from "@/components/GradeTabs";
-import { byNumber, usesBook } from "@/lib/textbook";
-import { studyPlan } from "@/lib/studyPlan";
-import { PlanPicker } from "@/components/PlanPicker";
+import { byNumber, textbook } from "@/lib/textbook";
+
 import { Reveal } from "@/components/Reveal";
 import { LessonAssistant } from "@/components/LessonAssistant";
 import { Emoji } from "@/components/Emoji";
@@ -109,11 +108,20 @@ function formatOffset(seconds: number) {
 
 function Films({ initial }: { initial: number | undefined }) {
   const { data } = useAppData();
-  const book = initial ? byNumber.has(initial) : usesBook(data.settings);
-  const plan = studyPlan({
-    ...data.settings,
-    studyMode: book ? "book" : data.settings.studyMode === "biolca" ? "biolca" : "biopola",
-  });
+  // Keep old shared links to a specific section working.
+  const legacy = initial && !byNumber.has(initial) ? sections[initial - 1] : undefined;
+  const plan =
+    legacy && initial
+      ? [
+          {
+            number: initial,
+            icon: legacy.module,
+            label: "Biologia",
+            title: legacy.title,
+            topics: [{ num: initial, ids: [initial], title: legacy.title }],
+          },
+        ]
+      : textbook;
   const groups = [
     ...plan,
     {
@@ -170,7 +178,8 @@ function Films({ initial }: { initial: number | undefined }) {
             <span>
               {v.title}
               <span className="block text-xs text-muted-foreground font-medium mt-0.5">
-                {v.kind} · {filmAuthor(v)} · {v.start ? "od " + formatOffset(v.start) : v.duration}
+                {v.kind} · {filmAuthor(v)}
+                {v.start ? " · od " + formatOffset(v.start) : v.duration ? " · " + v.duration : ""}
               </span>
             </span>
           </a>
@@ -195,7 +204,6 @@ function Films({ initial }: { initial: number | undefined }) {
   const rows = groups
     .filter(
       (g) =>
-        !book ||
         initial ||
         q ||
         filter === "Notatki" ||
@@ -209,8 +217,8 @@ function Films({ initial }: { initial: number | undefined }) {
         .map((t) => {
           const films = filmsForTopics(
             t.ids,
-            book && q && norm(label + " " + title + " " + t.title).includes(q) ? filtered : matches,
-          ).filter((v) => !used.has(v.id));
+            q && norm(label + " " + title + " " + t.title).includes(q) ? filtered : matches,
+          );
           const lessons = films.filter((v) => v.kind === "Lekcja");
           const extras = films.filter((v) => v.kind !== "Lekcja");
           const fold = !q && filter === "Wszystkie" && lessons.length > 0 && extras.length > 0;
@@ -235,14 +243,14 @@ function Films({ initial }: { initial: number | undefined }) {
               Wszystkie filmy
             </Link>
           ) : (
-            <PlanPicker />
+            <span>Według podręcznika</span>
           )}
           <a href={channel} target="_blank" rel="noreferrer" className="plain text-xs gap-1">
             @aniodbiologii <ExternalLink size={13} />
           </a>
         </div>
       </div>
-      {book && !initial && (
+      {!initial && (
         <GradeTabs
           onSelect={() => {
             search("");
@@ -278,7 +286,7 @@ function Films({ initial }: { initial: number | undefined }) {
           </button>
         ))}
       </div>
-      {!matches.length && (
+      {!rows.length && (
         <p className="hint">
           {filter === "Notatki" && !query
             ? "Dotknij ikony notesu obok filmu, aby dodać notatkę."

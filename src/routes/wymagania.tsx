@@ -1,7 +1,6 @@
 import { GradeTabs } from "@/components/GradeTabs";
-import { byNumber, bookChecks, usesBook } from "@/lib/textbook";
-import { studyPlan } from "@/lib/studyPlan";
-import { PlanPicker } from "@/components/PlanPicker";
+import { bookChecks, textbook } from "@/lib/textbook";
+
 import { Disclosure, Reveal } from "@/components/Reveal";
 import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
@@ -11,7 +10,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown, ExternalLink, BookOpen, Check, Bookmark, ArrowRight } from "lucide-react";
 import { ckeGuide, curriculum } from "@/lib/plan";
-import { checklist } from "@/lib/checklist";
+
 import { useAppData, updateSettings, togglePlan } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 import { ProgressBar } from "@/components/ui-kit";
@@ -40,54 +39,34 @@ function Requirements() {
   const [bookmark, saveBookmark] = useState(readBookmark);
   const [opened, open] = useViewState<number | null>("opened", null);
   const [selected, select] = useViewState<string | null>("selected", null);
-  const plan = studyPlan(data.settings);
-  const book = usesBook(data.settings);
-  const custom = book || data.settings.studyMode === "biolca";
+  const plan = textbook;
   const lastGroup = plan.find((g) =>
     g.topics.some(
       (s) =>
         s.items.some((item) => item.id === bookmark) ||
-        byNumber.get(s.num)?.related.some((item) => item.id === bookmark),
+        s.related.some((item) => item.id === bookmark),
     ),
   );
   const last = lastGroup?.topics.find(
     (s) =>
       s.items.some((item) => item.id === bookmark) ||
-      byNumber.get(s.num)?.related.some((item) => item.id === bookmark),
+      s.related.some((item) => item.id === bookmark),
   );
   const search = normalize(query.trim());
-  const items = book ? bookChecks : checklist;
+  const items = bookChecks;
   const count = items.filter((g) => done[g.id]).length;
   const rows = plan
-    .filter((g) => !book || search || Math.floor(g.number / 100) === (data.settings.grade ?? 1))
+    .filter((g) => search || Math.floor(g.number / 100) === (data.settings.grade ?? 1))
     .map(({ title, number, icon, label, topics: group }) => {
       const all = group.flatMap((s) => s.items);
-      const requirements = new Set(
-        group.flatMap((s) => byNumber.get(s.num)?.related ?? s.items).map((item) => item.id),
-      );
-      const visible = group
-        .map((s) => ({
-          ...s,
-          matches: s.items.filter(
-            (g) =>
-              (filter === "Wszystkie" || (filter === "Umiem") === !!done[g.id]) &&
-              normalize(
-                label +
-                  " " +
-                  title +
-                  " " +
-                  s.title +
-                  " " +
-                  g.text +
-                  " " +
-                  (byNumber
-                    .get(s.num)
-                    ?.related.map((r) => r.text)
-                    .join(" ") ?? ""),
-              ).includes(search),
+      const requirements = new Set(group.flatMap((s) => s.related).map((item) => item.id));
+      const visible = group.filter(
+        (s) =>
+          (filter === "Wszystkie" || (filter === "Umiem") === !!done[s.items[0]!.id]) &&
+          normalize([label, title, s.title, ...s.related.map((r) => r.text)].join(" ")).includes(
+            search,
           ),
-        }))
-        .filter((s) => s.matches.length);
+      );
       return {
         number,
         icon,
@@ -99,10 +78,8 @@ function Requirements() {
         lessons: data.lessons.filter(
           (l) =>
             !l.demo &&
-            (custom
-              ? (book && String(l.moduleNumber) === byNumber.get(group[0]!.num)?.moduleNumber) ||
-                l.requirements.some((r) => requirements.has(r.id))
-              : Number(l.moduleNumber) === number),
+            (String(l.moduleNumber) === group[0]?.moduleNumber ||
+              l.requirements.some((r) => requirements.has(r.id))),
         ),
       };
     })
@@ -126,7 +103,7 @@ function Requirements() {
     if (!lastGroup || !target) return;
     setFilter("Wszystkie");
     setQuery("");
-    if (book) updateSettings({ grade: Math.floor(lastGroup.number / 100) });
+    updateSettings({ grade: Math.floor(lastGroup.number / 100) });
     open(lastGroup.number);
     select(target);
     requestAnimationFrame(() =>
@@ -139,7 +116,7 @@ function Requirements() {
       <section className="rounded-3xl bg-secondary p-4 space-y-2">
         <div className="row justify-between">
           <h1 className="text-xl">
-            <Emoji>🎯</Emoji> {book ? "Tematy" : "Wymagania"}
+            <Emoji>🎯</Emoji> Tematy z podręcznika
           </h1>
           <b className="text-sm tabular-nums">
             {count} / {items.length}
@@ -147,21 +124,7 @@ function Requirements() {
         </div>
         <ProgressBar value={count} max={items.length} label="Zaznaczone punkty" />
         <div className="text-xs text-muted-foreground space-y-1">
-          <div className="flex items-center justify-between gap-2">
-            <PlanPicker />
-            <span className="text-right">
-              {book
-                ? "Klasy 1–4"
-                : custom
-                  ? "Podział źródłowy @biopola_matura"
-                  : "Podział według @biopola_matura"}
-            </span>
-          </div>
-          <p>
-            {book
-              ? "Odhaczaj tematy z książki. Rozwiń temat, aby zobaczyć powiązane wymagania i filmy."
-              : "Hasła w planerze są skrócone. Pełne wymagania znajdziesz w podstawie programowej."}
-          </p>
+          <p>Odhaczaj tematy z podręcznika. Rozwiń temat, aby zobaczyć wymagania i filmy.</p>
           <div className="flex flex-wrap gap-x-4">
             <a className="plain text-xs" href={ckeGuide} target="_blank" rel="noreferrer">
               Informator CKE <ExternalLink size={14} />
@@ -182,22 +145,20 @@ function Requirements() {
             className="flex items-center w-full text-left text-sm font-semibold gap-2 min-h-11 rounded-xl bg-card px-3 py-2"
           >
             <Bookmark className="shrink-0 text-primary" size={16} />
-            Wróć · {book && "Kl. " + byNumber.get(last.num)?.grade + " · "}
+            Wróć · {"Kl. " + last.grade + " · "}
             {last.title}
             <ArrowRight size={16} className="shrink-0 ml-auto" />
           </button>
         )}
       </section>
-      {book && (
-        <GradeTabs
-          onSelect={() => {
-            setQuery("");
-            open(null);
-            select(null);
-            setFilter("Wszystkie");
-          }}
-        />
-      )}
+      <GradeTabs
+        onSelect={() => {
+          setQuery("");
+          open(null);
+          select(null);
+          setFilter("Wszystkie");
+        }}
+      />
       <div className="relative">
         <Search
           size={17}
@@ -269,12 +230,7 @@ function Requirements() {
                     <Disclosure
                       className="rounded-xl bg-secondary px-3 mb-2"
                       summaryClass="text-xs font-semibold py-3"
-                      label={
-                        <>
-                          {custom ? "Lekcje powiązane z wymaganiami" : "Lekcje z modułu " + number}{" "}
-                          ({lessons.length})
-                        </>
-                      }
+                      label={<>Lekcje powiązane z wymaganiami ({lessons.length})</>}
                     >
                       {lessons.map((l) => (
                         <Link
@@ -292,12 +248,12 @@ function Requirements() {
                   {visible.map((s) => {
                     const id = s.items[0]!.id;
                     const topic = s.num;
-                    const unit = byNumber.get(topic);
-                    const checks = unit?.related ?? s.matches;
+
+                    const checks = s.related;
                     const filmCount = filmsForTopics(s.ids).length;
                     const show =
                       selected === id || (!!search && visible.length === 1 && selected === null);
-                    const n = s.items.filter((g) => done[g.id]).length;
+
                     return (
                       <div
                         key={id}
@@ -305,34 +261,26 @@ function Requirements() {
                         className="border-t scroll-mt-[calc(4rem+env(safe-area-inset-top))]"
                       >
                         <div className="flex items-center">
-                          {unit && (
-                            <label className="min-h-11 w-10 flex items-center shrink-0">
-                              <input
-                                type="checkbox"
-                                className="size-5 accent-primary"
-                                aria-label={"Przerobiono " + s.title}
-                                checked={!!done[id]}
-                                onChange={() => {
-                                  togglePlan(id);
-                                  remember(id);
-                                }}
-                              />
-                            </label>
-                          )}
+                          <label className="min-h-11 w-10 flex items-center shrink-0">
+                            <input
+                              type="checkbox"
+                              className="size-5 accent-primary"
+                              aria-label={"Przerobiono " + s.title}
+                              checked={!!done[id]}
+                              onChange={() => {
+                                togglePlan(id);
+                                remember(id);
+                              }}
+                            />
+                          </label>
                           <button
                             aria-expanded={show}
                             className="flex w-full min-h-12 py-2 gap-2 items-center text-left text-sm font-semibold"
                             onClick={() => choose(show ? "" : id)}
                           >
-                            <span className={unit && done[id] ? "flex-1 text-primary" : "flex-1"}>
+                            <span className={done[id] ? "flex-1 text-primary" : "flex-1"}>
                               {s.title}
                             </span>
-                            {!unit && (
-                              <span className="text-xs text-primary">
-                                {n === s.items.length ? "✓ " : ""}
-                                {n}/{s.items.length}
-                              </span>
-                            )}
                             <ChevronDown size={15} className={show ? "rotate-180" : ""} />
                           </button>
                         </div>
@@ -360,14 +308,13 @@ function Requirements() {
                               </a>
                             ))}
                           </div>
-                          {unit && (
-                            <p className="hint pb-2">
-                              {checks.length
-                                ? "Powiązane wymagania"
-                                : "Brak osobnego wymagania na liście."}
-                              {!filmCount && " Brak przypisanego filmu."}
-                            </p>
-                          )}
+
+                          <p className="hint pb-2">
+                            {checks.length
+                              ? "Powiązane wymagania"
+                              : "Brak osobnego wymagania na liście."}
+                            {!filmCount && " Brak przypisanego filmu."}
+                          </p>
                           {checks.map((g) => (
                             <label
                               key={g.id}
@@ -383,7 +330,7 @@ function Requirements() {
                                 }}
                               />
                               <span className="text-xs mt-0.5 text-muted-foreground tabular-nums">
-                                {(unit?.related ?? s.items).indexOf(g) + 1}.
+                                {checks.indexOf(g) + 1}.
                               </span>
                               <span className="flex-1 text-sm leading-relaxed">{g.text}</span>
                             </label>

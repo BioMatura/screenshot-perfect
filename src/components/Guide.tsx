@@ -76,7 +76,7 @@ const steps: Step[] = [
     target: "module",
     icon: ListChecks,
     title: "Zaplanuj naukę",
-    text: "W podręczniku wybierz klasę, rozdział i temat. Dotknij nazwy planu, aby przełączyć się na BIOPolę lub Biolcę. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
+    text: "W podręczniku wybierz klasę, rozdział i temat. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
   },
   {
     page: "/wymagania",
