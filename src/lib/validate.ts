@@ -409,6 +409,7 @@ export function readData(raw: unknown): BackupResult {
           ? { studyMode: s["studyMode"] }
           : {}),
         ...(validOrder(s["blockOrder"]) ? { blockOrder: s["blockOrder"] } : {}),
+        ...(s["welcomeHome"] === true ? { welcomeHome: true } : {}),
         ...(hiddenHome ? { hiddenHome } : {}),
         name: typeof s["name"] === "string" ? s["name"] : "",
         examDate:

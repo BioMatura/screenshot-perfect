@@ -62,7 +62,7 @@ const steps: Step[] = [
     target: "shortcuts",
     icon: ListChecks,
     title: "Od czego zacząć?",
-    text: "W „Wymaganiach” odhaczysz tematy i wymagania. W „Filmach” znajdziesz nagrania i własne notatki.",
+    text: "W „Tematach” odhaczysz tematy i wymagania. W „Filmach” znajdziesz nagrania i własne notatki.",
   },
   {
     page: "/",
@@ -171,10 +171,10 @@ const steps: Step[] = [
   },
   {
     page: "/",
-    target: "layout",
+    target: "widgets",
     icon: PanelsTopLeft,
     title: "Twój ekran startowy",
-    text: "Dotknij minusa przy widżecie, żeby go ukryć. „Dodaj” przywraca ukryte elementy. Wybierz „Gotowe”, aby zapisać układ.",
+    text: "Po zamknięciu poradnika wybierz „Widżety” przy logo, a potem „Wybierz widżety”. Wolisz szybką zmianę? Na dole wybierz „Edytuj ekran”, użyj minusa lub „Dodaj” i zapisz przez „Gotowe”.",
   },
   {
     page: "/",

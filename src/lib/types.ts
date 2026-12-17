@@ -115,6 +115,7 @@ export type AppData = {
     blockOrder?: number[];
     name: string;
     examDate: string;
+    welcomeHome?: boolean;
     hiddenHome?: import("./homeLayout").HomeItem[];
   };
 };

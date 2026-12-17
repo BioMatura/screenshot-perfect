@@ -82,7 +82,7 @@ export function useHomeEditor(hidden: HomeItem[], tour: boolean) {
     added.current = null;
   }, [draft]);
   function finish(save: boolean) {
-    if (save && draft) updateSettings({ hiddenHome: draft });
+    if (save && draft) updateSettings({ hiddenHome: draft, welcomeHome: false });
     setDraft(null);
     setMessage("");
     window.scrollTo(0, 0);
@@ -205,4 +205,204 @@ export function useHomeEditor(hidden: HomeItem[], tour: boolean) {
     </button>
   );
   return { show, widget, toolbar, trigger, editing };
+}
+
+export function useHomeSetup({
+  hidden,
+  welcome,
+  startGuide,
+  tour,
+}: {
+  hidden: HomeItem[];
+  welcome: boolean;
+  startGuide: () => void;
+  tour: boolean;
+}) {
+  const [page, setPage] = useState<number | null>(null);
+  const [draft, setDraft] = useState<HomeItem[]>([]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
+  const step = page ?? -1;
+  const group = homeGroups[step];
+  const last = step === homeGroups.length - 1;
+  function open(first: number) {
+    setDraft(hidden);
+    setPage(first);
+  }
+  function save(items: HomeItem[]) {
+    updateSettings({ hiddenHome: items, welcomeHome: false });
+    setPage(null);
+  }
+  useLayoutEffect(() => {
+    if (page !== null) {
+      heading.current?.closest('[role="dialog"]')?.scrollTo(0, 0);
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [page]);
+  const button =
+    "flex items-center justify-center gap-2 min-h-11 rounded-2xl text-sm font-semibold px-3";
+  const primary = button + " bg-primary text-primary-foreground";
+  const controls = (
+    <>
+      <button
+        ref={trigger}
+        data-guide="widgets"
+        className="flex items-center gap-1.5 min-h-11 rounded-full bg-secondary text-primary px-3 text-xs font-semibold"
+        aria-haspopup="dialog"
+        onClick={() => open(-1)}
+      >
+        <PanelsTopLeft size={16} /> Widżety
+      </button>
+      <Modal
+        open={page !== null}
+        onClose={() => setPage(null)}
+        focusDialogOnOpen
+        restoreFocus={() => {
+          if (!document.querySelector("dialog.guide[open]"))
+            trigger.current?.focus({ preventScroll: true });
+        }}
+        title={group ? group[0] : "Poznaj Biolcę"}
+        description={
+          group
+            ? "Zaznacz widżety, które chcesz mieć na ekranie startowym."
+            : "Wybierz, od czego chcesz zacząć."
+        }
+      >
+        <div ref={heading} tabIndex={-1} className="outline-none empty:hidden" aria-live="polite">
+          {group ? (
+            <>
+              <div className="flex items-center justify-between text-xs font-semibold text-primary">
+                <span className="sr-only">{group[0]}</span>Krok {step + 1} z {homeGroups.length}
+                <span>
+                  Wybrano {labels.size - draft.length} z {labels.size}
+                </span>
+              </div>
+              <div className="mt-2 flex gap-1" aria-hidden>
+                {homeGroups.map(([name], i) => (
+                  <span
+                    key={name}
+                    className={
+                      "h-1 flex-1 rounded-full " + (i <= step ? "bg-primary" : "bg-secondary")
+                    }
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
+        </div>
+        {group ? (
+          <>
+            <div key={step} className="grid gap-2 widget-step">
+              {group[1].map(([id, title, copy]) => {
+                const Icon = icons[id];
+                const selected = !draft.includes(id);
+                return (
+                  <label
+                    key={id}
+                    className={
+                      "flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-colors " +
+                      (selected ? "border-primary/50 bg-secondary/60" : "bg-background")
+                    }
+                  >
+                    <Icon size={19} className="text-primary shrink-0 mt-0.5" aria-hidden />
+                    <span className="flex-1 text-sm">
+                      <strong>{title}</strong>
+                      <span
+                        id={"widget-copy-" + id}
+                        className="block text-xs leading-relaxed mt-1 text-muted-foreground"
+                      >
+                        {copy}
+                      </span>
+                    </span>
+                    <input
+                      className="size-5 mt-0.5 shrink-0 accent-primary"
+                      type="checkbox"
+                      checked={selected}
+                      aria-label={title}
+                      aria-describedby={"widget-copy-" + id}
+                      onChange={() =>
+                        setDraft((prev) =>
+                          prev.includes(id) ? prev.filter((key) => key !== id) : [...prev, id],
+                        )
+                      }
+                    />
+                  </label>
+                );
+              })}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {draft.length === labels.size
+                ? "Start będzie pusty. Przycisk „Widżety” pozostanie u góry."
+                : "Ukrywanie nie usuwa danych. Układ zmienisz ponownie przez „Widżety” przy logo."}
+            </p>
+            <div className="flex gap-2">
+              <button className={button + " bg-secondary flex-1"} onClick={() => setPage(step - 1)}>
+                Wstecz
+              </button>
+              <button
+                className={primary + " flex-1"}
+                onClick={() => (last ? save(draft) : setPage(step + 1))}
+              >
+                {last ? "Zapisz układ" : "Dalej"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              className="flex gap-3 items-center rounded-2xl p-4 bg-secondary text-left"
+              onClick={() => setPage(0)}
+            >
+              <PanelsTopLeft className="shrink-0 text-primary" />
+              <span>
+                <strong>Wybierz widżety</strong>
+                <span className="block text-sm mt-1">
+                  Poznaj każdy element i zdecyduj, co zostaje na starcie.
+                </span>
+              </span>
+            </button>
+            <button
+              className="flex gap-3 items-center rounded-2xl border p-4 text-left"
+              onClick={() => {
+                setPage(null);
+                startGuide();
+              }}
+            >
+              <Compass className="shrink-0 text-primary" />
+              <span>
+                <strong>Zwiedź aplikację</strong>
+                <span className="block text-sm mt-1">
+                  Zobacz, gdzie są lekcje, skupienie i powtórki.
+                </span>
+              </span>
+            </button>
+            <p className="text-xs text-muted-foreground">
+              Szybkie zmiany zrobisz też przez „Edytuj ekran” na dole strony.
+            </p>
+          </>
+        )}
+        <button className={button + " text-muted-foreground"} onClick={() => setPage(null)}>
+          {group ? "Anuluj zmiany" : "Zamknij"}
+        </button>
+      </Modal>
+    </>
+  );
+
+  const invite = welcome && !tour && (
+    <section className="rounded-3xl bg-secondary p-4">
+      <h2 className="text-lg">Ułóż swój ekran</h2>
+      <p className="text-sm mt-1 leading-relaxed">
+        Na początek widać tylko kilka kart. W czterech krokach wybierzesz, co przyda Ci się w nauce.
+      </p>
+      <div className="flex flex-wrap items-center gap-1 mt-3">
+        <button className={primary} onClick={() => open(0)}>
+          Wybierz widżety
+        </button>
+        <button className={button} onClick={() => save(hidden)}>
+          Pomiń
+        </button>
+      </div>
+    </section>
+  );
+  return { controls, invite, openGuide: () => open(-1) };
 }

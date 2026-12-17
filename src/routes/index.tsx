@@ -1,5 +1,5 @@
 import { bookChecks } from "@/lib/textbook";
-import { useHomeEditor } from "@/components/HomeEditor";
+import { useHomeEditor, useHomeSetup } from "@/components/HomeEditor";
 
 import { Planner } from "@/components/Planner";
 import { Disclosure } from "@/components/Reveal";
@@ -137,6 +137,12 @@ function Home() {
   const planItems = bookChecks;
   const { name, examDate, hiddenHome = [] } = data.settings;
   const { show, widget, toolbar, trigger, editing } = useHomeEditor(hiddenHome, tour);
+  const setup = useHomeSetup({
+    hidden: hiddenHome,
+    welcome: !!data.settings.welcomeHome,
+    startGuide,
+    tour,
+  });
   const statsVisible = show("reviews") || show("completed");
   const today = todayStr(),
     days = daysBetween(today, examDate),
@@ -153,6 +159,7 @@ function Home() {
           <Sprout size={29} className="text-primary" />
           Biolca
         </div>
+        {!editing && setup.controls}
         <Popover open={menu} onOpenChange={setMenu}>
           <PopoverTrigger asChild>
             <button
@@ -220,7 +227,7 @@ function Home() {
               "guide",
               <button
                 data-guide="start"
-                onClick={startGuide}
+                onClick={setup.openGuide}
                 className="flex items-center gap-1.5 min-h-11 px-2.5 rounded-2xl border bg-card text-primary font-semibold text-xs shrink-0"
                 aria-haspopup="dialog"
               >
@@ -230,6 +237,7 @@ function Home() {
             )}
         </div>
       )}
+      {!editing && setup.invite}
       {(show("exam") || statsVisible) && (
         <section className={show("exam") && statsVisible ? "grid grid-cols-2 gap-2.5" : "grid"}>
           {show("exam") &&
@@ -276,7 +284,7 @@ function Home() {
                   <Link to="/powtorki" className="summary-stat bg-secondary">
                     <Emoji>🧠</Emoji>
                     <span>
-                      Na dziś<span className="sr-only"> do powtórki</span>
+                      Powtórki<span className="sr-only"> na dziś</span>
                     </span>
                     <b>{due}</b>
                   </Link>,

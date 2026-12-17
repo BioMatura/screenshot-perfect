@@ -1,34 +1,54 @@
 export const homeGroups = [
   [
-    "Nagłówek",
+    "Codzienna nauka",
     [
-      ["greeting", "Powitanie"],
-      ["guide", "Poradnik"],
+      ["requirements", "Tematy", "Idź po kolei przez podręcznik i odhaczaj opanowane wymagania."],
+      ["videos", "Filmy", "Znajdź nagranie do tematu i zapisz własne notatki."],
+      ["planner", "Plan na dziś", "Rozpisz tydzień i odhaczaj wykonane zadania."],
     ],
   ],
   [
-    "Podsumowanie",
+    "Twoje lekcje",
     [
-      ["exam", "Odliczanie do matury"],
-      ["reviews", "Powtórki na dziś"],
-      ["completed", "Ukończone lekcje"],
+      [
+        "recent",
+        "Ostatnie lekcje",
+        "Wróć do dwóch ostatnio otwartych lekcji. Karta pojawi się po otwarciu lekcji.",
+      ],
+      ["modules", "Moje moduły", "Przeglądaj zaimportowane lekcje według działów."],
+      ["reviews", "Powtórki na dziś", "Sprawdź, ile ćwiczeń czeka na powtórkę, i zacznij ćwiczyć."],
     ],
   ],
   [
-    "Nauka",
+    "Motywacja",
     [
-      ["requirements", "Wymagania"],
-      ["videos", "Filmy"],
-      ["planner", "Plan na dziś"],
-      ["recent", "Ostatnie lekcje"],
-      ["modules", "Moje moduły"],
+      [
+        "exam",
+        "Odliczanie do matury",
+        "Zobacz, ile dni zostało do egzaminu. Dotknij daty, żeby ją zmienić.",
+      ],
+      [
+        "completed",
+        "Ukończone lekcje",
+        "Porównaj liczbę ukończonych lekcji z liczbą dostępnych i przejdź do postępów.",
+      ],
+      ["greeting", "Powitanie", "Zacznij dzień od powitania. Imię możesz wpisać w ustawieniach."],
     ],
   ],
   [
-    "Materiały",
+    "Materiały i pomoc",
     [
-      ["import", "Importuj"],
-      ["backup", "Kopia zapasowa"],
+      ["import", "Importuj", "Dodaj własne lekcje z pliku JSON lub ze schowka."],
+      [
+        "backup",
+        "Kopia zapasowa",
+        "Zapisz materiały i postępy w pliku lub przenieś je na inny telefon.",
+      ],
+      [
+        "guide",
+        "Poradnik",
+        "Wróć do instrukcji obsługi aplikacji. Znajdziesz ją też pod przyciskiem „Widżety”.",
+      ],
     ],
   ],
 ] as const;

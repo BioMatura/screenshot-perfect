@@ -21,7 +21,10 @@ function load() {
   let data: AppData = { ...emptyData(), lessons: DEMO_FILE.lessons };
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
+    if (!raw) {
+      data.settings.welcomeHome = true;
+      data.settings.hiddenHome = ["modules", "backup", "import", "planner", "completed"];
+    } else {
       const res = readData(JSON.parse(raw) as unknown);
       if (res.ok) data = res.data;
       else {
