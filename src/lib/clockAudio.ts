@@ -6,7 +6,9 @@ let timer: number | undefined;
 let generation = 0;
 let cachedSound: "rain" | "clock" | undefined;
 let volumeNode: GainNode | undefined;
-let accent: GainNode | undefined;
+let tickGain: GainNode | undefined;
+let tickBuffer: AudioBuffer | undefined;
+let ticking = false;
 let rhythm: AudioBufferSourceNode | undefined;
 let audioDeadline = 0;
 let preview = false;
@@ -22,8 +24,8 @@ function tickEnvelope(seconds: number) {
 }
 
 function clockTone() {
-  const data = new Float32Array(8 * hz);
-  for (let i = 0; i < hz; i++) {
+  const data = new Float32Array(hz);
+  for (let i = 0; i < hz / 10; i++) {
     const phase = (2 * Math.PI * i) / hz;
     // Inharmonic resonances give the tap a soft, hollow wooden quality.
     const tone =
@@ -32,40 +34,35 @@ function clockTone() {
       0.18 * Math.sin(1470 * phase) +
       0.1 * Math.sin(2080 * phase) +
       0.06 * Math.sin(2830 * phase);
-    data[i] = accent ? tone : tickEnvelope(i / hz) * tone;
+    data[i] = tickEnvelope(i / hz) * tone;
   }
-  for (let offset = hz; offset < data.length; offset += hz) data.copyWithin(offset, 0, hz);
   return data;
 }
 
-// The media element supplies a steady tone. Its gain follows the same deadline
-// as displayTime(), independently of decoding delays and media loop boundaries.
+// A single PCM second loops on the audio thread, without media seeks or JS timers.
 export function syncTick(end: number, audition = false) {
-  if ((preview && !audition) || cachedSound !== "clock" || !player || player.paused) return;
-  if (!audio || !accent) {
-    const phase = (Date.now() - end) / 1000 - player.currentTime;
-    const drift = phase - Math.round(phase);
-    if (!player.seeking && player.readyState >= 2 && Math.abs(drift) > 0.08) {
-      player.currentTime = (player.currentTime + drift + 8) % 8;
-    }
+  if (
+    !ticking ||
+    (preview && !audition) ||
+    !audio ||
+    !tickGain ||
+    !tickBuffer ||
+    audio.state !== "running"
+  )
     return;
-  }
-  if (audio.state !== "running") return;
   const now = audio.currentTime;
   const deadline = now + (end - Date.now()) / 1000 - (audio.outputLatency || 0);
   // Only re-anchor after a clock interruption or measurable drift.
   if (rhythm && Math.abs(deadline - audioDeadline) < 0.035) return;
   audioDeadline = deadline;
   rhythm?.stop();
-  const buffer = audio.createBuffer(1, hz, hz);
-  const values = buffer.getChannelData(0);
-  for (let i = 0; i < hz; i++) values[i] = tickEnvelope(i / hz);
   rhythm = audio.createBufferSource();
-  rhythm.buffer = buffer;
+  rhythm.buffer = tickBuffer;
   rhythm.loop = true;
-  rhythm.connect(accent.gain);
+  rhythm.connect(tickGain);
   const phase = now - deadline;
   rhythm.start(now, phase - Math.floor(phase));
+  if (!audition) rhythm.stop(Math.max(now, deadline));
 }
 
 // Build once, then let the audio thread loop the buffer without JS timers.
@@ -126,18 +123,18 @@ function wavUrl(samples: Float32Array) {
 
 // Keep the media element and its playback position intact throughout a gesture.
 export function setVolume(value: number) {
-  if (!player) return;
   const level = Math.max(0, Math.min(1, value / 100));
-  if (volumeNode) {
-    const param = volumeNode.gain;
-    const now = volumeNode.context.currentTime;
-    if (player.paused) {
+  const gain = ticking ? tickGain : volumeNode;
+  if (gain) {
+    const param = gain.gain;
+    const now = gain.context.currentTime;
+    if (ticking ? !rhythm : player?.paused) {
       param.cancelScheduledValues(now);
       param.setValueAtTime(level, now);
     } else {
       param.setTargetAtTime(level, now, 0.015);
     }
-  } else {
+  } else if (player) {
     player.muted = level === 0;
     try {
       player.volume = level;
@@ -149,15 +146,16 @@ export function setVolume(value: number) {
 
 export function adjustVolume(value: number) {
   setVolume(value);
-  if (preview && cachedSound) {
+  if (preview && (ticking || cachedSound)) {
     window.clearTimeout(timer);
-    timer = window.setTimeout(stopClock, previewMs[cachedSound]);
+    timer = window.setTimeout(stopClock, ticking ? previewMs.clock : previewMs.rain);
   }
 }
 
 export function stopClock() {
   rhythm?.stop();
   rhythm = undefined;
+  ticking = false;
   generation++;
   preview = false;
   window.clearTimeout(timer);
@@ -167,6 +165,7 @@ export function stopClock() {
 }
 
 export function playing() {
+  if (ticking) return !!rhythm && soundReady();
   return (
     !!player &&
     !player.paused &&
@@ -182,19 +181,36 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
   const id = generation;
   try {
     const ready = enableSound();
+    if (sound === "clock" && audio) {
+      if (!tickGain || tickGain.context !== audio) {
+        tickGain = audio.createGain();
+        tickGain.connect(audio.destination);
+        tickBuffer = audio.createBuffer(1, hz, hz);
+        tickBuffer.getChannelData(0).set(clockTone());
+      }
+      ticking = true;
+      preview = end === undefined;
+      setVolume(volume);
+      if (!(await ready) || id !== generation) {
+        if (id !== generation) return;
+        stopClock();
+        return false;
+      }
+      syncTick(end ?? Date.now() + 1100, preview);
+      if (preview) timer = window.setTimeout(stopClock, previewMs.clock);
+      return playing();
+    }
     if (!player || volumeNode?.context.state === "closed") {
       player = new Audio();
       player.loop = true;
       cachedSound = undefined;
       volumeNode = undefined;
-      accent = undefined;
+
       if (audio) {
         try {
           const gain = audio.createGain();
           gain.connect(audio.destination);
-          const modulation = audio.createGain();
-          audio.createMediaElementSource(player).connect(modulation).connect(gain);
-          accent = modulation;
+          audio.createMediaElementSource(player).connect(gain);
           volumeNode = gain;
         } catch {
           // Native volume remains available without Web Audio routing.
@@ -206,7 +222,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
       cachedSound = sound;
     } else player.currentTime = 0;
     preview = end === undefined;
-    if (accent) accent.gain.value = sound === "clock" ? 0 : 1;
+
     setVolume(volume);
     const started = player.play();
     timer = window.setTimeout(
@@ -226,13 +242,6 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
       window.clearTimeout(timeout);
     }
     if (id !== generation) return;
-    if (sound === "clock") {
-      if (end !== undefined) syncTick(end);
-      else if (accent && audio) {
-        // Leave a short lead-in for the media decoder before the first tap.
-        syncTick(Date.now() + 1100, true);
-      }
-    }
     return playing();
   } catch {
     if (id !== generation) return;
@@ -242,6 +251,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
 }
 
 export function hasPlayback() {
+  if (ticking) return true;
   return !!player && !player.paused && !player.error;
 }
 
