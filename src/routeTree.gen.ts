@@ -19,6 +19,7 @@ import { Route as PostepyRouteImport } from './routes/postepy'
 import { Route as PowtorkiRouteImport } from './routes/powtorki'
 import { Route as SkupienieRouteImport } from './routes/skupienie'
 import { Route as WymaganiaRouteImport } from './routes/wymagania'
+import { Route as BiologiaSlugRouteImport } from './routes/biologia.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const WymaganiaRoute = WymaganiaRouteImport.update({
   path: '/wymagania',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BiologiaSlugRoute = BiologiaSlugRouteImport.update({
+  id: '/biologia/$slug',
+  path: '/biologia/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/powtorki': typeof PowtorkiRoute
   '/skupienie': typeof SkupienieRoute
   '/wymagania': typeof WymaganiaRoute
+  '/biologia/$slug': typeof BiologiaSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/powtorki': typeof PowtorkiRoute
   '/skupienie': typeof SkupienieRoute
   '/wymagania': typeof WymaganiaRoute
+  '/biologia/$slug': typeof BiologiaSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/powtorki': typeof PowtorkiRoute
   '/skupienie': typeof SkupienieRoute
   '/wymagania': typeof WymaganiaRoute
+  '/biologia/$slug': typeof BiologiaSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/powtorki'
     | '/skupienie'
     | '/wymagania'
+    | '/biologia/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/powtorki'
     | '/skupienie'
     | '/wymagania'
+    | '/biologia/$slug'
   id:
     | '__root__'
     | '/'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/powtorki'
     | '/skupienie'
     | '/wymagania'
+    | '/biologia/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +170,7 @@ export interface RootRouteChildren {
   PowtorkiRoute: typeof PowtorkiRoute
   SkupienieRoute: typeof SkupienieRoute
   WymaganiaRoute: typeof WymaganiaRoute
+  BiologiaSlugRoute: typeof BiologiaSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WymaganiaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/biologia/$slug': {
+      id: '/biologia/$slug'
+      path: '/biologia/$slug'
+      fullPath: '/biologia/$slug'
+      preLoaderRoute: typeof BiologiaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   PowtorkiRoute: PowtorkiRoute,
   SkupienieRoute: SkupienieRoute,
   WymaganiaRoute: WymaganiaRoute,
+  BiologiaSlugRoute: BiologiaSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -6,7 +6,7 @@ export const pages = {
   ],
   "/wymagania": [
     "Wymagania maturalne z biologii – Biolca",
-    "Przeglądaj plan nauki biologii według rozdziałów podręczników dla klas 1–4. Zaznacz opanowane zagadnienia i znajdź tematy do powtórki.",
+    "Przeglądaj 169 tematów z czterech części podręcznika i sprawdzaj wiedzę krótkimi pytaniami. Zaznacz opanowane zagadnienia i znajdź tematy do powtórki.",
   ],
   "/filmy": [
     "Filmy do matury z biologii – Biolca",
@@ -35,6 +35,7 @@ export function pageHead(path: Page) {
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:url", content: origin + path },
+      { property: "og:image", content: origin + "/biolca-0.png" },
     ],
     links: [{ rel: "canonical", href: origin + path }],
   };

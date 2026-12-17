@@ -36,6 +36,12 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match("/", { cacheName })));
     return;
   }
+  // The cached app knows the catalogue. Fetch static topic pages online
+  // without downloading all 169 documents on installation.
+  if (request.mode === "navigate" && path.startsWith("/biologia/")) {
+    event.respondWith(fetch(request).catch(() => caches.match("/", { cacheName })));
+    return;
+  }
   if (!files.includes(path)) return;
   event.respondWith(caches.match(path, { cacheName }).then((hit) => hit || fetch(request)));
 });

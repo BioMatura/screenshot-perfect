@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/biologia/:slug([a-z0-9-]+)",
+      "destination": "/biologia/:slug.html"
+    },
+    {
       "source": "/cwiczenia",
       "destination": "/cwiczenia.html"
     },

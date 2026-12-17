@@ -76,7 +76,7 @@ const steps: Step[] = [
     target: "module",
     icon: ListChecks,
     title: "Zaplanuj naukę",
-    text: "Wybierz część podręcznika, rozdział i temat. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
+    text: "Wybierz część podręcznika, rozdział i temat. W „Karcie tematu” sprawdzisz się pytaniem. Odhaczone tematy wypełniają paski na „Mapie postępów”, gdzie znajdziesz też powtórki na dziś.",
   },
   {
     page: "/wymagania",

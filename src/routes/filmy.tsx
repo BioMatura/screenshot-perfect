@@ -1,3 +1,4 @@
+import { slug } from "@/lib/topics";
 import { GradeTabs } from "@/components/GradeTabs";
 import { byNumber, textbook } from "@/lib/textbook";
 
@@ -326,6 +327,15 @@ function Films({ initial }: { initial: number | undefined }) {
                         ? r.label + " · " + t.title
                         : t.title}
                   </h2>
+                  {byNumber.has(t.num) && (
+                    <Link
+                      className="plain text-xs"
+                      to="/biologia/$slug"
+                      params={{ slug: slug(byNumber.get(t.num)!) }}
+                    >
+                      Karta tematu i pytanie →
+                    </Link>
+                  )}
                   {t.films.map((v) =>
                     renderFilm(v, t.ids.find((id) => v.topics.includes(id)) ?? t.num),
                   )}

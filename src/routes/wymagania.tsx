@@ -1,3 +1,5 @@
+import { ChapterMap } from "@/components/ChapterMap";
+import { slug } from "@/lib/topics";
 import { GradeTabs } from "@/components/GradeTabs";
 import { bookChecks, textbook } from "@/lib/textbook";
 
@@ -151,6 +153,7 @@ function Requirements() {
           </button>
         )}
       </section>
+      <ChapterMap />
       <GradeTabs
         onSelect={() => {
           setQuery("");
@@ -286,6 +289,14 @@ function Requirements() {
                         </div>
                         <Reveal open={show}>
                           <div className="flex flex-wrap gap-3 items-center text-xs text-primary">
+                            <Link
+                              to="/biologia/$slug"
+                              params={{ slug: slug(s) }}
+                              className="plain text-xs rounded-xl bg-secondary px-2"
+                            >
+                              <BookOpen size={16} />
+                              Karta tematu
+                            </Link>
                             {filmCount > 0 && (
                               <Link
                                 to="/filmy"

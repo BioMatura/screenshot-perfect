@@ -24,7 +24,7 @@ declare module "@tanstack/react-router" {
 }
 document
   .querySelectorAll(
-    'head title, head meta[name="description"],head meta[name="robots"],head link[rel="canonical"],head meta[property="og:title"],head meta[property="og:description"],head meta[property="og:url"]',
+    'head title, head meta[name="description"],head meta[name="robots"],head link[rel="canonical"],head meta[property="og:title"],head meta[property="og:description"],head meta[property="og:url"],head meta[property="og:image"],head script[data-topic]',
   )
   .forEach((node) => node.remove());
 createRoot(document.getElementById("root")!).render(<RouterProvider router={router} />);
