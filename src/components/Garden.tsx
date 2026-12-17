@@ -138,7 +138,16 @@ function showers(count: number, length: number, seed: number) {
 }
 const fineRain = showers(66, 6, 124),
   nearRain = showers(28, 12, 571);
-const Scene = memo(function Scene({ rain }: { rain: boolean }) {
+const flowers = Array.from({ length: 46 }, (_, i) => (
+  <g
+    key={i}
+    transform={`translate(${(i * 83) % 360} ${151 + Math.cos(i * 3.4) * 14}) scale(${0.45 + (i % 5) * 0.1})`}
+  >
+    <path d="M0 1Q-9 -1 -9 -7Q-2 -6 0 1Q3 -7 8 -6Q7 0 0 1" fill="#a2c87b" />
+    <circle cy="-7" r="2.3" fill={i % 2 ? "#ffdb7d" : "#fff7dd"} />
+  </g>
+));
+const Scene = memo(function Scene() {
   return (
     <>
       <defs>
@@ -154,86 +163,69 @@ const Scene = memo(function Scene({ rain }: { rain: boolean }) {
           <stop stopColor="#fff8d5" stopOpacity=".72" />
           <stop offset="1" stopColor="#fff3ba" stopOpacity="0" />
         </radialGradient>
-        {rain && (
-          <>
-            <linearGradient id="cloudBank" x2="0" y2="1">
-              <stop stopColor="#48647b" stopOpacity="0" />
-              <stop offset=".54" stopColor="#526d83" stopOpacity=".56" />
-              <stop offset="1" stopColor="#819aaa" stopOpacity=".06" />
-            </linearGradient>
-            <linearGradient id="rainMist" x2="0" y2="1">
-              <stop stopColor="var(--zen-haze)" stopOpacity=".54" />
-              <stop offset=".55" stopColor="#456779" stopOpacity=".32" />
-              <stop offset="1" stopColor="#163e51" stopOpacity=".42" />
-            </linearGradient>
-          </>
-        )}
+        <linearGradient id="cloudBank" x2="0" y2="1">
+          <stop stopColor="#48647b" stopOpacity="0" />
+          <stop offset=".54" stopColor="#526d83" stopOpacity=".56" />
+          <stop offset="1" stopColor="#819aaa" stopOpacity=".06" />
+        </linearGradient>
+        <linearGradient id="rainMist" x2="0" y2="1">
+          <stop stopColor="var(--zen-haze)" stopOpacity=".54" />
+          <stop offset=".55" stopColor="#456779" stopOpacity=".32" />
+          <stop offset="1" stopColor="#163e51" stopOpacity=".42" />
+        </linearGradient>
       </defs>
       <rect width="360" height="174" fill="url(#sky)" />
-      {rain ? (
-        <g fill="url(#cloudBank)">
-          <path d="M0 0H360V51Q332 61 291 54T229 58Q201 70 161 59T96 55Q63 70 0 57Z" />
-          <path d="M0 1H360V37Q330 47 316 39Q291 48 256 38T192 41Q172 47 150 40Q122 51 84 41Q32 58 0 43Z" />
-          <path
-            opacity=".6"
-            d="M0 23Q29 19 52 33T121 39Q170 49 184 70Q145 61 119 67T59 68Q22 75 0 71Z"
-          />
+      <g className="wet-weather" fill="url(#cloudBank)">
+        <path d="M0 0H360V51Q332 61 291 54T229 58Q201 70 161 59T96 55Q63 70 0 57Z" />
+        <path d="M0 1H360V37Q330 47 316 39Q291 48 256 38T192 41Q172 47 150 40Q122 51 84 41Q32 58 0 43Z" />
+        <path
+          opacity=".6"
+          d="M0 23Q29 19 52 33T121 39Q170 49 184 70Q145 61 119 67T59 68Q22 75 0 71Z"
+        />
+      </g>
+      <g className="fair-weather">
+        <g fill="#ffefb4" className="daylight">
+          <circle cx="266" cy="50" r="65" fill="url(#skyGlow)" />
+          <circle cx="266" cy="50" r="21" />
         </g>
-      ) : (
-        <>
-          <g fill="#ffefb4" className="daylight">
-            <circle cx="266" cy="50" r="65" fill="url(#skyGlow)" />
-            <circle cx="266" cy="50" r="21" />
-          </g>
-          <g className="moonlight" fill="#fff3c9">
-            <circle cx="266" cy="50" r="49" fill="url(#skyGlow)" opacity=".42" />
-            <path d="M272 31A20 20 0 1 0 285 59A19 19 0 0 1 272 31" />
-            <path d="M55 15v6m-3-3h6M135 38v4m-2-2h4M311 21v5m-2.5-2.5h5" stroke="#fff3c9" />
-          </g>
-          <path
-            className="drift"
-            d="M7 47 Q12 38 24 40 C30 17 61 19 68 35 Q88 30 95 47Z M250 68 Q258 61 267 62 Q282 42 302 59 Q317 56 322 68Z"
-            fill="white"
-            opacity=".49"
-          />
-          <g fill="none" stroke="#325f55" strokeWidth="1.5" strokeLinecap="round" opacity=".7">
-            <path d="M97 52q6 -1 9 4q2 -6 8 -7M113 38q4 -1 7 3q2 -5 7 -5" />
-          </g>
-        </>
-      )}
+        <g className="moonlight" fill="#fff3c9">
+          <circle cx="266" cy="50" r="49" fill="url(#skyGlow)" opacity=".42" />
+          <path d="M272 31A20 20 0 1 0 285 59A19 19 0 0 1 272 31" />
+          <path d="M55 15v6m-3-3h6M135 38v4m-2-2h4M311 21v5m-2.5-2.5h5" stroke="#fff3c9" />
+        </g>
+        <path
+          className="drift"
+          d="M7 47 Q12 38 24 40 C30 17 61 19 68 35 Q88 30 95 47Z M250 68 Q258 61 267 62 Q282 42 302 59 Q317 56 322 68Z"
+          fill="white"
+          opacity=".49"
+        />
+        <g fill="none" stroke="#325f55" strokeWidth="1.5" strokeLinecap="round" opacity=".7">
+          <path d="M97 52q6 -1 9 4q2 -6 8 -7M113 38q4 -1 7 3q2 -5 7 -5" />
+        </g>
+      </g>
       <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="#83ac97" />
       <path d="M0 105 Q68 78 134 107 T270 99 T360 87 V174H0Z" fill="#508873" />
       <path d="M0 110 Q40 92 128 121 T360 97V174H0Z" fill="#366e58" />
       <path d="M0 142Q162 91 360 141V174H0Z" fill="url(#meadow)" />
       <path d="M0 139Q85 132 174 158T360 134V174H0Z" fill="#34724f" />
       <path d="M0 160Q80 171 189 154T360 154V174H0Z" fill="#255d42" />
-      {Array.from({ length: rain ? 20 : 46 }, (_, i) => (
-        <g
-          key={i}
-          transform={`translate(${(i * 83) % 360} ${151 + Math.cos(i * 3.4) * 14}) scale(${0.45 + (i % 5) * 0.1})`}
-        >
-          <path d="M0 1Q-9 -1 -9 -7Q-2 -6 0 1Q3 -7 8 -6Q7 0 0 1" fill="#a2c87b" />
-          <circle cy="-7" r="2.3" fill={i % 2 ? "#ffdb7d" : "#fff7dd"} />
-        </g>
-      ))}
+      {flowers.slice(0, 20)}
+      <g className="fair-weather">{flowers.slice(20)}</g>
       <rect width="360" height="174" fill="var(--zen-tint)" />
-      {rain && (
-        <>
-          <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="url(#rainMist)" />
-          <path
-            className="shower distant"
-            d={fineRain}
-            stroke="#d7f0ff"
-            opacity=".46"
-            strokeWidth=".72"
-          />
-        </>
-      )}
+      <g className="wet-weather">
+        <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="url(#rainMist)" />
+        <path
+          className="shower distant"
+          d={fineRain}
+          stroke="#d7f0ff"
+          opacity=".46"
+          strokeWidth=".72"
+        />
+      </g>
     </>
   );
 });
 export const Landscape = memo(function Landscape({
-  rain,
   preview,
   plant,
   progress,
@@ -242,12 +234,11 @@ export const Landscape = memo(function Landscape({
   plant: number;
   progress: number;
   paused: boolean;
-  rain: boolean;
   preview: boolean;
 }) {
   return (
     <svg viewBox="0 0 360 174" className={paused ? "landscape still" : "landscape"} aria-hidden>
-      <Scene rain={rain} />
+      <Scene />
       <g transform="translate(180 135)">
         <g key={plant} className="tree-drag">
           <g className="tree-enter">
@@ -257,19 +248,17 @@ export const Landscape = memo(function Landscape({
           </g>
         </g>
       </g>
-      {rain && (
-        <g stroke="#e1f6ff" fill="none" strokeLinecap="round">
-          <path className="shower" d={nearRain} strokeWidth=".94" opacity=".52" />
-          <path
-            fill="#b7d9e3"
-            stroke="none"
-            opacity=".22"
-            d="M47 151q8-5 25-4t27 3q-25 5-52 1M218 157q19-7 44-3t13 4q-28 3-57-1"
-          />
-          <ellipse className="ripples" cx="70" cy="150" rx="11" ry="1.9" />
-          <ellipse className="ripples late" cx="252" cy="156" rx="14" ry="2.3" />
-        </g>
-      )}
+      <g className="wet-weather rainfall" stroke="#e1f6ff" fill="none" strokeLinecap="round">
+        <path className="shower" d={nearRain} strokeWidth=".94" opacity=".52" />
+        <path
+          fill="#b7d9e3"
+          stroke="none"
+          opacity=".22"
+          d="M47 151q8-5 25-4t27 3q-25 5-52 1M218 157q19-7 44-3t13 4q-28 3-57-1"
+        />
+        <ellipse className="ripples" cx="70" cy="150" rx="11" ry="1.9" />
+        <ellipse className="ripples late" cx="252" cy="156" rx="14" ry="2.3" />
+      </g>
     </svg>
   );
 });

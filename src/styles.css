@@ -1460,3 +1460,58 @@ body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
     animation-play-state: paused;
   }
 }
+
+/* Interpolate the same sky colour across the timer, the SVG and fullscreen. */
+@property --zen-sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #d1e8e3;
+}
+@property --zen-haze {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff1cd;
+}
+
+.zen[data-weather="clear"] .wet-weather,
+.zen[data-weather="rain"] .fair-weather {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zen[data-weather] {
+    transition: --zen-sky 950ms ease-in-out, --zen-haze 950ms ease-in-out;
+  }
+  .wet-weather,
+  .fair-weather {
+    transition: opacity 850ms ease-in-out, visibility 850ms;
+  }
+  .rainfall {
+    transition-duration: 580ms;
+  }
+  .zen[data-weather="rain"] .rainfall {
+    transition-delay: 160ms;
+  }
+}
+
+/* Remove inactive animations after the fade in browsers with discrete transitions. */
+@supports (transition-behavior: allow-discrete) {
+  .zen[data-weather="clear"] .wet-weather,
+  .zen[data-weather="rain"] .fair-weather {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wet-weather,
+    .fair-weather {
+      transition-property: opacity, display;
+      transition-behavior: normal, allow-discrete;
+      visibility: visible !important;
+    }
+    @starting-style {
+      .wet-weather,
+      .fair-weather {
+        opacity: 0;
+      }
+    }
+  }
+}

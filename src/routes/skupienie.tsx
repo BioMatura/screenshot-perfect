@@ -139,7 +139,6 @@ function FocusPage() {
             data-swipe={!active && !finished ? "tree" : undefined}
           >
             <Landscape
-              rain={rain}
               preview={!active && !finished}
               paused={active && !running}
               plant={choice}
