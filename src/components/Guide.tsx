@@ -76,7 +76,7 @@ const steps: Step[] = [
     target: "module",
     icon: ListChecks,
     title: "Zaplanuj naukę",
-    text: "Wybierz część podręcznika, rozdział i temat. W „Karcie tematu” sprawdzisz się pytaniem. Odhaczone tematy wypełniają paski na „Mapie postępów”, gdzie znajdziesz też powtórki na dziś.",
+    text: "Wybierz część podręcznika, rozdział i temat. Ikona książki otwiera kartę. Strzałki zmieniają temat, a „Spis tematów” pozwala przeskoczyć do innej części. Odhaczone tematy wypełniają paski na „Mapie postępów”, gdzie znajdziesz też powtórki na dziś.",
   },
   {
     page: "/wymagania",

@@ -126,7 +126,7 @@ function Requirements() {
         </div>
         <ProgressBar value={count} max={items.length} label="Zaznaczone punkty" />
         <div className="text-xs text-muted-foreground space-y-1">
-          <p>Odhaczaj tematy z podręcznika. Rozwiń temat, aby zobaczyć wymagania i filmy.</p>
+          <p>Dotknij książki, aby otworzyć kartę tematu. Nazwa rozwija wymagania i filmy.</p>
           <div className="flex flex-wrap gap-x-4">
             <a className="plain text-xs" href={ckeGuide} target="_blank" rel="noreferrer">
               Informator CKE <ExternalLink size={14} />
@@ -286,17 +286,17 @@ function Requirements() {
                             </span>
                             <ChevronDown size={15} className={show ? "rotate-180" : ""} />
                           </button>
+                          <Link
+                            to="/biologia/$slug"
+                            params={{ slug: slug(s) }}
+                            aria-label={"Karta tematu · " + s.title}
+                            className="grid place-items-center size-11 shrink-0 text-primary rounded-xl ml-1 active:bg-secondary"
+                          >
+                            <BookOpen size={19} />
+                          </Link>
                         </div>
                         <Reveal open={show}>
                           <div className="flex flex-wrap gap-3 items-center text-xs text-primary">
-                            <Link
-                              to="/biologia/$slug"
-                              params={{ slug: slug(s) }}
-                              className="plain text-xs rounded-xl bg-secondary px-2"
-                            >
-                              <BookOpen size={16} />
-                              Karta tematu
-                            </Link>
                             {filmCount > 0 && (
                               <Link
                                 to="/filmy"

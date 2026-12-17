@@ -1,3 +1,4 @@
+import { TopicNav } from "@/components/TopicNav";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { TopicSheet } from "@/components/TopicSheet";
 import { topicInfo, topicIndex } from "@/lib/topics";
@@ -34,34 +35,39 @@ function TopicPage() {
   const id = t.items[0]!.id;
   const navigate = useNavigate();
   return (
-    <div
-      onClick={(e) => {
-        if (
-          e.defaultPrevented ||
-          e.button !== 0 ||
-          e.ctrlKey ||
-          e.metaKey ||
-          e.shiftKey ||
-          e.altKey
-        )
-          return;
-        const a = (e.target as Element).closest("a");
-        if (!a || a.target || a.origin !== location.origin) return;
-        e.preventDefault();
-        void navigate({ href: a.pathname + a.search });
-      }}
-    >
-      <TopicSheet topic={t}>
-        <label className="flex gap-3 items-center p-4 rounded-2xl bg-secondary font-semibold text-sm cursor-pointer">
-          <input
-            type="checkbox"
-            checked={!!data.planDone?.[id]}
-            onChange={() => togglePlan(id)}
-            className="accent-primary size-5"
-          />
-          Temat przerobiony
-        </label>
-      </TopicSheet>
-    </div>
+    <>
+      {" "}
+      <TopicNav topic={t} />{" "}
+      <div
+        className="mt-3"
+        onClick={(e) => {
+          if (
+            e.defaultPrevented ||
+            e.button !== 0 ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.shiftKey ||
+            e.altKey
+          )
+            return;
+          const a = (e.target as Element).closest("a");
+          if (!a || a.target || a.origin !== location.origin) return;
+          e.preventDefault();
+          void navigate({ href: a.pathname + a.search });
+        }}
+      >
+        <TopicSheet topic={t} interactive>
+          <label className="flex gap-3 items-center p-4 rounded-2xl bg-secondary font-semibold text-sm cursor-pointer">
+            <input
+              type="checkbox"
+              checked={!!data.planDone?.[id]}
+              onChange={() => togglePlan(id)}
+              className="accent-primary size-5"
+            />
+            Temat przerobiony
+          </label>
+        </TopicSheet>
+      </div>
+    </>
   );
 }

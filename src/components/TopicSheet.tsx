@@ -5,25 +5,35 @@ import { type Topic, topicInfo, topicPath } from "../lib/topics";
 import { filmAuthor, filmsForTopics, watchUrl } from "../lib/videos";
 import { curriculum, ckeGuide } from "../lib/plan";
 
-export function TopicSheet({ topic: t, children }: { topic: Topic; children?: React.ReactNode }) {
+export function TopicSheet({
+  topic: t,
+  children,
+  interactive = false,
+}: {
+  topic: Topic;
+  interactive?: boolean;
+  children?: React.ReactNode;
+}) {
   const { question, answer, name } = topicInfo(t);
   const i = bookTopics.indexOf(t);
   const films = filmsForTopics(t.ids);
   return (
     <article className="grid gap-4 [overflow-wrap:anywhere]">
-      <nav
-        aria-label="Ścieżka tematu"
-        className="flex items-center gap-2 text-sm text-primary font-semibold"
-      >
-        <a href="/" className="plain">
-          Biolca
-        </a>{" "}
-        /{" "}
-        <a href="/wymagania" className="plain">
-          Tematy
-        </a>{" "}
-        / Część {t.grade}
-      </nav>
+      {!interactive && (
+        <nav
+          aria-label="Ścieżka tematu"
+          className="flex items-center gap-2 text-sm text-primary font-semibold"
+        >
+          <a href="/" className="plain">
+            Biolca
+          </a>{" "}
+          /{" "}
+          <a href="/wymagania" className="plain">
+            Tematy
+          </a>{" "}
+          / Część {t.grade}
+        </nav>
+      )}
       <header className="rounded-3xl bg-secondary p-5 space-y-2">
         <p className="text-xs font-semibold text-primary">
           {t.moduleTitle} · {t.title.split(" ")[0]}

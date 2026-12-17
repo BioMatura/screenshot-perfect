@@ -1,3 +1,4 @@
+import { TopicNav } from "@/components/TopicNav";
 import { slug } from "@/lib/topics";
 import { GradeTabs } from "@/components/GradeTabs";
 import { byNumber, textbook } from "@/lib/textbook";
@@ -234,7 +235,11 @@ function Films({ initial }: { initial: number | undefined }) {
     .filter((r) => r.count);
   return (
     <div className="stack gap-3">
-      <StudyNav />
+      {initial && byNumber.has(initial) ? (
+        <TopicNav topic={byNumber.get(initial)!} films />
+      ) : (
+        <StudyNav />
+      )}
       <div>
         <h1 className="text-xl">
           <Emoji>🎬</Emoji> {current?.title ?? "Filmy i notatki"}

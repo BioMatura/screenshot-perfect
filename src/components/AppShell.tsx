@@ -98,7 +98,8 @@ function Shell({ children }: { children: ReactNode }) {
               to="/lekcje"
               className={
                 itemClass +
-                (["/lekcja", "/filmy", "/wymagania", "/import"].includes(pathname)
+                (pathname.startsWith("/biologia/") ||
+                ["/lekcja", "/filmy", "/wymagania", "/import"].includes(pathname)
                   ? " " + activeClass
                   : "")
               }
