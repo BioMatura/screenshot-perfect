@@ -6,6 +6,7 @@ import {
   ring,
   soundReady,
   playClock,
+  syncPulse,
   stopClock,
   setVolume,
   playing,
@@ -87,6 +88,7 @@ function useClockState() {
         if (state.chime && left > -5000) ring();
         return;
       }
+      syncPulse(end);
       setAudioOK(f.ticking ? playing() : soundReady());
       timeout = window.setTimeout(sync, document.hidden ? left : ((left - 1) % 1000) + 1);
     }
