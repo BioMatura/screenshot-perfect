@@ -293,7 +293,7 @@ function Requirements() {
                                 className="plain text-xs rounded-xl bg-secondary px-2"
                               >
                                 <PlayCircle size={16} />
-                                Filmy ({filmCount})
+                                {filmCount === 1 ? "Obejrzyj film" : "Filmy (" + filmCount + ")"}
                               </Link>
                             )}
                             {s.pages.map((page) => (

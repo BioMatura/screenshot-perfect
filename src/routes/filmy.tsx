@@ -35,7 +35,7 @@ function norm(s: string) {
 function Notes({ film }: { film: Film }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [message, setMessage] = useState("");
-  const url = watchUrl(film.id);
+  const url = watchUrl(film.id, film.start);
   useEffect(() => {
     const input = ref.current!;
     let timer: number;
@@ -136,19 +136,16 @@ function Films({ initial }: { initial: number | undefined }) {
     ? plan.flatMap((g) => g.topics).find((t) => t.ids.includes(initial))
     : undefined;
   const [query, search] = useViewState("query", "");
-  const [filter, setFilter] = useViewState("filter", "Wszystkie");
+  const [filter, setFilter] = useViewState("filter", "Polecane");
   const [note, setNote] = useViewState("note", "");
   const [open, setOpen] = useViewState("open", undefined as number | undefined);
-  const [expanded, setExpanded] = useViewState<number[]>("extras", []);
   const q = norm(query.trim());
-  const filtered = videos.filter(
-    (v) =>
-      filter === "Wszystkie" ||
-      (filter === "Notatki"
-        ? !!data.videoNotes?.[v.id]
-        : filter === "Lekcje"
-          ? v.kind === "Lekcja"
-          : filter === v.kind),
+  const filtered = videos.filter((v) =>
+    filter === "Notatki"
+      ? !!data.videoNotes?.[v.id]
+      : filter === "Polecane"
+        ? v.kind === "Lekcja"
+        : filter === v.kind,
   );
   const matches = filtered.filter(
     (v) =>
@@ -165,11 +162,12 @@ function Films({ initial }: { initial: number | undefined }) {
       ).includes(q),
   );
   function renderFilm(v: Film, topic: number) {
+    const noteKey = topic + ":" + v.id;
     return (
       <div data-guide="film" key={v.id} className="border-b last:border-0">
         <div className="flex gap-1 items-center">
           <a
-            href={watchUrl(v.id)}
+            href={watchUrl(v.id, v.start)}
             target="_blank"
             rel="noreferrer"
             className="flex min-w-0 flex-1 items-center gap-2 py-3 text-sm font-semibold [overflow-wrap:anywhere]"
@@ -179,23 +177,29 @@ function Films({ initial }: { initial: number | undefined }) {
               {v.title}
               <span className="block text-xs text-muted-foreground font-medium mt-0.5">
                 {v.kind} · {filmAuthor(v)}
-                {v.start ? " · od " + formatOffset(v.start) : v.duration ? " · " + v.duration : ""}
+                {v.end
+                  ? " · " + formatOffset(v.start ?? 0) + "–" + formatOffset(v.end)
+                  : v.start
+                    ? " · od " + formatOffset(v.start)
+                    : v.duration
+                      ? " · " + v.duration
+                      : ""}
               </span>
             </span>
           </a>
           <button
             data-guide="note"
             title={data.videoNotes?.[v.id] ? "Edytuj notatkę" : "Dodaj notatkę"}
-            aria-expanded={note === v.id}
+            aria-expanded={note === noteKey}
             aria-label={"Notatka · " + v.title}
-            onClick={() => setNote(note === v.id ? "" : v.id)}
-            className={`size-11 grid place-items-center shrink-0 rounded-xl ${data.videoNotes?.[v.id] || note === v.id ? "bg-secondary text-primary" : "text-muted-foreground"}`}
+            onClick={() => setNote(note === noteKey ? "" : noteKey)}
+            className={`size-11 grid place-items-center shrink-0 rounded-xl ${data.videoNotes?.[v.id] || note === noteKey ? "bg-secondary text-primary" : "text-muted-foreground"}`}
           >
             <NotebookPen size={19} />
           </button>
           <LessonAssistant film={v} topic={topic} />
         </div>
-        <Reveal open={note === v.id}>
+        <Reveal open={note === noteKey}>
           <Notes film={v} />
         </Reveal>
       </div>
@@ -218,12 +222,10 @@ function Films({ initial }: { initial: number | undefined }) {
           const films = filmsForTopics(
             t.ids,
             q && norm(label + " " + title + " " + t.title).includes(q) ? filtered : matches,
+            filter === "Notatki" || filter === "Zadania",
           );
-          const lessons = films.filter((v) => v.kind === "Lekcja");
-          const extras = films.filter((v) => v.kind !== "Lekcja");
-          const fold = !q && filter === "Wszystkie" && lessons.length > 0 && extras.length > 0;
           films.forEach((v) => used.add(v.id));
-          return { ...t, films, lessons, extras, fold };
+          return { ...t, films };
         })
         .filter((t) => t.films.length);
       return { num: number, icon, label, title, parts, count: used.size };
@@ -254,7 +256,7 @@ function Films({ initial }: { initial: number | undefined }) {
         <GradeTabs
           onSelect={() => {
             search("");
-            setFilter("Wszystkie");
+            setFilter("Polecane");
             setOpen(undefined);
           }}
         />
@@ -274,8 +276,8 @@ function Films({ initial }: { initial: number | undefined }) {
           onChange={(e) => search(e.target.value)}
         />
       </div>
-      <div data-guide="filmFilters" className="grid grid-cols-4 gap-1 rounded-2xl bg-secondary p-1">
-        {["Wszystkie", "Lekcje", "Zadania", "Notatki"].map((f) => (
+      <div data-guide="filmFilters" className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1">
+        {["Polecane", "Zadania", "Notatki"].map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
@@ -324,38 +326,9 @@ function Films({ initial }: { initial: number | undefined }) {
                         ? r.label + " · " + t.title
                         : t.title}
                   </h2>
-                  {t.lessons.map((v) =>
+                  {t.films.map((v) =>
                     renderFilm(v, t.ids.find((id) => v.topics.includes(id)) ?? t.num),
                   )}
-                  {t.fold && (
-                    <button
-                      className="flex items-center justify-between w-full gap-2 min-h-11 text-xs text-primary font-semibold"
-                      aria-expanded={expanded.includes(t.num)}
-                      onClick={() =>
-                        setExpanded((old) =>
-                          old.includes(t.num) ? old.filter((n) => n !== t.num) : [...old, t.num],
-                        )
-                      }
-                    >
-                      <span>
-                        {t.extras.every((v) => v.kind === "Zadania")
-                          ? "Zadania"
-                          : t.extras.some((v) => v.kind === "Zadania")
-                            ? "Zadania i dodatki"
-                            : "Dodatki"}{" "}
-                        ({t.extras.length})
-                      </span>
-                      <ChevronDown
-                        size={16}
-                        className={expanded.includes(t.num) ? "rotate-180" : ""}
-                      />
-                    </button>
-                  )}
-                  <Reveal open={!t.fold || expanded.includes(t.num)}>
-                    {t.extras.map((v) =>
-                      renderFilm(v, t.ids.find((id) => v.topics.includes(id)) ?? t.num),
-                    )}
-                  </Reveal>
                 </div>
               ))}
             </Reveal>

@@ -10,7 +10,7 @@ export const textbook = bookData.map(([grade, title, entries]) => {
   const chapter = (chapters[grade] = (chapters[grade] ?? 0) + 1);
   const number = grade * 100 + chapter;
   const label = `Klasa ${grade} · Rozdział ${chapter}`;
-  const topics = entries.map(([name, keys, filmIds], i) => {
+  const topics = entries.map(([name, keys, filmIds, archived = []], i) => {
     const num = number * 100 + i + 1;
     const refs = keys.map((key) => requirements.get(key)!);
     return {
@@ -21,6 +21,7 @@ export const textbook = bookData.map(([grade, title, entries]) => {
       pages: [...new Set(refs.map((r) => r.page))],
       related: refs.map((r) => r.item),
       filmIds,
+      archived,
       grade,
       chapter,
       moduleTitle: title,

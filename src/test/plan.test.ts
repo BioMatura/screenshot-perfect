@@ -89,3 +89,24 @@ it("każdy temat otwiera film, a lekcje Ani mają pierwszeństwo", () => {
       expect(films[0]?.author, t.title).toBeUndefined();
   }
 });
+it("poleca najwyżej dwie lekcje i zachowuje dostęp do starszych notatek", () => {
+  for (const t of bookTopics) {
+    const list = filmsForTopics(t.ids);
+    expect(list.length).toBeLessThanOrEqual(2);
+    expect(list.every((v) => v.kind === "Lekcja")).toBe(true);
+    expect(filmsForTopics(t.ids, undefined, true).map((f) => f.id)).toEqual([
+      ...t.filmIds,
+      ...t.archived,
+    ]);
+  }
+  expect(filmsForTopics([10404]).map((f) => f.id)).toEqual(["Jesyr2s6f90", "o-jVkZ2SBGs"]);
+  expect(filmsForTopics([10404], undefined, true).some((f) => f.id === "gOGjR-r-yiA")).toBe(true);
+});
+it("wybiera różne fragmenty tej samej lekcji bez zmiany oryginału", () => {
+  const [chem] = filmsForTopics([10405]),
+    [ferm] = filmsForTopics([10407]);
+  expect(chem?.id).toBe(ferm?.id);
+  expect(chem?.start).toBe(890);
+  expect(ferm?.end).toBe(890);
+  expect(ferm?.start).toBe(0);
+});

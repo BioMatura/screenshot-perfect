@@ -11,6 +11,7 @@ export type Film = {
   duration?: string;
   author?: string;
   start?: number;
+  end?: number;
 };
 export const videos: Film[] = [
   {
@@ -1516,14 +1517,27 @@ export const videos: Film[] = [
     title: "Zmysły zwierząt są fajniejsze, ale my mamy ich więcej",
     author: "JASNA STRONA",
   },
+  {
+    id: "zAAUzhrbUGo",
+    topics: [46],
+    kind: "Lekcja",
+    author: "Pi-stacja Biologia",
+    title: "Składniki pokarmowe – białka, cukry i tłuszcze",
+  },
+  {
+    id: "lVqp0s2yWrM",
+    topics: [28],
+    kind: "Lekcja",
+    author: "Biologia- to proste!",
+    title: "Ryby – kręgowce pierwotnie wodne (część 1)",
+  },
 ];
 
 // Channel display names from YouTube oEmbed, kept locally for offline use.
 export function filmAuthor(film: Film) {
   return film.author ?? primaryAuthor;
 }
-export function watchUrl(id: string) {
-  const offset = videos.find((v) => v.id === id)?.start;
+export function watchUrl(id: string, offset = videos.find((v) => v.id === id)?.start) {
   return "https://www.youtube.com/watch?v=" + id + (offset ? "&t=" + offset + "s" : "");
 }
 export function filmRank(v: Film, topic: number) {
@@ -1537,16 +1551,43 @@ export function filmsFor(section: number, list: Film[] = videos) {
     .sort((a, b) => filmRank(a, section) - filmRank(b, section));
 }
 
-export function filmsForTopics(ids: number[], list: Film[] = videos) {
+// YouTube chapter markers are specific to a topic, even when a video is reused.
+const excerpts: Record<
+  number,
+  [id: string, start: number, end: number | undefined, title: string]
+> = {
+  10405: ["1-6P_gjTpEk", 890, undefined, "Chemosynteza i nitryfikacja"],
+  10407: ["1-6P_gjTpEk", 0, 890, "Oddychanie beztlenowe i fermentacja"],
+  20305: ["2xrT0Gkmy2A", 369, 561, "Korzeń – strefy i systemy korzeniowe"],
+  20306: ["2xrT0Gkmy2A", 561, undefined, "Budowa pierwotna i wtórna łodygi i korzenia"],
+  20307: ["2xrT0Gkmy2A", 77, 369, "Budowa liścia i igły"],
+  20404: ["mqGtJYXYQPw", 110, 727, "Co wpływa na intensywność fotosyntezy?"],
+  20407: ["KzDbUamdx9k", 165, 1107, "Nasiona i warunki kiełkowania"],
+  20408: ["KzDbUamdx9k", 63, 165, "Rozwój wegetatywny i generatywny – wprowadzenie"],
+  30201: ["ElqIqnRHZYY", 840, 869, "Przykład – powłoki ciała pierścienic"],
+  30301: ["ElqIqnRHZYY", 588, 674, "Przykład – jak poruszają się pierścienice?"],
+  30501: ["lVqp0s2yWrM", 632, 867, "Przykład – skrzela ryb i mechanizm przeciwprądu"],
+  30601: ["ZBrtRd5ZRHc", 289, 488, "Przykład – krążenie i budowa serca ryby"],
+  30801: ["ElqIqnRHZYY", 674, 746, "Przykład – układ nerwowy pierścienic"],
+  40104: ["re19GP-b78U", 626, undefined, "Transkrypcja i obróbka RNA"],
+  40203: ["ta_SszeBFcE", 1206, undefined, "Geny kumulatywne i dziedziczenie wielogenowe"],
+  40206: ["ta_SszeBFcE", 715, 830, "Dziedziczenie pozajądrowe"],
+};
+export function filmsForTopics(ids: number[], list: Film[] = videos, includeArchive = false) {
   const book = byNumber.get(ids[0] ?? 0);
-  if (book)
-    return list
-      .filter((v) => book.filmIds.includes(v.id))
-      .sort(
-        (a, b) =>
-          filmRank(a, 0) - filmRank(b, 0) ||
-          book.filmIds.indexOf(a.id) - book.filmIds.indexOf(b.id),
-      );
+  if (book) {
+    const clip = excerpts[book.num];
+    const selected = includeArchive ? [...book.filmIds, ...book.archived] : book.filmIds;
+    return selected.flatMap((id) => {
+      const film = list.find((v) => v.id === id);
+      if (!film) return [];
+      return [
+        clip && clip[0] === id
+          ? { ...film, start: clip[1], ...(clip[2] ? { end: clip[2] } : {}), title: clip[3] }
+          : film,
+      ];
+    });
+  }
   const seen = new Set<string>();
   return ids
     .flatMap((id) => filmsFor(id, list))

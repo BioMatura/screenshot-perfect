@@ -90,14 +90,14 @@ const steps: Step[] = [
     target: "filmFilters",
     icon: Filter,
     title: "Znajdź film",
-    text: "Wybierz „Lekcje”, gdy chcesz poznać temat, lub „Zadania”, żeby poćwiczyć. Wyszukiwarka zawęzi listę do wpisanego hasła.",
+    text: "W „Polecanych” znajdziesz jeden lub dwa filmy do tematu. W „Notatkach” zachowasz też dostęp do wcześniejszych nagrań z własnymi wpisami.",
   },
   {
     page: "/filmy",
     target: "film",
     icon: CirclePlay,
     title: "Obejrzyj lekcję",
-    text: "Dotknij tytułu, żeby otworzyć YouTube. Najpierw zobaczysz lekcje, a zadania i dodatki rozwiniesz pod listą.",
+    text: "Dotknij tytułu, żeby otworzyć YouTube. Przy dłuższych nagraniach podany zakres czasu wskazuje, który fragment obejrzeć. Zadania znajdziesz w osobnym filtrze.",
   },
   {
     page: "/filmy",
