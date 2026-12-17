@@ -17,13 +17,40 @@ const branches = [
   [12, -85, 16],
   [0, -92, 14],
 ] as const;
+// A single drawing per cluster, shared by every stage of growth.
+const Foliage = memo(function Foliage({ pink, variant }: { pink: boolean; variant: number }) {
+  const shade = pink ? ["#ac5066", "#ce657b"] : ["#205943", "#32734d"];
+  const mid = pink ? ["#e87f92", "#ee91a0"] : ["#418757", "#579855"];
+  const light = pink ? ["#ffacb0", "#ffc5bd"] : ["#77b456", "#91c761"];
+  return (
+    <>
+      <path
+        d="M-17 1Q-22-9-13-12Q-10-21 1-17Q11-21 15-12Q23-9 17 2Q21 11 10 13Q5 21-4 16Q-15 19-16 9Q-22 6-17 1"
+        fill={shade[variant]}
+      />
+      <path
+        d="M-17-2Q-22-10-12-13Q-8-21 1-17Q12-22 15-11Q22-6 15 0Q15 6 8 6Q5 13-3 8Q-12 11-13 4Q-19 4-17-2"
+        fill={mid[variant]}
+      />
+      <path
+        d="M-15-9Q-14-14-9-14Q-6-21 2-17Q12-21 14-12Q19-9 14-6Q11-4 8-7Q5-1 0-5Q-4 0-8-6Q-15-3-15-9"
+        fill={light[variant]}
+      />
+      <path
+        fill={pink ? "#ffebd4" : "#d4e988"}
+        d={
+          pink
+            ? "M-9-9q-6-2-2-5q3-4 4 2q6-1 2 3q-2 5-4 0M5-13q-4-3 0-4q3-2 3 2q5 1 0 3q-2 4-3-1M2 1q-5-2-2-4q3-3 4 1q5 1 0 3q-2 4-2 0M11 5q-3-3 1-3q4 2-1 3M-12 4q-5-3 1-4q4 2-1 4"
+            : "M-12-8q0-6 6-5q-1 5-6 5M-4-10q-3-5-7-5q2 5 7 5M1-13q3-6 8-3q-2 4-8 3M8-7q0-4 5-4q0 4-5 4M-5 1q2-5 7-4q-2 4-7 4M-10 5q-4 0-5-4q4 0 5 4"
+        }
+      />
+    </>
+  );
+});
 function Tree({ plant, growth = 1 }: { plant: number; growth?: number }) {
   const pink = plant === 2;
-  const colors = pink
-    ? ["#ad5266", "#da737d", "#f69b9c", "#ffc1aa", "#ffe1c9"]
-    : ["#225b44", "#387952", "#61a05b", "#94c963", "#d5e889"];
-  const height = 0.18 + 0.82 * stage(growth, 0, 0.84);
-  const starter = 1 - stage(growth, 0.24, 0.31);
+  const height = 0.13 + 0.47 * Math.sqrt(growth) + 0.4 * stage(growth, 0.05, 0.94);
+  const starter = 1 - stage(growth, 0.18, 0.27);
   return (
     <g>
       <ellipse cy={1} rx={10 + growth * 20} ry={3.5} fill="#16392f" opacity=".27" />
@@ -33,14 +60,16 @@ function Tree({ plant, growth = 1 }: { plant: number; growth?: number }) {
       </g>
       <g
         className="growing"
-        style={{ transform: `translateY(${-78 * height}px) scale(${starter})` }}
+        style={{
+          transform: `translateY(${-83 * height}px) scale(${starter * (0.65 + 0.35 * stage(growth, 0, 0.14))})`,
+        }}
       >
         <path d="M0 0 Q-16 4 -19 -12 Q-1 -13 0 0" fill="#44884c" />
         <path d="M0 0 Q-1 -16 17 -18 Q17 -2 0 0" fill="#8abe53" />
       </g>
       {plant === 1
         ? Array.from({ length: 6 }, (_, i) => {
-            const s = stage(growth, 0.1 + i * 0.086, 0.45);
+            const s = stage(growth, 0.045 + i * 0.106, 0.425);
             return (
               <g
                 key={i}
@@ -62,45 +91,26 @@ function Tree({ plant, growth = 1 }: { plant: number; growth?: number }) {
             );
           })
         : branches.map(([x, y, r], i) => {
-            const s = stage(growth, 0.05 + i * 0.055, 0.36);
-            const canopy = stage(growth, 0.14 + i * 0.055, 0.39);
+            const s = stage(growth, 0.025 + i * 0.061, 0.29);
+            const canopy = stage(growth, 0.09 + i * 0.065, 0.39);
             return (
               <g
                 key={i}
                 className="growing"
                 style={{ transform: `translateY(${(y + 22) * height}px) scale(${s})` }}
               >
+                <path d={`M0 2Q${x * 0.68} -4 ${x} -23 Q${x * 0.6} -9 0 -2Z`} fill="#624632" />
                 <path
-                  d={`M0 0 Q${x * 0.65} -6 ${x} -23`}
-                  stroke="#644934"
-                  strokeWidth="2.6"
+                  d={`M${x * 0.56} -10 q${x * -0.1} -5 ${x * 0.02} -12`}
                   fill="none"
+                  stroke="#624632"
+                  strokeWidth="1.25"
                 />
                 <g
                   className="growing"
-                  style={{ transform: `translate(${x}px,-22px) scale(${canopy})` }}
+                  style={{ transform: `translate(${x}px,-22px) scale(${(canopy * r) / 18})` }}
                 >
-                  <circle r={r} fill={colors[i % 2]} />
-                  <circle cx={-r * 0.29} cy={-r * 0.22} r={r * 0.84} fill={colors[1 + (i % 2)]} />
-                  <circle cx={r * 0.32} cy={-r * 0.48} r={r * 0.65} fill={colors[2 + (i % 2)]} />
-                  {Array.from({ length: 9 }, (_, j) => (
-                    <g
-                      key={j}
-                      className="growing"
-                      style={{
-                        transform: `translate(${Math.cos(j * 2.4 + i) * r * 0.31 * Math.sqrt(j)}px,${Math.sin(j * 2.4 + i) * r * 0.3 * Math.sqrt(j) - 4}px) rotate(${j * 71}deg) scale(${stage(growth, 0.23 + i * 0.046 + j * 0.026, 0.16)})`,
-                      }}
-                    >
-                      {pink ? (
-                        <path
-                          d="M0 0C-8 -3 -3 -7 0 -3C4 -8 7 -3 3 0C7 6 0 6 0 2C-6 6 -6 -1 0 0"
-                          fill={colors[3 + (j % 2)]}
-                        />
-                      ) : (
-                        <path d="M-4 0Q0 -5 5 -1Q3 4 -4 0" fill={colors[2 + (j % 3)]} />
-                      )}
-                    </g>
-                  ))}
+                  <Foliage pink={pink} variant={i % 2} />
                 </g>
               </g>
             );
@@ -108,7 +118,20 @@ function Tree({ plant, growth = 1 }: { plant: number; growth?: number }) {
     </g>
   );
 }
-const Scene = memo(function Scene() {
+// One path per depth layer. Repeated rows meet exactly after one animation cycle.
+function showers(count: number, length: number) {
+  let d = "";
+  for (let i = 0; i < count; i++) {
+    const x = ((i * 137) % 400) - 12,
+      y = (i * i * 13 + i * 11) % 83;
+    for (let row = -2; row <= 2; row++)
+      d += `M${x - 14 * row} ${y + 84 * row}l${-length / 6} ${length}`;
+  }
+  return d;
+}
+const fineRain = showers(33, 6),
+  nearRain = showers(17, 10);
+const Scene = memo(function Scene({ rain }: { rain: boolean }) {
   return (
     <>
       <defs>
@@ -122,20 +145,40 @@ const Scene = memo(function Scene() {
         </linearGradient>
       </defs>
       <rect width="360" height="174" fill="url(#sky)" />
-      <g fill="#ffefb4">
-        <circle cx="266" cy="50" r="44" opacity=".15" />
-        <circle cx="266" cy="50" r="32" opacity=".23" />
-        <circle cx="266" cy="50" r="21" />
-      </g>
-      <path
-        className="drift"
-        d="M7 47 Q12 38 24 40 C30 17 61 19 68 35 Q88 30 95 47Z M250 68 Q258 61 267 62 Q282 42 302 59 Q317 56 322 68Z"
-        fill="white"
-        opacity=".49"
-      />
-      <g fill="none" stroke="#325f55" strokeWidth="1.5" strokeLinecap="round" opacity=".7">
-        <path d="M97 52q6 -1 9 4q2 -6 8 -7M113 38q4 -1 7 3q2 -5 7 -5" />
-      </g>
+      {rain ? (
+        <g className="drift" fill="#627f93">
+          <path
+            opacity=".36"
+            d="M-45 44Q-25 16 6 29Q27 0 64 19Q90 2 120 31Q155 24 171 51H-45ZM179 37Q210 7 237 22Q269 -7 295 19Q325 4 357 25Q390 18 408 41H179Z"
+          />
+          <path
+            opacity=".48"
+            d="M-33 64Q-5 34 21 43Q62 12 86 42Q126 35 143 64ZM207 59Q223 42 246 46Q268 13 301 37Q326 26 344 46Q371 39 395 59Z"
+          />
+        </g>
+      ) : (
+        <>
+          <g fill="#ffefb4" className="daylight">
+            <circle cx="266" cy="50" r="44" opacity=".15" />
+            <circle cx="266" cy="50" r="32" opacity=".23" />
+            <circle cx="266" cy="50" r="21" />
+          </g>
+          <g className="moonlight" fill="#fff3c9">
+            <circle cx="266" cy="50" r="32" opacity=".1" />
+            <path d="M272 31A20 20 0 1 0 285 59A19 19 0 0 1 272 31" />
+            <path d="M55 15v6m-3-3h6M135 38v4m-2-2h4M311 21v5m-2.5-2.5h5" stroke="#fff3c9" />
+          </g>
+          <path
+            className="drift"
+            d="M7 47 Q12 38 24 40 C30 17 61 19 68 35 Q88 30 95 47Z M250 68 Q258 61 267 62 Q282 42 302 59 Q317 56 322 68Z"
+            fill="white"
+            opacity=".49"
+          />
+          <g fill="none" stroke="#325f55" strokeWidth="1.5" strokeLinecap="round" opacity=".7">
+            <path d="M97 52q6 -1 9 4q2 -6 8 -7M113 38q4 -1 7 3q2 -5 7 -5" />
+          </g>
+        </>
+      )}
       <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="#83ac97" />
       <path d="M0 105 Q68 78 134 107 T270 99 T360 87 V174H0Z" fill="#508873" />
       <path d="M0 110 Q40 92 128 121 T360 97V174H0Z" fill="#366e58" />
@@ -152,10 +195,24 @@ const Scene = memo(function Scene() {
         </g>
       ))}
       <rect width="360" height="174" fill="var(--zen-tint)" />
+      {rain && (
+        <>
+          <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="#365e79" opacity=".26" />
+          <path
+            className="shower distant"
+            d={fineRain}
+            stroke="#d7f0ff"
+            opacity=".5"
+            strokeWidth=".95"
+          />
+        </>
+      )}
     </>
   );
 });
-export function Landscape({
+export const Landscape = memo(function Landscape({
+  rain,
+  preview,
   plant,
   progress,
   paused,
@@ -163,22 +220,34 @@ export function Landscape({
   plant: number;
   progress: number;
   paused: boolean;
+  rain: boolean;
+  preview: boolean;
 }) {
   return (
     <svg viewBox="0 0 360 174" className={paused ? "landscape still" : "landscape"} aria-hidden>
-      <Scene />
+      <Scene rain={rain} />
       <g transform="translate(180 135)">
         <g key={plant} className="tree-drag">
           <g className="tree-enter">
             <g className="tree-breeze">
-              <Tree plant={plant} growth={progress} />
+              <Tree key={preview ? "preview" : "session"} plant={plant} growth={progress} />
             </g>
           </g>
         </g>
       </g>
+      {rain && (
+        <g stroke="#e1f6ff" fill="none" strokeLinecap="round">
+          <path className="shower" d={nearRain} strokeWidth="1.25" opacity=".62" />
+          <path
+            className="ripples"
+            d="M63 150q9-3 18 0q-9 3-18 0M238 156q11-3 22 0q-11 3-22 0M116 165q7-2 14 0q-7 2-14 0"
+            opacity=".45"
+          />
+        </g>
+      )}
     </svg>
   );
-}
+});
 export const Grove = memo(function Grove({ garden }: { garden: Focus["garden"] }) {
   const last = garden.slice(-12);
   return (

@@ -59,6 +59,7 @@ function FocusPage() {
     settings({ minutes: value });
   }
   const plant = f.plant;
+  const rain = f.ticking && f.sound === "rain";
   const running = f.timer.state === "running",
     finished = f.timer.state === "finished";
   const { expanded, toggle, fallback } = useImmersive(running);
@@ -90,6 +91,7 @@ function FocusPage() {
   };
   return (
     <div
+      data-weather={rain ? "rain" : "clear"}
       className={`zen stack gap-3 max-w-md mx-auto ${expanded ? "immersive" : ""} ${active || finished ? "in-session" : ""}`}
     >
       <header data-guide="focusTools" className="row justify-between">
@@ -137,6 +139,8 @@ function FocusPage() {
             data-swipe={!active && !finished ? "tree" : undefined}
           >
             <Landscape
+              rain={rain}
+              preview={!active && !finished}
               paused={active && !running}
               plant={choice}
               progress={finished ? 1 : active ? progress : 0.84}
