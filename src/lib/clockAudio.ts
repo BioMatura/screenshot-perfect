@@ -15,31 +15,40 @@ let preview = false;
 let rainData: Float32Array | undefined;
 const previewMs = { clock: 1250, rain: 4100 } as const;
 
-// A rounded attack and short decay leave silence between ticks.
-function tickEnvelope(seconds: number) {
-  if (seconds >= 0.1) return 0;
-  const attack = 1 - Math.exp(-seconds / 0.0015);
-  const tail = Math.min(1, (0.1 - seconds) / 0.015);
-  return 0.62 * attack * Math.exp(-seconds / 0.015) * tail;
-}
-
-function clockTone() {
-  const data = new Float32Array(hz);
-  for (let i = 0; i < hz / 10; i++) {
-    const phase = (2 * Math.PI * i) / hz;
-    // Inharmonic resonances give the tap a soft, hollow wooden quality.
-    const tone =
-      0.34 * Math.sin(550 * phase) +
-      0.31 * Math.sin(910 * phase) +
-      0.18 * Math.sin(1470 * phase) +
-      0.1 * Math.sin(2080 * phase) +
-      0.06 * Math.sin(2830 * phase);
-    data[i] = tickEnvelope(i / hz) * tone;
+// Two slightly different contacts of the escapement, one second apart.
+// A short burst of filtered noise avoids a sustained musical pitch.
+export function clockTicks() {
+  const data = new Float32Array(2 * hz);
+  let seed = 127;
+  for (const beat of [0, 1]) {
+    const start = beat * hz;
+    const length = Math.round(0.038 * hz);
+    let fast = 0,
+      slow = 0,
+      smooth = 0,
+      peak = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / hz;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const noise = seed / 2147483648 - 1;
+      fast += (beat ? 0.53 : 0.61) * (noise - fast);
+      slow += 0.19 * (fast - slow);
+      smooth += 0.58 * (fast - slow - smooth);
+      // The pawl settles just after the initial click.
+      const rebound = t - (beat ? 0.005 : 0.004);
+      const envelope =
+        Math.exp(-t / 0.0032) + (rebound > 0 ? 0.42 * Math.exp(-rebound / 0.004) : 0);
+      const sample = smooth * envelope * Math.min(1, i / 5, (length - i - 1) / 48);
+      data[start + i] = sample;
+      peak = Math.max(peak, Math.abs(sample));
+    }
+    const gain = 0.44 / peak;
+    for (let i = start; i < start + length; i++) data[i] = data[i]! * gain;
   }
   return data;
 }
 
-// A single PCM second loops on the audio thread, without media seeks or JS timers.
+// Loop on the audio thread, without media seeks or JS timers.
 export function syncTick(end: number, audition = false) {
   if (
     !ticking ||
@@ -61,7 +70,7 @@ export function syncTick(end: number, audition = false) {
   rhythm.loop = true;
   rhythm.connect(tickGain);
   const phase = now - deadline;
-  rhythm.start(now, phase - Math.floor(phase));
+  rhythm.start(now, phase - Math.floor(phase / tickBuffer.duration) * tickBuffer.duration);
   if (!audition) rhythm.stop(Math.max(now, deadline));
 }
 
@@ -185,8 +194,9 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
       if (!tickGain || tickGain.context !== audio) {
         tickGain = audio.createGain();
         tickGain.connect(audio.destination);
-        tickBuffer = audio.createBuffer(1, hz, hz);
-        tickBuffer.getChannelData(0).set(clockTone());
+        const ticks = clockTicks();
+        tickBuffer = audio.createBuffer(1, ticks.length, hz);
+        tickBuffer.getChannelData(0).set(ticks);
       }
       ticking = true;
       preview = end === undefined;
@@ -218,7 +228,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
       }
     }
     if (cachedSound !== sound || player.error) {
-      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : clockTone());
+      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : clockTicks());
       cachedSound = sound;
     } else player.currentTime = 0;
     preview = end === undefined;

@@ -1,3 +1,4 @@
+import { clockTicks } from "@/lib/clockAudio";
 import { describe, expect, it } from "vitest";
 import { advance, displayTime, freshFocus, remaining } from "../lib/focus";
 import { emptyData } from "../lib/types";
@@ -35,4 +36,16 @@ describe("Skupienie", () => {
     expect(parse(data)).toEqual({ ok: true, data });
     expect(parse({ ...data, focus: { ...running, minutes: -5 } }).ok).toBe(false);
   });
+});
+
+it("tyka co sekundę, z ciszą między uderzeniami i bez przesterowania", () => {
+  const samples = clockTicks();
+  const rate = 24000;
+  expect(samples.length).toBe(2 * rate);
+  for (const start of [0, rate]) {
+    const click = samples.slice(start, start + rate * 0.04);
+    expect(Math.max(...click.map(Math.abs))).toBeCloseTo(0.44);
+    expect(samples.slice(start + click.length, start + rate).every((x) => x === 0)).toBe(true);
+  }
+  expect(samples.slice(0, 100).some((x, i) => x !== samples[rate + i])).toBe(true);
 });
