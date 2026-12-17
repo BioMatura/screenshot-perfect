@@ -13,20 +13,26 @@ let preview = false;
 let rainData: Float32Array | undefined;
 const previewMs = { clock: 1250, rain: 4100 } as const;
 
-// Integer frequencies keep the tone continuous across each one-second pulse.
-// A quiet floor keeps the sound audible between peaks without hard attacks.
-function envelope(phase: number) {
-  return 0.016 + 0.055 * (0.5 + 0.5 * Math.cos(phase)) ** 6;
+// A rounded attack and short decay leave silence between ticks.
+function tickEnvelope(seconds: number) {
+  if (seconds >= 0.1) return 0;
+  const attack = 1 - Math.exp(-seconds / 0.0015);
+  const tail = Math.min(1, (0.1 - seconds) / 0.015);
+  return 0.62 * attack * Math.exp(-seconds / 0.015) * tail;
 }
 
-function pulse() {
+function clockTone() {
   const data = new Float32Array(8 * hz);
   for (let i = 0; i < hz; i++) {
     const phase = (2 * Math.PI * i) / hz;
-
+    // Inharmonic resonances give the tap a soft, hollow wooden quality.
     const tone =
-      Math.sin(220 * phase) + 0.24 * Math.sin(440 * phase) + 0.07 * Math.sin(660 * phase);
-    data[i] = (accent ? 0.75 : envelope(phase)) * tone;
+      0.34 * Math.sin(550 * phase) +
+      0.31 * Math.sin(910 * phase) +
+      0.18 * Math.sin(1470 * phase) +
+      0.1 * Math.sin(2080 * phase) +
+      0.06 * Math.sin(2830 * phase);
+    data[i] = accent ? tone : tickEnvelope(i / hz) * tone;
   }
   for (let offset = hz; offset < data.length; offset += hz) data.copyWithin(offset, 0, hz);
   return data;
@@ -34,7 +40,7 @@ function pulse() {
 
 // The media element supplies a steady tone. Its gain follows the same deadline
 // as displayTime(), independently of decoding delays and media loop boundaries.
-export function syncPulse(end: number, audition = false) {
+export function syncTick(end: number, audition = false) {
   if ((preview && !audition) || cachedSound !== "clock" || !player || player.paused) return;
   if (!audio || !accent) {
     const phase = (Date.now() - end) / 1000 - player.currentTime;
@@ -53,7 +59,7 @@ export function syncPulse(end: number, audition = false) {
   rhythm?.stop();
   const buffer = audio.createBuffer(1, hz, hz);
   const values = buffer.getChannelData(0);
-  for (let i = 0; i < hz; i++) values[i] = envelope((2 * Math.PI * i) / hz) / 0.75;
+  for (let i = 0; i < hz; i++) values[i] = tickEnvelope(i / hz);
   rhythm = audio.createBufferSource();
   rhythm.buffer = buffer;
   rhythm.loop = true;
@@ -196,7 +202,7 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
       }
     }
     if (cachedSound !== sound || player.error) {
-      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : pulse());
+      player.src = wavUrl(sound === "rain" ? (rainData ??= rain()) : clockTone());
       cachedSound = sound;
     } else player.currentTime = 0;
     preview = end === undefined;
@@ -221,10 +227,10 @@ export async function playClock(sound: "rain" | "clock", volume: number, end?: n
     }
     if (id !== generation) return;
     if (sound === "clock") {
-      if (end !== undefined) syncPulse(end);
+      if (end !== undefined) syncTick(end);
       else if (accent && audio) {
-        // Start the preview just before the first peak.
-        syncPulse(Date.now() + 1100, true);
+        // Leave a short lead-in for the media decoder before the first tap.
+        syncTick(Date.now() + 1100, true);
       }
     }
     return playing();
