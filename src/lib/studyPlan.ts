@@ -1,3 +1,4 @@
+import { textbook } from "./textbook";
 import { sections } from "./checklist";
 import { modules } from "./plan";
 import type { AppData } from "./types";
@@ -66,6 +67,7 @@ export function validOrder(order: unknown): order is number[] {
 }
 
 export function studyPlan({ studyMode, blockOrder }: AppData["settings"]) {
+  if (!studyMode || studyMode === "book") return textbook;
   const custom = studyMode === "biolca";
   const groups = !custom
     ? original

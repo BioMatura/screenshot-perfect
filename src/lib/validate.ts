@@ -402,7 +402,10 @@ export function readData(raw: unknown): BackupResult {
       recent: strings(raw["recent"]),
       studyDays: strings(raw["studyDays"]),
       settings: {
-        ...(s["studyMode"] === "biolca" || s["studyMode"] === "biopola"
+        ...(typeof s["grade"] === "number" && [1, 2, 3, 4].includes(s["grade"])
+          ? { grade: s["grade"] }
+          : {}),
+        ...(s["studyMode"] === "book" || s["studyMode"] === "biolca" || s["studyMode"] === "biopola"
           ? { studyMode: s["studyMode"] }
           : {}),
         ...(validOrder(s["blockOrder"]) ? { blockOrder: s["blockOrder"] } : {}),
@@ -445,7 +448,11 @@ export function parseBackup(text: string): BackupResult {
       (!isObj(d["planDone"]) || Object.values(d["planDone"]).some((x) => x !== true))) ||
     (d["focus"] !== undefined && !validFocus(d["focus"])) ||
     !isObj(d["settings"]) ||
+    (d["settings"]["grade"] !== undefined &&
+      (typeof d["settings"]["grade"] !== "number" ||
+        ![1, 2, 3, 4].includes(d["settings"]["grade"]))) ||
     (d["settings"]["studyMode"] !== undefined &&
+      d["settings"]["studyMode"] !== "book" &&
       d["settings"]["studyMode"] !== "biopola" &&
       d["settings"]["studyMode"] !== "biolca") ||
     (d["settings"]["blockOrder"] !== undefined && !validOrder(d["settings"]["blockOrder"])) ||

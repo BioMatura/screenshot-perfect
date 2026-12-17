@@ -1,5 +1,6 @@
 // Curated by subject from the public @aniodbiologii playlists. Topic numbers
 // follow the stable bp-<topic>-<item> keys. Zero denotes a full exam paper.
+import { byNumber } from "./textbook";
 export const primaryAuthor = "aniodbiologii";
 export const channel = "https://www.youtube.com/@aniodbiologii";
 export type Film = {
@@ -1172,6 +1173,11 @@ export function filmsFor(section: number, list: Film[] = videos) {
 }
 
 export function filmsForTopics(ids: number[], list: Film[] = videos) {
+  const book = byNumber.get(ids[0] ?? 0);
+  if (book)
+    return list
+      .filter((v) => book.filmIds.includes(v.id))
+      .sort((a, b) => filmRank(a, 0) - filmRank(b, 0));
   const seen = new Set<string>();
   return ids
     .flatMap((id) => filmsFor(id, list))

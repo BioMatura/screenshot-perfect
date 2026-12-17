@@ -1,3 +1,5 @@
+import { GradeTabs } from "@/components/GradeTabs";
+import { byNumber, bookChecks, usesBook } from "@/lib/textbook";
 import { studyPlan } from "@/lib/studyPlan";
 import { PlanPicker } from "@/components/PlanPicker";
 import { Disclosure, Reveal } from "@/components/Reveal";
@@ -10,7 +12,7 @@ import { useState } from "react";
 import { ChevronDown, ExternalLink, BookOpen, Check, Bookmark, ArrowRight } from "lucide-react";
 import { ckeGuide, curriculum } from "@/lib/plan";
 import { checklist } from "@/lib/checklist";
-import { useAppData, togglePlan } from "@/lib/store";
+import { useAppData, updateSettings, togglePlan } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 import { ProgressBar } from "@/components/ui-kit";
 import { StudyNav, ModuleIcon } from "@/components/study-nav";
@@ -39,25 +41,50 @@ function Requirements() {
   const [opened, open] = useViewState<number | null>("opened", null);
   const [selected, select] = useViewState<string | null>("selected", null);
   const plan = studyPlan(data.settings);
-  const custom = data.settings.studyMode === "biolca";
+  const book = usesBook(data.settings);
+  const custom = book || data.settings.studyMode === "biolca";
   const lastGroup = plan.find((g) =>
-    g.topics.some((s) => s.items.some((item) => item.id === bookmark)),
+    g.topics.some(
+      (s) =>
+        s.items.some((item) => item.id === bookmark) ||
+        byNumber.get(s.num)?.related.some((item) => item.id === bookmark),
+    ),
   );
-  const last = lastGroup?.topics.find((s) => s.items.some((item) => item.id === bookmark));
+  const last = lastGroup?.topics.find(
+    (s) =>
+      s.items.some((item) => item.id === bookmark) ||
+      byNumber.get(s.num)?.related.some((item) => item.id === bookmark),
+  );
   const search = normalize(query.trim());
-  const items = checklist;
+  const items = book ? bookChecks : checklist;
   const count = items.filter((g) => done[g.id]).length;
   const rows = plan
+    .filter((g) => !book || search || Math.floor(g.number / 100) === (data.settings.grade ?? 1))
     .map(({ title, number, icon, label, topics: group }) => {
       const all = group.flatMap((s) => s.items);
-      const requirements = new Set(all.map((item) => item.id));
+      const requirements = new Set(
+        group.flatMap((s) => byNumber.get(s.num)?.related ?? s.items).map((item) => item.id),
+      );
       const visible = group
         .map((s) => ({
           ...s,
           matches: s.items.filter(
             (g) =>
               (filter === "Wszystkie" || (filter === "Umiem") === !!done[g.id]) &&
-              normalize(label + " " + title + " " + s.title + " " + g.text).includes(search),
+              normalize(
+                label +
+                  " " +
+                  title +
+                  " " +
+                  s.title +
+                  " " +
+                  g.text +
+                  " " +
+                  (byNumber
+                    .get(s.num)
+                    ?.related.map((r) => r.text)
+                    .join(" ") ?? ""),
+              ).includes(search),
           ),
         }))
         .filter((s) => s.matches.length);
@@ -73,7 +100,8 @@ function Requirements() {
           (l) =>
             !l.demo &&
             (custom
-              ? l.requirements.some((r) => requirements.has(r.id))
+              ? (book && String(l.moduleNumber) === byNumber.get(group[0]!.num)?.moduleNumber) ||
+                l.requirements.some((r) => requirements.has(r.id))
               : Number(l.moduleNumber) === number),
         ),
       };
@@ -81,6 +109,9 @@ function Requirements() {
     .filter((r) => r.visible.length);
   function choose(id: string | null) {
     select(id);
+    remember(id);
+  }
+  function remember(id: string | null) {
     if (id) {
       saveBookmark(id);
       try {
@@ -95,6 +126,7 @@ function Requirements() {
     if (!lastGroup || !target) return;
     setFilter("Wszystkie");
     setQuery("");
+    if (book) updateSettings({ grade: Math.floor(lastGroup.number / 100) });
     open(lastGroup.number);
     select(target);
     requestAnimationFrame(() =>
@@ -107,7 +139,7 @@ function Requirements() {
       <section className="rounded-3xl bg-secondary p-4 space-y-2">
         <div className="row justify-between">
           <h1 className="text-xl">
-            <Emoji>🎯</Emoji> Wymagania
+            <Emoji>🎯</Emoji> {book ? "Tematy" : "Wymagania"}
           </h1>
           <b className="text-sm tabular-nums">
             {count} / {items.length}
@@ -118,10 +150,18 @@ function Requirements() {
           <div className="flex items-center justify-between gap-2">
             <PlanPicker />
             <span className="text-right">
-              {custom ? "Podział źródłowy @biopola_matura" : "Podział według @biopola_matura"}
+              {book
+                ? "Klasy 1–4"
+                : custom
+                  ? "Podział źródłowy @biopola_matura"
+                  : "Podział według @biopola_matura"}
             </span>
           </div>
-          <p>Hasła w planerze są skrócone. Pełne wymagania znajdziesz w podstawie programowej.</p>
+          <p>
+            {book
+              ? "Odhaczaj tematy z książki. Rozwiń temat, aby zobaczyć powiązane wymagania i filmy."
+              : "Hasła w planerze są skrócone. Pełne wymagania znajdziesz w podstawie programowej."}
+          </p>
           <div className="flex flex-wrap gap-x-4">
             <a className="plain text-xs" href={ckeGuide} target="_blank" rel="noreferrer">
               Informator CKE <ExternalLink size={14} />
@@ -142,11 +182,22 @@ function Requirements() {
             className="flex items-center w-full text-left text-sm font-semibold gap-2 min-h-11 rounded-xl bg-card px-3 py-2"
           >
             <Bookmark className="shrink-0 text-primary" size={16} />
-            Wróć do działu · {last.title}
+            Wróć · {book && "Kl. " + byNumber.get(last.num)?.grade + " · "}
+            {last.title}
             <ArrowRight size={16} className="shrink-0 ml-auto" />
           </button>
         )}
       </section>
+      {book && (
+        <GradeTabs
+          onSelect={() => {
+            setQuery("");
+            open(null);
+            select(null);
+            setFilter("Wszystkie");
+          }}
+        />
+      )}
       <div className="relative">
         <Search
           size={17}
@@ -241,6 +292,8 @@ function Requirements() {
                   {visible.map((s) => {
                     const id = s.items[0]!.id;
                     const topic = s.num;
+                    const unit = byNumber.get(topic);
+                    const checks = unit?.related ?? s.matches;
                     const filmCount = filmsForTopics(s.ids).length;
                     const show =
                       selected === id || (!!search && visible.length === 1 && selected === null);
@@ -251,18 +304,38 @@ function Requirements() {
                         id={id}
                         className="border-t scroll-mt-[calc(4rem+env(safe-area-inset-top))]"
                       >
-                        <button
-                          aria-expanded={show}
-                          className="flex w-full min-h-12 py-2 gap-2 items-center text-left text-sm font-semibold"
-                          onClick={() => choose(show ? "" : id)}
-                        >
-                          <span className="flex-1">{s.title}</span>
-                          <span className="text-xs text-primary">
-                            {n === s.items.length ? "✓ " : ""}
-                            {n}/{s.items.length}
-                          </span>
-                          <ChevronDown size={15} className={show ? "rotate-180" : ""} />
-                        </button>
+                        <div className="flex items-center">
+                          {unit && (
+                            <label className="min-h-11 w-10 flex items-center shrink-0">
+                              <input
+                                type="checkbox"
+                                className="size-5 accent-primary"
+                                aria-label={"Przerobiono " + s.title}
+                                checked={!!done[id]}
+                                onChange={() => {
+                                  togglePlan(id);
+                                  remember(id);
+                                }}
+                              />
+                            </label>
+                          )}
+                          <button
+                            aria-expanded={show}
+                            className="flex w-full min-h-12 py-2 gap-2 items-center text-left text-sm font-semibold"
+                            onClick={() => choose(show ? "" : id)}
+                          >
+                            <span className={unit && done[id] ? "flex-1 text-primary" : "flex-1"}>
+                              {s.title}
+                            </span>
+                            {!unit && (
+                              <span className="text-xs text-primary">
+                                {n === s.items.length ? "✓ " : ""}
+                                {n}/{s.items.length}
+                              </span>
+                            )}
+                            <ChevronDown size={15} className={show ? "rotate-180" : ""} />
+                          </button>
+                        </div>
                         <Reveal open={show}>
                           <div className="flex flex-wrap gap-3 items-center text-xs text-primary">
                             {filmCount > 0 && (
@@ -287,7 +360,15 @@ function Requirements() {
                               </a>
                             ))}
                           </div>
-                          {s.matches.map((g) => (
+                          {unit && (
+                            <p className="hint pb-2">
+                              {checks.length
+                                ? "Powiązane wymagania"
+                                : "Brak osobnego wymagania na liście."}
+                              {!filmCount && " Brak przypisanego filmu."}
+                            </p>
+                          )}
+                          {checks.map((g) => (
                             <label
                               key={g.id}
                               className={`flex gap-2 px-2 py-3 items-start min-h-12 cursor-pointer border-t ${done[g.id] ? "bg-secondary/60 text-primary" : ""}`}
@@ -302,7 +383,7 @@ function Requirements() {
                                 }}
                               />
                               <span className="text-xs mt-0.5 text-muted-foreground tabular-nums">
-                                {s.items.indexOf(g) + 1}.
+                                {(unit?.related ?? s.items).indexOf(g) + 1}.
                               </span>
                               <span className="flex-1 text-sm leading-relaxed">{g.text}</span>
                             </label>

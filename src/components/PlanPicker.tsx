@@ -10,7 +10,8 @@ export function PlanPicker() {
     data: { settings },
   } = useAppData();
   const [open, setOpen] = useState(false);
-  const custom = settings.studyMode === "biolca";
+  const custom = settings.studyMode ?? "book";
+  const names = { book: "Podręcznik", biopola: "BIOPoli", biolca: "Biolca" };
   const [mode, setMode] = useState(custom);
   const [order, setOrder] = useState<number[]>([]);
   function move(i: number, by: number) {
@@ -30,31 +31,36 @@ export function PlanPicker() {
         }}
       >
         <SlidersHorizontal size={15} />
-        Plan {custom ? "Biolca" : "BIOPoli"}
+        {custom === "book" ? "Podręcznik" : "Plan " + names[custom]}
       </button>
       <Modal
         open={open}
         onClose={() => setOpen(false)}
         title="Plan nauki"
-        description="Wybór zmienia kolejność w Wymaganiach i Filmach. Zaznaczenia i notatki są wspólne."
+        description="Wybór dotyczy wymagań i filmów. Zachowasz notatki i zaznaczone wymagania."
       >
         <div
           role="group"
           aria-label="Wybierz plan"
-          className="grid grid-cols-2 gap-1 rounded-2xl bg-secondary p-1"
+          className="grid grid-cols-[1.4fr_1fr_1fr] gap-1 rounded-2xl bg-secondary p-1"
         >
-          {["BIOPoli", "Biolca"].map((name, i) => (
+          {(["book", "biopola", "biolca"] as const).map((name) => (
             <button
-              key={name}
-              aria-pressed={mode === (i === 1)}
+              key={names[name]}
+              aria-pressed={mode === name}
               className="min-h-11 rounded-xl text-sm font-semibold aria-pressed:bg-card aria-pressed:shadow-sm"
-              onClick={() => setMode(i === 1)}
+              onClick={() => setMode(name)}
             >
-              {name}
+              {names[name]}
             </button>
           ))}
         </div>
-        {mode ? (
+        {mode === "book" ? (
+          <p className="hint">
+            Tematy w kolejności z podręczników dla klas 1–4. Każdy temat możesz odhaczyć osobno,
+            niezależnie od wymagań.
+          </p>
+        ) : mode === "biolca" ? (
           <>
             <p className="hint">
               Plan Biolca łączy części tego samego tematu i grupuje pasujące filmy. Fizjologia
@@ -109,8 +115,8 @@ export function PlanPicker() {
             className="flex-1"
             onClick={() => {
               updateSettings({
-                studyMode: mode ? "biolca" : "biopola",
-                ...(mode ? { blockOrder: order } : {}),
+                studyMode: mode,
+                ...(mode === "biolca" ? { blockOrder: order } : {}),
               });
               setOpen(false);
             }}

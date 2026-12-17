@@ -6,7 +6,7 @@ export const pages = {
   ],
   "/wymagania": [
     "Wymagania maturalne z biologii – Biolca",
-    "Przeglądaj plan nauki biologii według modułów BIOPoli. Zaznacz opanowane zagadnienia i znajdź tematy do powtórki.",
+    "Przeglądaj plan nauki biologii według rozdziałów podręczników dla klas 1–4. Zaznacz opanowane zagadnienia i znajdź tematy do powtórki.",
   ],
   "/filmy": [
     "Filmy do matury z biologii – Biolca",

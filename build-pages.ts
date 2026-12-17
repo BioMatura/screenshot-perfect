@@ -1,8 +1,8 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { origin, pages, publicPaths, type Page } from "./src/lib/head";
-import { modules, ckeGuide, curriculum, planCredit } from "./src/lib/plan";
-import { sections } from "./src/lib/checklist";
+import { ckeGuide, curriculum } from "./src/lib/plan";
+import { textbook } from "./src/lib/textbook";
 import { filmAuthor, videos, watchUrl } from "./src/lib/videos";
 
 const escape = (s: string) =>
@@ -15,11 +15,11 @@ const escape = (s: string) =>
 function content(path: Page) {
   if (path === "/wymagania")
     return (
-      `<p>${escape(planCredit)}</p><p><a href="${ckeGuide}">Informator CKE</a> · <a href="${curriculum}#page=248">Podstawa programowa</a></p>` +
-      modules
+      `<p><a href="${ckeGuide}">Informator CKE</a> · <a href="${curriculum}#page=248">Podstawa programowa</a></p>` +
+      textbook
         .map(
-          (name, i) =>
-            `<h2>${i + 1}. ${escape(name)}</h2><ul>${sections.map((s, j) => (s.module === i + 1 ? `<li><a href="/filmy?dzial=${j + 1}">${escape(s.title)}</a></li>` : "")).join("")}</ul>`,
+          (g) =>
+            `<h2>${g.label} · ${escape(g.title)}</h2><ul>${g.topics.map((t) => `<li>${t.filmIds.length ? `<a href="/filmy?dzial=${t.num}">${escape(t.title)}</a>` : escape(t.title)}</li>`).join("")}</ul>`,
         )
         .join("")
     );

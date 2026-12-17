@@ -1,3 +1,4 @@
+import { bookChecks, usesBook } from "@/lib/textbook";
 import { useHomeEditor } from "@/components/HomeEditor";
 
 import { Planner } from "@/components/Planner";
@@ -133,6 +134,7 @@ function Home() {
     (returnTo.current ?? menuButton.current)?.focus({ preventScroll: true });
   const [menu, setMenu] = useState(false);
   const [appearance, setAppearance] = useState(false);
+  const planItems = usesBook(data.settings) ? bookChecks : checklist;
   const { name, examDate, hiddenHome = [] } = data.settings;
   const { show, widget, toolbar, trigger, editing } = useHomeEditor(hiddenHome, tour);
   const statsVisible = show("reviews") || show("completed");
@@ -309,9 +311,9 @@ function Home() {
                 to="/wymagania"
                 className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
               >
-                <Emoji>🎯</Emoji> Wymagania
+                <Emoji>🎯</Emoji> {usesBook(data.settings) ? "Tematy" : "Wymagania"}
                 <span className="text-xs tabular-nums">
-                  {checklist.filter((g) => data.planDone?.[g.id]).length}/{checklist.length}
+                  {planItems.filter((g) => data.planDone?.[g.id]).length}/{planItems.length}
                 </span>
               </Link>,
             )}

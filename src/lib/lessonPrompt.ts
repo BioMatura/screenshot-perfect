@@ -1,3 +1,4 @@
+import { byNumber } from "./textbook";
 import { sections } from "./checklist";
 import { modules } from "./plan";
 import { SCHEMA_VERSION } from "./types";
@@ -5,15 +6,21 @@ import { filmAuthor, watchUrl, type Film } from "./videos";
 
 // Only public catalogue data goes into the clipboard.
 export function lessonPrompt(film: Film, topic: number) {
+  const book = byNumber.get(topic);
   const section = sections[topic - 1];
-  const moduleNumber = section?.module ?? "Arkusze";
-  const moduleTitle = section ? modules[section.module - 1] : "Całe arkusze";
-  const requirements = section?.items.map(({ id, text }) => ({ id, text })) ?? [];
+  const moduleNumber = book?.moduleNumber ?? section?.module ?? "Arkusze";
+  const moduleTitle = book?.moduleTitle ?? (section ? modules[section.module - 1] : "Całe arkusze");
+  const requirements =
+    (book?.related ?? section?.items)?.map(({ id, text }) => ({ id, text })) ?? [];
   const lesson = {
     id: `biolca-${topic}-${film.id}`,
     moduleNumber,
     moduleTitle,
-    topic: section ? section.title + " • " + film.title : film.title,
+    topic: book
+      ? book.title + " • " + film.title
+      : section
+        ? section.title + " • " + film.title
+        : film.title,
     order: topic,
     requirements,
   };

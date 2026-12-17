@@ -110,7 +110,8 @@ export type AppData = {
   recent: string[];
   studyDays: string[];
   settings: {
-    studyMode?: "biopola" | "biolca";
+    studyMode?: "biopola" | "biolca" | "book";
+    grade?: number;
     blockOrder?: number[];
     name: string;
     examDate: string;

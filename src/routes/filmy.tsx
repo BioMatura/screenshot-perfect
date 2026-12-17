@@ -1,3 +1,5 @@
+import { GradeTabs } from "@/components/GradeTabs";
+import { byNumber, usesBook } from "@/lib/textbook";
 import { studyPlan } from "@/lib/studyPlan";
 import { PlanPicker } from "@/components/PlanPicker";
 import { Reveal } from "@/components/Reveal";
@@ -18,7 +20,8 @@ import { channel, filmAuthor, filmsForTopics, videos, watchUrl, type Film } from
 export const Route = createFileRoute("/filmy")({
   component: Library,
   validateSearch: (s): { dzial?: number } =>
-    Number.isInteger(Number(s["dzial"])) && sections[Number(s["dzial"]) - 1]
+    Number.isInteger(Number(s["dzial"])) &&
+    (sections[Number(s["dzial"]) - 1] || byNumber.has(Number(s["dzial"])))
       ? { dzial: Number(s["dzial"]) }
       : {},
   head: () => pageHead("/filmy"),
@@ -106,7 +109,11 @@ function formatOffset(seconds: number) {
 
 function Films({ initial }: { initial: number | undefined }) {
   const { data } = useAppData();
-  const plan = studyPlan(data.settings);
+  const book = initial ? byNumber.has(initial) : usesBook(data.settings);
+  const plan = studyPlan({
+    ...data.settings,
+    studyMode: book ? "book" : data.settings.studyMode === "biolca" ? "biolca" : "biopola",
+  });
   const groups = [
     ...plan,
     {
@@ -126,25 +133,28 @@ function Films({ initial }: { initial: number | undefined }) {
   const [open, setOpen] = useViewState("open", undefined as number | undefined);
   const [expanded, setExpanded] = useViewState<number[]>("extras", []);
   const q = norm(query.trim());
-  const matches = videos.filter(
+  const filtered = videos.filter(
     (v) =>
-      (filter === "Wszystkie" ||
-        (filter === "Notatki"
-          ? !!data.videoNotes?.[v.id]
-          : filter === "Lekcje"
-            ? v.kind === "Lekcja"
-            : filter === v.kind)) &&
-      (!q ||
-        norm(
-          [
-            v.title,
-            v.kind,
-            filmAuthor(v),
-            !v.author ? "Ania od biologii @aniodbiologii" : "",
-            data.videoNotes?.[v.id],
-            ...v.topics.map((t) => sections[t - 1]?.title),
-          ].join(" "),
-        ).includes(q)),
+      filter === "Wszystkie" ||
+      (filter === "Notatki"
+        ? !!data.videoNotes?.[v.id]
+        : filter === "Lekcje"
+          ? v.kind === "Lekcja"
+          : filter === v.kind),
+  );
+  const matches = filtered.filter(
+    (v) =>
+      !q ||
+      norm(
+        [
+          v.title,
+          v.kind,
+          filmAuthor(v),
+          !v.author ? "Ania od biologii @aniodbiologii" : "",
+          data.videoNotes?.[v.id],
+          ...v.topics.map((t) => sections[t - 1]?.title),
+        ].join(" "),
+      ).includes(q),
   );
   function renderFilm(v: Film, topic: number) {
     return (
@@ -183,12 +193,24 @@ function Films({ initial }: { initial: number | undefined }) {
     );
   }
   const rows = groups
+    .filter(
+      (g) =>
+        !book ||
+        initial ||
+        q ||
+        filter === "Notatki" ||
+        g.number === 8 ||
+        Math.floor(g.number / 100) === (data.settings.grade ?? 1),
+    )
     .map(({ title, number, icon, label, topics }) => {
       const used = new Set<string>();
       const parts = topics
         .filter((t) => !initial || t.ids.includes(initial))
         .map((t) => {
-          const films = filmsForTopics(t.ids, matches).filter((v) => !used.has(v.id));
+          const films = filmsForTopics(
+            t.ids,
+            book && q && norm(label + " " + title + " " + t.title).includes(q) ? filtered : matches,
+          ).filter((v) => !used.has(v.id));
           const lessons = films.filter((v) => v.kind === "Lekcja");
           const extras = films.filter((v) => v.kind !== "Lekcja");
           const fold = !q && filter === "Wszystkie" && lessons.length > 0 && extras.length > 0;
@@ -220,6 +242,15 @@ function Films({ initial }: { initial: number | undefined }) {
           </a>
         </div>
       </div>
+      {book && !initial && (
+        <GradeTabs
+          onSelect={() => {
+            search("");
+            setFilter("Wszystkie");
+            setOpen(undefined);
+          }}
+        />
+      )}
       <div className="relative">
         <Search
           size={17}

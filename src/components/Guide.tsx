@@ -62,7 +62,7 @@ const steps: Step[] = [
     target: "shortcuts",
     icon: ListChecks,
     title: "Od czego zacząć?",
-    text: "W „Wymaganiach” odhaczysz punkty planu BIOPoli. W „Filmach” znajdziesz nagrania i własne notatki.",
+    text: "W „Wymaganiach” odhaczysz tematy i wymagania. W „Filmach” znajdziesz nagrania i własne notatki.",
   },
   {
     page: "/",
@@ -76,14 +76,14 @@ const steps: Step[] = [
     target: "module",
     icon: ListChecks,
     title: "Zaplanuj naukę",
-    text: "Domyślnie masz plan BIOPoli. Dotknij nazwy planu, aby wybrać układ Biolca i zmienić kolejność bloków. Rozwiń moduł, potem temat. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
+    text: "W podręczniku wybierz klasę, rozdział i temat. Dotknij nazwy planu, aby przełączyć się na BIOPolę lub Biolcę. Zaznacz opanowane wymagania lub wybierz „Filmy”, żeby zobaczyć nagrania do tego tematu.",
   },
   {
     page: "/wymagania",
     target: "requirementFilters",
     icon: Filter,
     title: "Co jeszcze zostało?",
-    text: "„Do nauki” pokazuje tylko nieodhaczone wymagania. Wybierz „Umiem”, żeby przejrzeć opanowane punkty, lub „Wszystkie”, żeby wrócić do pełnej listy.",
+    text: "„Do nauki” pokazuje tylko nieodhaczone tematy lub wymagania. Wybierz „Umiem”, żeby przejrzeć opanowane punkty, lub „Wszystkie”, żeby wrócić do pełnej listy.",
   },
   {
     page: "/filmy",

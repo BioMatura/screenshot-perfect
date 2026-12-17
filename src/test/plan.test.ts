@@ -1,3 +1,4 @@
+import { bookTopics, bookChecks } from "@/lib/textbook";
 import { blocks, studyPlan } from "@/lib/studyPlan";
 import { filmsForTopics, videos } from "@/lib/videos";
 import { sections, checklist } from "@/lib/checklist";
@@ -33,8 +34,8 @@ it("zachowuje identyfikatory zaznaczeń we wszystkich działach", () => {
 
 describe("Dwa układy planu", () => {
   const settings = emptyData().settings;
-  it("domyślnie zachowuje moduły i kolejność BIOPoli", () => {
-    const plan = studyPlan(settings);
+  it("zachowuje moduły i kolejność BIOPoli", () => {
+    const plan = studyPlan({ ...settings, studyMode: "biopola" });
     expect(plan.map((b) => b.title)).toEqual(modules);
     expect(plan.flatMap((b) => b.topics.map((t) => t.title))).toEqual(sections.map((s) => s.title));
   });
@@ -67,5 +68,38 @@ describe("Dwa układy planu", () => {
     expect(studyPlan(data.settings).map((b) => b.number)).toEqual(order);
     order[0] = order[1]!;
     expect(read().ok).toBe(false);
+  });
+});
+
+describe("Podręczniki", () => {
+  it("domyślnie pokazuje 27 rozdziałów i 169 kolejnych tematów", () => {
+    expect(studyPlan(emptyData().settings)).toHaveLength(27);
+    expect([1, 2, 3, 4].map((g) => bookTopics.filter((t) => t.grade === g).length)).toEqual([
+      24, 51, 54, 40,
+    ]);
+    expect(new Set(bookChecks.map((t) => t.id)).size).toBe(169);
+    expect(bookTopics.find((t) => t.num === 10404)?.title).toContain("fotosynteza");
+    expect(bookTopics.find((t) => t.num === 10405)?.title).toContain("chemosynteza");
+  });
+  it("zachowuje każde wymaganie raz i odsyła do istniejących filmów", () => {
+    expect(bookTopics.flatMap((t) => t.related.map((i) => i.id)).sort()).toEqual(
+      checklist.map((i) => i.id).sort(),
+    );
+    for (const t of bookTopics)
+      expect(
+        filmsForTopics(t.ids)
+          .map((v) => v.id)
+          .sort(),
+      ).toEqual([...t.filmIds].sort());
+  });
+  it("odtwarza klasę i niezależne postępy z kopii", () => {
+    const data = emptyData();
+    data.settings = { ...data.settings, grade: 3, studyMode: "book" };
+    data.planDone = { "bp-21-1": true, "book-10404": true };
+    expect(
+      parseBackup(
+        JSON.stringify({ kind: "biomatura-backup", schemaVersion: 1, data: prune(data) }),
+      ),
+    ).toEqual({ ok: true, data });
   });
 });
