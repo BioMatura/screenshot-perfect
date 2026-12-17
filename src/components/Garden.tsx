@@ -118,19 +118,26 @@ function Tree({ plant, growth = 1 }: { plant: number; growth?: number }) {
     </g>
   );
 }
-// One path per depth layer. Repeated rows meet exactly after one animation cycle.
-function showers(count: number, length: number) {
+// Two fixed, seamless 180-unit tiles. Only the paths move during playback.
+function showers(count: number, length: number, seed: number) {
   let d = "";
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
   for (let i = 0; i < count; i++) {
-    const x = ((i * 137) % 400) - 12,
-      y = (i * i * 13 + i * 11) % 83;
-    for (let row = -2; row <= 2; row++)
-      d += `M${x - 14 * row} ${y + 84 * row}l${-length / 6} ${length}`;
+    const x = Math.floor(random() * 420) - 30;
+    const y = Math.floor(random() * 180);
+    const h = Math.round(length * (0.55 + random() * 0.9));
+    const dx = -(h * 24) / 180;
+    for (let row = y + h > 180 ? -2 : -1; row <= 0; row++) {
+      d += `M${x - 24 * row} ${y + 180 * row}l${dx.toFixed(2)} ${h}`;
+    }
   }
   return d;
 }
-const fineRain = showers(33, 6),
-  nearRain = showers(17, 10);
+const fineRain = showers(66, 6, 124),
+  nearRain = showers(28, 12, 571);
 const Scene = memo(function Scene({ rain }: { rain: boolean }) {
   return (
     <>
@@ -143,28 +150,40 @@ const Scene = memo(function Scene({ rain }: { rain: boolean }) {
           <stop stopColor="#9abc65" />
           <stop offset="1" stopColor="#4a8252" />
         </linearGradient>
+        <radialGradient id="skyGlow">
+          <stop stopColor="#fff8d5" stopOpacity=".72" />
+          <stop offset="1" stopColor="#fff3ba" stopOpacity="0" />
+        </radialGradient>
+        {rain && (
+          <>
+            <linearGradient id="cloudBank" x2="0" y2="1">
+              <stop stopColor="#48647b" stopOpacity="0" />
+              <stop offset=".54" stopColor="#526d83" stopOpacity=".56" />
+              <stop offset="1" stopColor="#819aaa" stopOpacity=".06" />
+            </linearGradient>
+            <linearGradient id="rainMist" x2="0" y2="1">
+              <stop stopColor="var(--zen-haze)" stopOpacity=".54" />
+              <stop offset=".55" stopColor="#456779" stopOpacity=".32" />
+              <stop offset="1" stopColor="#163e51" stopOpacity=".42" />
+            </linearGradient>
+          </>
+        )}
       </defs>
       <rect width="360" height="174" fill="url(#sky)" />
       {rain ? (
-        <g className="drift" fill="#627f93">
-          <path
-            opacity=".36"
-            d="M-45 44Q-25 16 6 29Q27 0 64 19Q90 2 120 31Q155 24 171 51H-45ZM179 37Q210 7 237 22Q269 -7 295 19Q325 4 357 25Q390 18 408 41H179Z"
-          />
-          <path
-            opacity=".48"
-            d="M-33 64Q-5 34 21 43Q62 12 86 42Q126 35 143 64ZM207 59Q223 42 246 46Q268 13 301 37Q326 26 344 46Q371 39 395 59Z"
-          />
+        <g fill="url(#cloudBank)">
+          <path d="M0 0H360V51Q332 61 291 54T229 58Q201 70 161 59T96 55Q63 70 0 57Z" />
+          <path d="M0 1H360V37Q330 47 316 39Q291 48 256 38T192 41Q172 47 150 40Q122 51 84 41Q32 58 0 43Z" />
+          <path opacity=".6" d="M0 23Q29 19 52 33T121 39Q170 49 184 70Q145 61 119 67T59 68Q22 75 0 71Z" />
         </g>
       ) : (
         <>
           <g fill="#ffefb4" className="daylight">
-            <circle cx="266" cy="50" r="44" opacity=".15" />
-            <circle cx="266" cy="50" r="32" opacity=".23" />
+            <circle cx="266" cy="50" r="65" fill="url(#skyGlow)" />
             <circle cx="266" cy="50" r="21" />
           </g>
           <g className="moonlight" fill="#fff3c9">
-            <circle cx="266" cy="50" r="32" opacity=".1" />
+            <circle cx="266" cy="50" r="49" fill="url(#skyGlow)" opacity=".42" />
             <path d="M272 31A20 20 0 1 0 285 59A19 19 0 0 1 272 31" />
             <path d="M55 15v6m-3-3h6M135 38v4m-2-2h4M311 21v5m-2.5-2.5h5" stroke="#fff3c9" />
           </g>
@@ -185,7 +204,7 @@ const Scene = memo(function Scene({ rain }: { rain: boolean }) {
       <path d="M0 142Q162 91 360 141V174H0Z" fill="url(#meadow)" />
       <path d="M0 139Q85 132 174 158T360 134V174H0Z" fill="#34724f" />
       <path d="M0 160Q80 171 189 154T360 154V174H0Z" fill="#255d42" />
-      {Array.from({ length: 46 }, (_, i) => (
+      {Array.from({ length: rain ? 20 : 46 }, (_, i) => (
         <g
           key={i}
           transform={`translate(${(i * 83) % 360} ${151 + Math.cos(i * 3.4) * 14}) scale(${0.45 + (i % 5) * 0.1})`}
@@ -197,13 +216,13 @@ const Scene = memo(function Scene({ rain }: { rain: boolean }) {
       <rect width="360" height="174" fill="var(--zen-tint)" />
       {rain && (
         <>
-          <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="#365e79" opacity=".26" />
+          <path d="M0 79 Q36 55 95 91 T222 94 T360 73 V174H0Z" fill="url(#rainMist)" />
           <path
             className="shower distant"
             d={fineRain}
             stroke="#d7f0ff"
-            opacity=".5"
-            strokeWidth=".95"
+            opacity=".46"
+            strokeWidth=".72"
           />
         </>
       )}
@@ -237,12 +256,15 @@ export const Landscape = memo(function Landscape({
       </g>
       {rain && (
         <g stroke="#e1f6ff" fill="none" strokeLinecap="round">
-          <path className="shower" d={nearRain} strokeWidth="1.25" opacity=".62" />
+          <path className="shower" d={nearRain} strokeWidth=".94" opacity=".52" />
           <path
-            className="ripples"
-            d="M63 150q9-3 18 0q-9 3-18 0M238 156q11-3 22 0q-11 3-22 0M116 165q7-2 14 0q-7 2-14 0"
-            opacity=".45"
+            fill="#b7d9e3"
+            stroke="none"
+            opacity=".22"
+            d="M47 151q8-5 25-4t27 3q-25 5-52 1M218 157q19-7 44-3t13 4q-28 3-57-1"
           />
+          <ellipse className="ripples" cx="70" cy="150" rx="11" ry="1.9" />
+          <ellipse className="ripples late" cx="252" cy="156" rx="14" ry="2.3" />
         </g>
       )}
     </svg>

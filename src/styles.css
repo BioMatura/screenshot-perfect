@@ -1422,26 +1422,33 @@ body:has(.dashboard[data-editing]) nav[aria-label="Główna nawigacja"] {
 }
 @keyframes shower-fall {
   to {
-    transform: translate(-14px, 84px);
+    transform: translate(-24px, 180px);
   }
 }
+.ripples {
+  stroke-width: .8;
+  opacity: .32;
+}
 @keyframes water-glint {
-  from {
-    opacity: 0.12;
-  }
-  to {
-    opacity: 0.65;
-  }
+  0% { transform: scale(.12); opacity: 0; }
+  9% { opacity: .68; }
+  76%, 100% { transform: scale(1); opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .shower {
-    animation: shower-fall 0.6s linear infinite;
+    animation: shower-fall 0.73s linear infinite;
   }
   .shower.distant {
-    animation-duration: 0.95s;
+    animation-duration: 1.31s;
   }
   .ripples {
-    animation: water-glint 1.6s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: water-glint 1.45s ease-out infinite;
+  }
+  .ripples.late {
+    animation-duration: 1.91s;
+    animation-delay: -.72s;
   }
   .still .shower,
   .still .ripples {
