@@ -51,7 +51,9 @@ function useClockState() {
     if (action === "start") unlock();
   }
   function settings(
-    change: Partial<Pick<Focus, "minutes" | "plant" | "volume" | "sound" | "ticking" | "chime">>,
+    change: Partial<
+      Pick<Focus, "topic" | "minutes" | "plant" | "volume" | "sound" | "ticking" | "chime">
+    >,
   ) {
     const state = getData().focus ?? initial;
     saveFocus({ ...state, ...change });

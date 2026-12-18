@@ -1,8 +1,9 @@
 import { todayStr } from "./logic";
 
 export const plants = ["Dąb", "Świerk", "Wiśnia"];
-type Session = { day: string; minutes: number; plant: number };
+type Session = { topic?: number | undefined; day: string; minutes: number; plant: number };
 export type Focus = {
+  topic?: number | undefined;
   minutes: number;
   plant: number;
   ticking: boolean; // Background enabled (legacy backup key)
@@ -28,10 +29,12 @@ export function freshFocus(): Focus {
 }
 export function validFocus(raw: unknown): raw is Focus {
   const f = raw as Focus | undefined;
+  const topic = (n?: number) => n === undefined || (Number.isSafeInteger(n) && n > 0);
   const duration = (n: number) => Number.isInteger(n) && n >= 1 && n <= 120;
   const species = (n: number) => Number.isInteger(n) && n >= 0 && n < plants.length;
   if (
     !f ||
+    !topic(f.topic) ||
     (f.volume !== undefined && (!Number.isInteger(f.volume) || f.volume < 0 || f.volume > 100)) ||
     (f.sound !== undefined && f.sound !== "rain" && f.sound !== "clock") ||
     !duration(f.minutes) ||
@@ -42,6 +45,7 @@ export function validFocus(raw: unknown): raw is Focus {
     !f.garden.every(
       (s) =>
         s &&
+        topic(s.topic) &&
         duration(s.minutes) &&
         species(s.plant) &&
         typeof s.day === "string" &&
@@ -78,7 +82,12 @@ export type Action = "start" | "pause" | "reset" | "expire";
 export function advance(f: Focus, action: Action, now: number): Focus {
   const t = f.timer;
   if (t.state === "running" && t.end <= now) {
-    const session = { day: todayStr(new Date(t.end)), minutes: f.minutes, plant: f.plant };
+    const session = {
+      ...(f.topic ? { topic: f.topic } : {}),
+      day: todayStr(new Date(t.end)),
+      minutes: f.minutes,
+      plant: f.plant,
+    };
     return { ...f, timer: { state: "finished" }, garden: [...f.garden, session] };
   }
   if (action === "reset") return { ...f, timer: { state: "idle" } };

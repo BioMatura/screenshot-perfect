@@ -1,4 +1,5 @@
 // Czysta logika: daty, powtórki, scalanie importu i statystyki. Bez dostępu do przeglądarki.
+import { createEmptyCard, fsrs, Rating, State } from "ts-fsrs";
 import type { AppData, Entry, ExerciseType, ItemProgress, Lesson } from "./types";
 
 export const INTERVALS = [1, 3, 7, 14, 30] as const;
@@ -33,6 +34,43 @@ export function plural(n: number, one: string, few: string, many: string): strin
 
 export const itemKey = (lessonId: string, id: string) => `${lessonId}::${id}`;
 
+const scheduler = fsrs({ enable_short_term: false, enable_fuzz: false, request_retention: 0.9 });
+export function nextFlashcard(
+  prev: ItemProgress | undefined,
+  ok: boolean,
+  today: string,
+): ItemProgress {
+  const result = nextProgress(prev, ok, today);
+  const m = prev?.memory;
+  if (ok && prev?.last === "ok" && prev.due > today) return m ? { ...result, memory: m } : result;
+  // Stała pora UTC zapobiega skracaniu doby przy zmianie czasu.
+  const now = new Date(today + "T12:00:00Z");
+  const card = createEmptyCard(now);
+  if (m)
+    Object.assign(card, {
+      stability: m.stability,
+      difficulty: m.difficulty,
+      reps: m.reps,
+      lapses: m.lapses,
+      state: State.Review,
+      scheduled_days: m.interval,
+      last_review: new Date(m.reviewed + "T12:00:00Z"),
+      due: new Date(prev!.due + "T12:00:00Z"),
+    });
+  const c = scheduler.next(card, now, ok ? Rating.Good : Rating.Again).card;
+  return {
+    ...result,
+    due: ok ? addDays(today, c.scheduled_days) : today,
+    memory: {
+      stability: c.stability,
+      difficulty: c.difficulty,
+      reps: c.reps,
+      lapses: c.lapses,
+      reviewed: today,
+      interval: c.scheduled_days,
+    },
+  };
+}
 /** Błąd wraca od razu do powtórek; poprawna odpowiedź wraca po 1, 3, 7, 14 i 30 dniach. */
 export function nextProgress(
   prev: ItemProgress | undefined,
@@ -83,7 +121,7 @@ export function lessonEntries(lesson: Lesson, only?: ExerciseType): Entry[] {
   return out;
 }
 
-function reviewable(data: AppData): { entry: Entry; p: ItemProgress }[] {
+export function reviewable(data: AppData): { entry: Entry; p: ItemProgress }[] {
   const out: { entry: Entry; p: ItemProgress }[] = [];
   for (const lesson of data.lessons) {
     for (const entry of lessonEntries(lesson)) {

@@ -87,7 +87,16 @@ export type Entry =
   | { lesson: Lesson; type: "ordering"; item: OrderingItem }
   | { lesson: Lesson; type: "examTasks"; item: ExamTask };
 
+export type MemoryState = {
+  stability: number;
+  difficulty: number;
+  reps: number;
+  lapses: number;
+  reviewed: string;
+  interval: number;
+};
 export type ItemProgress = {
+  memory?: MemoryState;
   attempts: number;
   correct: number;
   last: "ok" | "bad";
@@ -98,7 +107,16 @@ export type ItemProgress = {
   maxPoints?: number;
 };
 
+export type Paper = {
+  reviewed?: number[];
+  end: number;
+  answers: string[];
+  scores: number[];
+  phase: "writing" | "grading" | "result";
+  index: number;
+};
 export type AppData = {
+  paper?: Paper;
   tasks?: StudyTask[];
   videoNotes?: Record<string, string>;
   planDone?: Record<string, true>;

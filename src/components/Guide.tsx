@@ -135,11 +135,18 @@ const steps: Step[] = [
     text: "Górny pasek łączy lekcje, filmy i wymagania. W „Lekcjach” wyszukaj temat i otwórz go, żeby przejść do notatek, fiszek lub quizu.",
   },
   {
+    page: "/lekcje",
+    target: "exam",
+    icon: BookOpen,
+    title: "Matura i schematy",
+    text: "Rozwiń tę sekcję, żeby przejrzeć zadania według działu, rozpocząć arkusz na czas albo przejść krok po kroku przez proces biologiczny.",
+  },
+  {
     page: "/skupienie",
     target: "clock",
     icon: Timer,
     title: "Ustaw czas skupienia",
-    text: "Przesuń palcem po tarczy. Jeden obrót to 60 minut, dwa to 120. Przesuń drzewko, żeby je zmienić, i wybierz „Rozpocznij sesję”.",
+    text: "Przesuń palcem po tarczy. Jeden obrót to 60 minut, dwa to 120. Przed startem możesz wybrać temat. Czas ukończonej sesji zobaczysz w Postępach.",
   },
   {
     page: "/skupienie",
@@ -160,7 +167,7 @@ const steps: Step[] = [
     target: "reviews",
     icon: Repeat,
     title: "Wróć do trudnych zadań",
-    text: "Tutaj znajdziesz powtórki na dziś. Po błędzie pojawi się też przycisk „Powtórz moje błędy”. Poprawne odpowiedzi wrócą po dłuższej przerwie.",
+    text: "Tutaj znajdziesz powtórki na dziś. Po błędzie pojawi się też przycisk „Powtórz moje błędy”. Zeszyt błędów zawiera też zadania z ostatniego ocenionego arkusza.",
   },
   {
     page: "/postepy",

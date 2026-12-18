@@ -12,6 +12,9 @@ const parts = [
   "Genetyka, ewolucja i ekologia",
 ];
 
+function shade(count: number, total: number) {
+  return count === 0 ? "bg-muted-foreground/30" : count === total ? "bg-complete" : "bg-review";
+}
 export function ChapterMap() {
   const { data } = useAppData();
   const done = data.planDone ?? {};
@@ -35,8 +38,8 @@ export function ChapterMap() {
           </span>
         </Link>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Każdy pasek to rozdział. Wypełnienie pokazuje odsetek odhaczonych tematów. Rozwiń część,
-          aby przejść do pytań.
+          Każdy pasek to rozdział. Szary oznacza brak odhaczeń, złoty rozpoczęty rozdział, a zielony
+          ukończony. Liczymy odhaczone tematy.
         </p>
         {parts.map((name, i) => {
           const chapters = textbook
@@ -56,8 +59,8 @@ export function ChapterMap() {
                   {chapters.map((g) => (
                     <span key={g.number} className="flex-1 rounded h-3 bg-muted overflow-hidden">
                       <span
-                        className="block bg-primary h-full transition-all"
-                        style={{ width: (100 * g.count) / g.topics.length + "%" }}
+                        className={"block h-full transition-all " + shade(g.count, g.topics.length)}
+                        style={{ width: g.count ? (100 * g.count) / g.topics.length : 100 + "%" }}
                       />
                     </span>
                   ))}
@@ -67,6 +70,11 @@ export function ChapterMap() {
                 <details key={g.number} className="border-t mx-3">
                   <summary className="cursor-pointer text-sm py-3">
                     <span className="float-right text-xs ml-1">
+                      <span
+                        className={
+                          "inline-block size-2 rounded-full mr-1 " + shade(g.count, g.topics.length)
+                        }
+                      />
                       {g.count}/{g.topics.length}
                     </span>
                     {g.topics[0]!.chapter}. {g.title}

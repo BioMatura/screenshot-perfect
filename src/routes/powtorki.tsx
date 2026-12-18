@@ -1,3 +1,4 @@
+import { Mistakes } from "@/components/Mistakes";
 import { Emoji } from "@/components/Emoji";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
@@ -62,11 +63,13 @@ function Reviews() {
           </Link>
         )}
       </Card>
+      <Mistakes />
       <Card className="space-y-2">
         <h2 className="text-lg">W kolejnych 7 dniach · {upcomingCount(data, today, 7)}</h2>
         <p className="hint">
-          Błędy i zadania bez pełnej punktacji wracają od razu. Po poprawnej odpowiedzi odstęp
-          rośnie od 1 do 3, 7, 14 i 30 dni. Wcześniejsza nauka nie przesuwa terminu.
+          Błędy i zadania bez pełnej punktacji wracają od razu. Fiszki korzystają z FSRS. Termin
+          zależy od historii odpowiedzi. W pozostałych ćwiczeniach odstęp rośnie od 1 do 3, 7, 14 i
+          30 dni. Wcześniejsza nauka nie przesuwa terminu.
         </p>
       </Card>
     </div>

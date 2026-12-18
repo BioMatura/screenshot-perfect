@@ -318,6 +318,55 @@ export function parseImport(text: string, existing: Lesson[] = []): ParseResult 
   return v.errors.length ? { ok: false, errors: v.errors } : { ok: true, lessons };
 }
 
+function validMemory(x: unknown): x is NonNullable<ItemProgress["memory"]> {
+  if (!isObj(x)) return false;
+  const { stability, difficulty, reps, lapses, reviewed, interval } = x;
+  return (
+    typeof stability === "number" &&
+    stability > 0 &&
+    stability <= 100000 &&
+    typeof difficulty === "number" &&
+    difficulty >= 1 &&
+    difficulty <= 10 &&
+    typeof reps === "number" &&
+    Number.isSafeInteger(reps) &&
+    reps > 0 &&
+    typeof lapses === "number" &&
+    Number.isSafeInteger(lapses) &&
+    lapses >= 0 &&
+    lapses <= reps &&
+    typeof interval === "number" &&
+    Number.isInteger(interval) &&
+    interval >= 0 &&
+    interval <= 36500 &&
+    date(reviewed)
+  );
+}
+function validPaper(x: unknown): x is NonNullable<AppData["paper"]> {
+  if (!isObj(x)) return false;
+  const { end, index, phase, answers, scores } = x;
+  return (
+    typeof end === "number" &&
+    Number.isSafeInteger(end) &&
+    end > 0 &&
+    end < 8640000000000000 &&
+    typeof index === "number" &&
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index < 30 &&
+    (phase === "writing" || phase === "grading" || phase === "result") &&
+    Array.isArray(answers) &&
+    answers.length === 30 &&
+    answers.every((a) => typeof a === "string") &&
+    Array.isArray(scores) &&
+    scores.length === 30 &&
+    (x["reviewed"] === undefined ||
+      (Array.isArray(x["reviewed"]) &&
+        x["reviewed"].every((i) => Number.isInteger(i) && i >= 0 && i < 30))) &&
+    scores.every((n, i) => (phase === "writing" ? n === -1 : answers[i]?.trim() || n === 0)) &&
+    scores.every((n) => Number.isInteger(n) && n >= (phase === "result" ? 0 : -1) && n <= 2)
+  );
+}
 function readProgress(raw: unknown): Record<string, ItemProgress> {
   const out: Record<string, ItemProgress> = {};
   if (!isObj(raw)) return out;
@@ -328,6 +377,7 @@ function readProgress(raw: unknown): Record<string, ItemProgress> {
       continue;
     if ((last !== "ok" && last !== "bad") || typeof due !== "string") continue;
     out[k] = {
+      ...(validMemory(x["memory"]) ? { memory: x["memory"] } : {}),
       attempts,
       correct,
       last,
@@ -392,6 +442,7 @@ export function readData(raw: unknown): BackupResult {
     ok: true,
     data: {
       lessons,
+      ...(validPaper(raw["paper"]) ? { paper: raw["paper"] } : {}),
       ...(validFocus(raw["focus"]) ? { focus: raw["focus"] } : {}),
       progress: readProgress(raw["progress"]),
       ...(validTasks(raw["tasks"]) ? { tasks: raw["tasks"] } : {}),
@@ -447,6 +498,7 @@ export function parseBackup(text: string): BackupResult {
     (d["videoNotes"] !== undefined && !validVideoNotes(d["videoNotes"])) ||
     (d["planDone"] !== undefined &&
       (!isObj(d["planDone"]) || Object.values(d["planDone"]).some((x) => x !== true))) ||
+    (d["paper"] !== undefined && !validPaper(d["paper"])) ||
     (d["focus"] !== undefined && !validFocus(d["focus"])) ||
     !isObj(d["settings"]) ||
     (d["settings"]["grade"] !== undefined &&
@@ -461,6 +513,9 @@ export function parseBackup(text: string): BackupResult {
     !date(d["settings"]["examDate"]) ||
     typeof d["settings"]["name"] !== "string" ||
     !isObj(d["progress"]) ||
+    Object.values(d["progress"]).some(
+      (x) => isObj(x) && x["memory"] !== undefined && !validMemory(x["memory"]),
+    ) ||
     !Array.isArray(d["studyDays"]) ||
     !d["studyDays"].every(date) ||
     !Array.isArray(d["recent"]) ||

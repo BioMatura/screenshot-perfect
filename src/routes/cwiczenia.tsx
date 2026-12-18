@@ -1,3 +1,5 @@
+import { Paper } from "@/components/Paper";
+import { Diagrams } from "@/components/Diagrams";
 import { Disclosure } from "@/components/Reveal";
 import { Emoji, ExerciseEmoji } from "@/components/Emoji";
 import { ExerciseClock } from "@/components/FocusClock";
@@ -27,6 +29,8 @@ export const Route = createFileRoute("/cwiczenia")({
 });
 function Player() {
   const search = Route.useSearch();
+  if (search.mode === "paper") return <Paper />;
+  if (search.mode === "diagrams") return <Diagrams />;
   return <Session key={JSON.stringify(search)} {...search} />;
 }
 function exercise(e: Entry, onDone: DoneFn) {
@@ -105,7 +109,7 @@ function Session({ id, mode }: { id: string; mode: string }) {
     );
   const done: DoneFn = (ok, extra) => {
     if (results.length > index) return;
-    recordResult(e.lesson.id, e.item.id, ok, extra);
+    recordResult(e.lesson.id, e.item.id, ok, extra, e.type === "flashcards");
     setResults([...results, ok]);
     if (e.type === "flashcards") next();
   };

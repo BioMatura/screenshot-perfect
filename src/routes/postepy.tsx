@@ -1,3 +1,4 @@
+import { textbook, byNumber } from "@/lib/textbook";
 import { Disclosure } from "@/components/Reveal";
 import { Emoji } from "@/components/Emoji";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -12,6 +13,11 @@ export const Route = createFileRoute("/postepy")({
 function Stats() {
   const { data } = useAppData(),
     s = computeStats(data, todayStr());
+  const minutes = new Map<number, number>();
+  for (const s of data.focus?.garden ?? []) {
+    const key = s.topic && byNumber.has(s.topic) ? s.topic : 0;
+    minutes.set(key, (minutes.get(key) ?? 0) + s.minutes);
+  }
   return (
     <div className="stack">
       <div className="row justify-between">
@@ -22,6 +28,41 @@ function Stats() {
           Wymagania
         </Link>
       </div>
+      <details className="rounded-2xl bg-card border px-4">
+        <summary className="py-3 font-semibold">
+          Czas nauki · {[...minutes.values()].reduce((a, b) => a + b, 0)} min
+        </summary>
+        <p className="hint pb-3">Tylko ukończone sesje. Temat wybierzesz w zakładce Skupienie.</p>
+        {textbook.map((g) => {
+          const topics = g.topics.filter((t) => minutes.has(t.num));
+          return (
+            topics.length > 0 && (
+              <details className="border-t py-3 text-sm" key={g.number}>
+                <summary className="font-semibold">
+                  {g.title} · {topics.reduce((sum, t) => sum + minutes.get(t.num)!, 0)} min
+                </summary>
+                {topics.map((t) => (
+                  <p key={t.num} className="mt-2">
+                    {t.title} · {minutes.get(t.num)} min
+                  </p>
+                ))}
+              </details>
+            )
+          );
+        })}
+        {minutes.has(0) && (
+          <p className="border-t py-3 text-sm">Bez tematu · {minutes.get(0)} min</p>
+        )}
+      </details>
+      {data.paper?.phase === "result" && (
+        <Link
+          className="tile font-semibold text-sm"
+          to="/cwiczenia"
+          search={{ id: "", mode: "paper" }}
+        >
+          Arkusz Biolca · {data.paper.scores.reduce((a, b) => a + b, 0)}/60 pkt →
+        </Link>
+      )}
       <Card className="space-y-3">
         <h2>Wymagania z lekcji</h2>
         {s.reqTotal ? (

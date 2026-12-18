@@ -1,7 +1,15 @@
 // Jedyny magazyn danych aplikacji: stan w pamięci + zapis do localStorage (brak backendu).
 import { useSyncExternalStore } from "react";
 import { DEMO_FILE } from "./demo";
-import { itemKey, mergeLessons, nextProgress, prune, todayStr, type ConflictMode } from "./logic";
+import {
+  itemKey,
+  mergeLessons,
+  nextFlashcard,
+  nextProgress,
+  prune,
+  todayStr,
+  type ConflictMode,
+} from "./logic";
 import { emptyData, type AppData, type Lesson } from "./types";
 import { readData } from "./validate";
 
@@ -96,12 +104,18 @@ export function recordResult(
   id: string,
   ok: boolean,
   extra?: { points: number; maxPoints: number },
+  flashcard = false,
 ) {
   const today = todayStr();
   const key = itemKey(lessonId, id);
   setData((d) => ({
     ...d,
-    progress: { ...d.progress, [key]: nextProgress(d.progress[key], ok, today, extra) },
+    progress: {
+      ...d.progress,
+      [key]: flashcard
+        ? nextFlashcard(d.progress[key], ok, today)
+        : nextProgress(d.progress[key], ok, today, extra),
+    },
     studyDays: d.studyDays.includes(today) ? d.studyDays : [...d.studyDays, today],
   }));
 }
@@ -158,6 +172,9 @@ export function backupJson(): string {
   );
 }
 
+export function savePaper(paper: NonNullable<AppData["paper"]>) {
+  setData((d) => ({ ...d, paper }));
+}
 export function saveFocus(focus: import("./focus").Focus) {
   setData((d) => ({ ...d, focus }));
 }
