@@ -3,19 +3,19 @@ import type { Paper } from "./types";
 export const questions: [string, string, string, string][] = [
   [
     "Badania",
-    "Dwie grupy siewek rosły w tej samej temperaturze. Pierwszą podlewano wodą i oświetlano 12 h, drugą podlewano roztworem soli i oświetlano 8 h. Czy różnicę wzrostu można przypisać soli? Uzasadnij i popraw doświadczenie.",
+    "Dwie grupy siewek rosły w tej samej temperaturze. Czy różnicę wzrostu można przypisać soli? Uzasadnij i popraw doświadczenie.",
     "Nie. Zmieniono też czas oświetlenia, który może wpływać na wzrost.",
     "Należy wyrównać oświetlenie obu grup i pozostawić jako zmienną tylko zasolenie.",
   ],
   [
     "Badania",
-    "Na zdjęciu odcinek skali 10 µm ma 8 mm. Komórka ma na zdjęciu 36 mm. Oblicz jej rzeczywistą długość i powiększenie zdjęcia.",
+    "Na podstawie wymiarów z wydruku oblicz rzeczywistą długość komórki i powiększenie obrazu.",
     "Długość wynosi 36 / 8 × 10 µm = 45 µm.",
     "Powiększenie to 8000 µm / 10 µm = 800 razy.",
   ],
   [
     "Komórka",
-    "Masa fragmentu ziemniaka w roztworze sacharozy spadła z 5,0 g do 4,4 g. Oblicz procentowy spadek i wyjaśnij kierunek ruchu wody.",
+    "Fragment ziemniaka zanurzono w roztworze sacharozy. Oblicz procentowy spadek masy i wyjaśnij kierunek ruchu wody.",
     "Ubytek to 0,6 / 5 × 100% = 12%.",
     "Woda przepłynęła osmotycznie przez błony do roztworu o niższym potencjale wody.",
   ],
@@ -39,7 +39,7 @@ export const questions: [string, string, string, string][] = [
   ],
   [
     "Metabolizm",
-    "W świetle roślina wydziela netto 6 jednostek tlenu na godzinę, a w ciemności zużywa 2. Oblicz produkcję brutto w świetle. Podaj założenie o oddychaniu.",
+    "Zmierzono wymianę tlenu netto u rośliny. Oblicz produkcję brutto tlenu w świetle. Podaj założenie o oddychaniu.",
     "Produkcja brutto to 6 + 2 = 8 jednostek tlenu na godzinę.",
     "Zakładamy jednakowe zużycie tlenu w oddychaniu w świetle i w ciemności oraz pomijamy inne źródła i straty.",
   ],
@@ -93,7 +93,7 @@ export const questions: [string, string, string, string][] = [
   ],
   [
     "Człowiek",
-    "Po biegu tętno wzrosło z 60 do 150/min, a objętość wyrzutowa z 70 do 100 ml. Oblicz obie pojemności minutowe serca w litrach na minutę.",
+    "Na podstawie tętna i objętości wyrzutowej oblicz pojemność minutową serca w spoczynku i po biegu w litrach na minutę.",
     "W spoczynku 60 × 70 ml = 4,2 l/min.",
     "Po biegu 150 × 100 ml = 15 l/min.",
   ],
@@ -123,7 +123,7 @@ export const questions: [string, string, string, string][] = [
   ],
   [
     "Genetyka",
-    "Nić matrycowa DNA ma sekwencję 3′–TAC GGA ACT–5′. Zapisz mRNA z końcami i podaj liczbę aminokwasów, jeżeli AUG rozpoczyna translację, a UGA ją kończy.",
+    "Zapisz sekwencję mRNA z oznaczeniem końców i podaj liczbę aminokwasów, jeżeli AUG rozpoczyna translację, a UGA ją kończy.",
     "mRNA ma sekwencję 5′–AUG CCU UGA–3′.",
     "Powstaną dwa aminokwasy w łańcuchu, ponieważ kodon stop nie koduje aminokwasu.",
   ],
@@ -141,7 +141,7 @@ export const questions: [string, string, string, string][] = [
   ],
   [
     "Genetyka",
-    "W krzyżówce testowej AaBb × aabb uzyskano 420 AaBb, 430 aabb, 70 Aabb i 80 aaBb. Określ układ alleli u podwójnej heterozygoty i częstość rekombinacji.",
+    "Podano liczebności potomstwa krzyżówki testowej AaBb × aabb. Określ układ alleli u podwójnej heterozygoty i częstość rekombinacji.",
     "Najliczniejsze klasy rodzicielskie wskazują na układ AB/ab.",
     "Rekombinanty to 70 + 80 osobników na 1000, czyli 15%.",
   ],
@@ -177,7 +177,7 @@ export const questions: [string, string, string, string][] = [
   ],
   [
     "Ekologia",
-    "Oznakowano i wypuszczono 80 ryb. Po wymieszaniu populacji w drugiej próbie 100 ryb było 20 oznakowanych. Oszacuj liczebność populacji i podaj jedno założenie metody.",
+    "Oznakowane ryby wypuszczono. Po wymieszaniu populacji pobrano drugą próbę. Oszacuj liczebność populacji i podaj jedno założenie metody.",
     "80 / N = 20 / 100, więc N ≈ 400 ryb.",
     "Zakładamy np. że oznakowane i nieoznakowane ryby mają jednakową szansę złowienia.",
   ],

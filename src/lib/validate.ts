@@ -360,9 +360,11 @@ function validPaper(x: unknown): x is NonNullable<AppData["paper"]> {
     answers.every((a) => typeof a === "string") &&
     Array.isArray(scores) &&
     scores.length === 30 &&
-    (x["reviewed"] === undefined ||
-      (Array.isArray(x["reviewed"]) &&
-        x["reviewed"].every((i) => Number.isInteger(i) && i >= 0 && i < 30))) &&
+    [x["reviewed"], x["flagged"]].every(
+      (list) =>
+        list === undefined ||
+        (Array.isArray(list) && list.every((i) => Number.isInteger(i) && i >= 0 && i < 30)),
+    ) &&
     scores.every((n, i) => (phase === "writing" ? n === -1 : answers[i]?.trim() || n === 0)) &&
     scores.every((n) => Number.isInteger(n) && n >= (phase === "result" ? 0 : -1) && n <= 2)
   );

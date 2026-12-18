@@ -1,3 +1,4 @@
+import { PaperVisual } from "./PaperVisual";
 import { questions } from "@/lib/paper";
 import { savePaper } from "@/lib/store";
 import { useState } from "react";
@@ -84,6 +85,7 @@ export function Mistakes() {
               <summary>
                 Arkusz · {i + 1}. {group} · {paper.scores[i]}/2 pkt
               </summary>
+              <PaperVisual index={i} />
               <p className="my-3">{q}</p>
               <p className="whitespace-pre-wrap break-words mb-3">
                 {paper.answers[i] || "Brak odpowiedzi"}

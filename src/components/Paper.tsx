@@ -1,3 +1,6 @@
+import { PaperVisual } from "./PaperVisual";
+import { Modal } from "./ui-kit";
+import { Bookmark, LayoutGrid, ChevronLeft, ChevronRight, Clock3, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getData, savePaper, useAppData } from "@/lib/store";
@@ -37,6 +40,7 @@ function Bank() {
               <summary className="font-semibold text-sm">
                 {i + 1}. {group} · 2 pkt
               </summary>
+              <PaperVisual index={i} />
               <p className="my-3">{prompt}</p>
               <details>
                 <summary className="plain">Sprawdź rozwiązanie</summary>
@@ -76,55 +80,124 @@ export function Paper() {
   const score = p?.scores.reduce((a, b) => a + b, 0) ?? 0;
   const grading = p?.phase === "grading";
   const active = p && (writing || grading);
+  const [map, setMap] = useState(false);
+  const flags = p?.flagged ?? [];
+  const marked = flags.includes(i);
+  const done = questions.map((_, j) => (writing ? !!p?.answers[j]?.trim() : p?.scores[j] !== -1));
+  const count = done.filter(Boolean).length;
+  const nextBlank = done.findIndex((v, j) => !v && j > i);
+  const blank = nextBlank < 0 ? done.indexOf(false) : nextBlank;
   function go(index: number) {
+    setMap(false);
+
     if (p) savePaper({ ...p, index });
     window.scrollTo(0, 0);
   }
   return (
-    <div className="stack">
-      <div className="row justify-between">
+    <div className={active ? "flex flex-col gap-3" : "stack"}>
+      <div className="flex items-center justify-between gap-2">
         <Link to="/lekcje" className="plain">
-          ← Lekcje
+          <ChevronLeft size={17} />
+          Lekcje
         </Link>
-        {writing && p && (
-          <strong role="timer" className="tabular-nums text-xl">
+        {active && (
+          <h1 className="sr-only">{writing ? "Arkusz treningowy" : "Sprawdź odpowiedzi"}</h1>
+        )}
+        {writing && p ? (
+          <strong role="timer" className="flex gap-1.5 items-center text-base tabular-nums">
+            <Clock3 size={16} />
             {displayTime(Math.max(0, p.end - now))}
           </strong>
-        )}
+        ) : grading ? (
+          <span className="text-sm font-semibold">Ocenianie</span>
+        ) : null}
       </div>
-      <h1>
-        {writing ? "Arkusz treningowy" : grading ? "Sprawdź odpowiedzi" : "Matura z biologii"}
-      </h1>
+      {!active && <h1>Matura z biologii</h1>}
       {p && active ? (
         <>
-          <div className="flex items-center justify-between gap-2">
-            <select
-              aria-label="Numer zadania"
-              className="field max-w-48"
-              value={i}
-              onChange={(e) => go(+e.target.value)}
-            >
-              {questions.map((_, j) => (
-                <option key={j} value={j}>
-                  Zadanie {j + 1}
-                  {(writing ? p.answers[j]?.trim() : p.scores[j] !== -1) ? " ✓" : ""}
-                </option>
-              ))}
-            </select>
-            <span className="hint">
-              {writing ? "Odpowiedzi" : "Oceniono"} ·{" "}
-              {writing
-                ? p.answers.filter((a) => a.trim()).length
-                : p.scores.filter((n) => n >= 0).length}
-              /30
-            </span>
+          <div>
+            <div className="flex justify-between items-center gap-1">
+              <button
+                className="plain text-base"
+                aria-haspopup="dialog"
+                onClick={() => setMap(true)}
+              >
+                <LayoutGrid size={18} />
+                Zadanie {i + 1} z 30
+              </button>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {writing ? "Odpowiedzi" : "Oceniono"} · {count}/30
+              </span>
+            </div>
+            <div className="bg-secondary h-1 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-primary transition-all"
+                style={{ width: (count / 30) * 100 + "%" }}
+              />
+            </div>
           </div>
-          <Card className="space-y-3">
-            <p className="eyebrow">{group} · 2 pkt</p>
-            <p>{prompt}</p>
+          <Modal
+            open={map}
+            onClose={() => setMap(false)}
+            focusDialogOnOpen
+            title="Spis zadań"
+            description={
+              writing
+                ? "Zielone pola mają odpowiedź. Zakładka oznacza zadanie do sprawdzenia."
+                : "Zielone pola oznaczają ocenione zadania."
+            }
+          >
+            <div className="grid grid-cols-5 gap-1.5">
+              {done.map((ok, j) => (
+                <button
+                  key={j}
+                  aria-label={`Zadanie ${j + 1}${ok ? (writing ? ", z odpowiedzią" : ", ocenione") : ""}${flags.includes(j) ? ", zaznaczone" : ""}`}
+                  aria-current={i === j ? "step" : undefined}
+                  className={`min-h-11 relative rounded-xl border text-sm font-semibold aria-[current=step]:ring-2 aria-[current=step]:ring-primary ${ok ? "bg-primary text-primary-foreground" : "bg-background"}`}
+                  onClick={() => go(j)}
+                >
+                  {j + 1}
+                  {flags.includes(j) && (
+                    <Bookmark className="absolute top-1 right-1" size={11} fill="currentColor" />
+                  )}
+                </button>
+              ))}
+            </div>
+            {blank >= 0 && (
+              <Button onClick={() => go(blank)}>
+                {writing ? "Przejdź do pustego" : "Przejdź do nieocenionego"}
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => setMap(false)}>
+              Zamknij
+            </Button>
+          </Modal>
+          <Card className="p-3 sm:p-4 space-y-3">
+            <div className="flex items-center justify-between -my-1">
+              <h2 className="eyebrow">{group} · 2 pkt</h2>
+              {writing && (
+                <button
+                  aria-pressed={marked}
+                  className="flex items-center justify-end min-h-11 text-xs font-medium text-muted-foreground aria-pressed:text-review gap-1"
+                  onClick={() =>
+                    savePaper({
+                      ...p,
+                      flagged: marked ? flags.filter((n) => n !== i) : [...flags, i],
+                    })
+                  }
+                >
+                  <Bookmark size={16} fill={marked ? "currentColor" : "none"} />
+                  {marked ? "Zaznaczono" : "Wróć później"}
+                </button>
+              )}
+            </div>
+            <PaperVisual key={`visual-${i}`} index={i} />
+            <p className="leading-relaxed text-[0.975rem]">{prompt}</p>
             {writing ? (
               <textarea
-                className="field min-h-40"
+                key={i}
+                rows={3}
+                className="field bg-background min-h-24 max-h-60 resize-y [field-sizing:content] leading-normal"
                 aria-label="Twoja odpowiedź"
                 placeholder="Wpisz odpowiedź…"
                 value={p.answers[i]}
@@ -164,32 +237,48 @@ export function Paper() {
               </>
             )}
           </Card>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="sticky bottom-0 bg-background grid grid-cols-2 gap-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             <Button variant="outline" disabled={!i} onClick={() => go(i - 1)}>
+              <ChevronLeft size={16} />
               Poprzednie
             </Button>
-            <Button disabled={i === 29} onClick={() => go(i + 1)}>
-              Następne
-            </Button>
+            {i === 29 ? (
+              <Button onClick={() => setMap(true)}>Spis zadań</Button>
+            ) : (
+              <Button onClick={() => go(i + 1)}>
+                Następne
+                <ChevronRight size={16} />
+              </Button>
+            )}
           </div>
           {writing ? (
             <>
-              <p className="hint">
-                Odpowiedzi zapisują się na urządzeniu. Czas biegnie też po wyjściu.
-              </p>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  if (
-                    confirm(
-                      "Zakończyć pisanie? Nie będzie można już zmienić odpowiedzi. Puste zadania otrzymają 0 pkt.",
-                    )
-                  )
-                    savePaper(closePaper(p));
-                }}
-              >
-                Zakończ arkusz
-              </Button>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex gap-1 items-center text-muted-foreground">
+                  <Check size={14} />
+                  Autozapis lokalny
+                </span>
+                <button
+                  className="min-h-11 font-semibold underline underline-offset-4"
+                  onClick={() => {
+                    const message = [
+                      count < 30
+                        ? "Bez odpowiedzi: " + (30 - count) + ". Puste zadania otrzymają 0 pkt."
+                        : "",
+                      flags.length ? "Do sprawdzenia: " + flags.length + "." : "",
+                      "Zakończyć pisanie? Odpowiedzi nie będzie można zmienić.",
+                    ]
+                      .filter(Boolean)
+                      .join(" ");
+                    if (confirm(message)) {
+                      savePaper(closePaper(p));
+                      window.scrollTo(0, 0);
+                    }
+                  }}
+                >
+                  Zakończ arkusz
+                </button>
+              </div>
             </>
           ) : (
             <Button
@@ -218,6 +307,7 @@ export function Paper() {
                     <summary>
                       {j + 1}. {g} · {p.scores[j]}/2 pkt
                     </summary>
+                    <PaperVisual index={j} />
                     <p>{q}</p>
                     <p className="my-3 whitespace-pre-wrap break-words">
                       {p.answers[j] || "Brak odpowiedzi"}
@@ -231,7 +321,7 @@ export function Paper() {
           <p>30 autorskich zadań otwartych Biolca · 60 pkt · 180 min</p>
           <p className="hint">
             To zestaw treningowy. Bank i symulacja zawierają te same zadania. Po zakończeniu
-            samodzielnie przyznajesz punkty według klucza.
+            samodzielnie przyznajesz punkty według klucza. Czas biegnie także po wyjściu z arkusza.
           </p>
           <Button
             onClick={() => {

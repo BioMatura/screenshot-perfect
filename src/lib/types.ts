@@ -108,6 +108,7 @@ export type ItemProgress = {
 };
 
 export type Paper = {
+  flagged?: number[];
   reviewed?: number[];
   end: number;
   answers: string[];
