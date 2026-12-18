@@ -108,10 +108,10 @@ const steps: Step[] = [
   },
   {
     page: "/filmy",
-    target: "assistant",
+    target: "more",
     icon: Sparkles,
     title: "Z filmu do lekcji",
-    text: "„Utwórz lekcję” kopiuje polecenie z linkiem do filmu. Wybierz Gemini, ChatGPT lub Claude. Wklej polecenie i wyślij. Pobierz JSON lub skopiuj kod.",
+    text: "Rozwiń „Więcej”. Znajdziesz tam wymagania i pytanie. „Utwórz lekcję” kopiuje polecenie z linkiem do filmu. Wybierz Gemini, ChatGPT lub Claude. Wklej polecenie i wyślij. Pobierz JSON lub skopiuj kod.",
   },
   {
     page: "/import",

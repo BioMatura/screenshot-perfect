@@ -22,7 +22,7 @@ export function TopicSheet({
   interactive?: boolean;
   children?: React.ReactNode;
 }) {
-  const { question, answer, name } = topicInfo(t);
+  const { name } = topicInfo(t);
   const i = bookTopics.indexOf(t);
   const films = filmsForTopics(t.ids);
   return (
@@ -51,6 +51,77 @@ export function TopicSheet({
         </p>
         <h1 className="text-[1.65rem] leading-tight text-balance">{name}</h1>
       </header>
+      {children ?? (
+        <>
+          <section className="space-y-2">
+            <h2 className="text-lg">Materiały wideo</h2>
+            <div className="rounded-2xl border bg-card divide-y">
+              {films.map((f) => (
+                <a
+                  key={f.id}
+                  href={watchUrl(f.id, f.start)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 p-3 text-sm font-semibold"
+                >
+                  <span className="grid place-items-center size-10 shrink-0 rounded-xl bg-film/15 text-film">
+                    <Play size={18} fill="currentColor" aria-hidden />
+                  </span>
+                  <span className="flex-1 leading-snug">
+                    {f.title}
+                    <span className="block text-xs text-muted-foreground mt-1 font-medium">
+                      {filmAuthor(f)} · YouTube
+                    </span>
+                  </span>
+                  <ExternalLink size={15} className="text-muted-foreground" aria-hidden />
+                </a>
+              ))}
+              <a
+                className="flex items-center gap-2 px-4 min-h-11 text-sm font-semibold text-note"
+                href={"/filmy?dzial=" + t.num}
+              >
+                <NotebookPen size={17} aria-hidden />
+                Otwórz filmy i moje notatki <ArrowRight size={16} className="ml-auto" aria-hidden />
+              </a>
+            </div>
+          </section>
+          <details>
+            <summary className="plain">Więcej</summary>
+            <TopicExtras topic={t} />
+          </details>
+          <nav aria-label="Sąsiednie tematy" className="grid grid-cols-2 gap-2">
+            {[bookTopics[i - 1], bookTopics[i + 1]].map(
+              (other, j) =>
+                other && (
+                  <a
+                    key={other.num}
+                    href={topicPath(other)}
+                    className="rounded-2xl border p-3 text-sm bg-card font-semibold"
+                  >
+                    <span className="block text-xs text-primary mb-1">
+                      {j ? "Następny →" : "← Poprzedni"} · Cz. {other.grade}
+                    </span>
+                    {other.title}
+                  </a>
+                ),
+            )}
+          </nav>
+        </>
+      )}{" "}
+    </article>
+  );
+}
+
+export function TopicExtras({
+  topic: t,
+  renderRequirement,
+}: {
+  topic: Topic;
+  renderRequirement?: (item: Topic["related"][number]) => React.ReactNode;
+}) {
+  const { question, answer } = topicInfo(t);
+  return (
+    <div className="grid gap-4">
       <section className="topic-question rounded-2xl px-4 pt-3">
         <h2 className="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-question">
           <CircleHelp size={17} aria-hidden />
@@ -70,43 +141,11 @@ export function TopicSheet({
           <p className="pb-4 leading-relaxed text-sm">{answer}</p>
         </details>
       </section>
-      <section className="space-y-2">
-        <h2 className="text-lg">Materiały wideo</h2>
-        <div className="rounded-2xl border bg-card divide-y">
-          {films.map((f) => (
-            <a
-              key={f.id}
-              href={watchUrl(f.id, f.start)}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-3 p-3 text-sm font-semibold"
-            >
-              <span className="grid place-items-center size-10 shrink-0 rounded-xl bg-film/15 text-film">
-                <Play size={18} fill="currentColor" aria-hidden />
-              </span>
-              <span className="flex-1 leading-snug">
-                {f.title}
-                <span className="block text-xs text-muted-foreground mt-1 font-medium">
-                  {filmAuthor(f)} · YouTube
-                </span>
-              </span>
-              <ExternalLink size={15} className="text-muted-foreground" aria-hidden />
-            </a>
-          ))}
-          <a
-            className="flex items-center gap-2 px-4 min-h-11 text-sm font-semibold text-note"
-            href={"/filmy?dzial=" + t.num}
-          >
-            <NotebookPen size={17} aria-hidden />
-            Otwórz filmy i moje notatki <ArrowRight size={16} className="ml-auto" aria-hidden />
-          </a>
-        </div>
-      </section>
       {t.related.length > 0 && (
         <section>
           <h2 className="text-lg flex items-center gap-2">
             <ListChecks className="text-review" size={20} aria-hidden />
-            Zakres powtórki
+            Wymagania
           </h2>
           <ol className="divide-y divide-border/60 mt-1">
             {t.related.map((x, index) => (
@@ -117,13 +156,13 @@ export function TopicSheet({
                 >
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                {x.text}
+                {renderRequirement ? renderRequirement(x) : x.text}
               </li>
             ))}
           </ol>
         </section>
       )}
-      <div className="flex flex-wrap gap-x-4 text-xs border-t -mt-2">
+      <div className="flex flex-wrap gap-x-4 text-xs border-t">
         <a className="plain text-muted-foreground" target="_blank" rel="noreferrer" href={ckeGuide}>
           Informator CKE <ExternalLink size={14} className="inline" aria-hidden />
         </a>
@@ -139,24 +178,6 @@ export function TopicSheet({
           </a>
         ))}
       </div>
-      {children}
-      <nav aria-label="Sąsiednie tematy" className="grid grid-cols-2 gap-2">
-        {[bookTopics[i - 1], bookTopics[i + 1]].map(
-          (other, j) =>
-            other && (
-              <a
-                key={other.num}
-                href={topicPath(other)}
-                className="rounded-2xl border p-3 text-sm bg-card font-semibold"
-              >
-                <span className="block text-xs text-primary mb-1">
-                  {j ? "Następny →" : "← Poprzedni"} · Cz. {other.grade}
-                </span>
-                {other.title}
-              </a>
-            ),
-        )}
-      </nav>
-    </article>
+    </div>
   );
 }

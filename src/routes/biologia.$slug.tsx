@@ -1,8 +1,9 @@
 import { TopicNav } from "@/components/TopicNav";
-import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { TopicSheet } from "@/components/TopicSheet";
 import { topicInfo, topicIndex } from "@/lib/topics";
-import { togglePlan, useAppData } from "@/lib/store";
+import { StudyMedia } from "@/components/StudyMedia";
+import { filmsForTopics } from "@/lib/videos";
 export const Route = createFileRoute("/biologia/$slug")({
   loader: ({ params }) => {
     const topic = topicIndex.get(params.slug);
@@ -30,42 +31,13 @@ export const Route = createFileRoute("/biologia/$slug")({
   component: TopicPage,
 });
 function TopicPage() {
-  const { data } = useAppData();
   const t = topicIndex.get(Route.useParams().slug)!;
-  const id = t.items[0]!.id;
-  const navigate = useNavigate();
   return (
     <>
-      {" "}
-      <TopicNav topic={t} />{" "}
-      <div
-        className="mt-3"
-        onClick={(e) => {
-          if (
-            e.defaultPrevented ||
-            e.button !== 0 ||
-            e.ctrlKey ||
-            e.metaKey ||
-            e.shiftKey ||
-            e.altKey
-          )
-            return;
-          const a = (e.target as Element).closest("a");
-          if (!a || a.target || a.origin !== location.origin) return;
-          e.preventDefault();
-          void navigate({ href: a.pathname + a.search });
-        }}
-      >
+      <TopicNav topic={t} />
+      <div className="mt-3">
         <TopicSheet topic={t} interactive>
-          <label className="flex gap-3 items-center p-3.5 rounded-2xl border bg-card has-checked:bg-complete/10 has-checked:border-complete/50 has-checked:text-complete font-semibold text-sm cursor-pointer">
-            <input
-              type="checkbox"
-              checked={!!data.planDone?.[id]}
-              onChange={() => togglePlan(id)}
-              className="accent-complete size-5"
-            />
-            Temat przerobiony
-          </label>
+          <StudyMedia key={t.num} number={t.num} films={filmsForTopics(t.ids)} />
         </TopicSheet>
       </div>
     </>

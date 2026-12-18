@@ -4,19 +4,19 @@ import { GradeTabs } from "@/components/GradeTabs";
 import { byNumber, textbook } from "@/lib/textbook";
 
 import { Reveal } from "@/components/Reveal";
-import { LessonAssistant } from "@/components/LessonAssistant";
+import { StudyMedia } from "@/components/StudyMedia";
 import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useEffect, useRef } from "react";
-import { LayoutGrid, ChevronDown, ExternalLink, NotebookPen, Play, Copy } from "lucide-react";
+
+import { LayoutGrid, ChevronRight, ChevronDown, ExternalLink } from "lucide-react";
 import { StudyNav, ModuleIcon } from "@/components/study-nav";
 import { useViewState } from "@/lib/view-state";
-import { useAppData, saveVideoNote, getData } from "@/lib/store";
+import { useAppData } from "@/lib/store";
 import { pageHead } from "@/lib/head";
 
 import { sections } from "@/lib/checklist";
-import { channel, filmAuthor, filmsForTopics, videos, watchUrl, type Film } from "@/lib/videos";
+import { channel, filmAuthor, filmsForTopics, videos } from "@/lib/videos";
 
 export const Route = createFileRoute("/filmy")({
   component: Library,
@@ -34,80 +34,6 @@ function Library() {
 function norm(s: string) {
   return s.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
 }
-function Notes({ film }: { film: Film }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const [message, setMessage] = useState("");
-  const url = watchUrl(film.id, film.start);
-  useEffect(() => {
-    const input = ref.current!;
-    let timer: number;
-    function flush() {
-      clearTimeout(timer);
-      if (input.value !== (getData().videoNotes?.[film.id] ?? ""))
-        saveVideoNote(film.id, input.value);
-    }
-    function change() {
-      clearTimeout(timer);
-      timer = window.setTimeout(flush, 450);
-    }
-    input.addEventListener("input", change);
-    input.addEventListener("blur", flush);
-    document.addEventListener("visibilitychange", flush);
-    window.addEventListener("pagehide", flush);
-    return () => {
-      flush();
-      input.removeEventListener("input", change);
-      input.removeEventListener("blur", flush);
-      document.removeEventListener("visibilitychange", flush);
-      window.removeEventListener("pagehide", flush);
-    };
-  }, [film.id]);
-  return (
-    <div className="pb-3 space-y-2">
-      <textarea
-        ref={ref}
-        aria-label="Moja notatka"
-        className="field min-h-36 resize-y"
-        defaultValue={getData().videoNotes?.[film.id] ?? ""}
-        placeholder="Moja notatka… np. 04:25 – ważny schemat"
-      />
-      <div className="flex flex-wrap justify-between items-center gap-1 text-xs">
-        <span className="text-muted-foreground">Autozapis na urządzeniu</span>
-        <button
-          className="plain"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(url);
-              setMessage("Skopiowano link");
-            } catch {
-              setMessage(url);
-            }
-          }}
-        >
-          <Copy size={14} />
-          Kopiuj link
-        </button>
-      </div>
-      {message && (
-        <p role="status" className="select-all break-all text-xs">
-          {message}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function formatOffset(seconds: number) {
-  const minutes = Math.floor(seconds / 60);
-  return (
-    (minutes >= 60
-      ? Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0")
-      : String(minutes)) +
-    ":" +
-    String(seconds % 60).padStart(2, "0")
-  );
-}
-
 function Films({ initial }: { initial: number | undefined }) {
   const { data } = useAppData();
   // Keep old shared links to a specific section working.
@@ -139,7 +65,7 @@ function Films({ initial }: { initial: number | undefined }) {
     : undefined;
   const [query, search] = useViewState("query", "");
   const [filter, setFilter] = useViewState("filter", "Polecane");
-  const [note, setNote] = useViewState("note", "");
+
   const [open, setOpen] = useViewState("open", undefined as number | undefined);
   const q = norm(query.trim());
   const filtered = videos.filter((v) =>
@@ -163,60 +89,6 @@ function Films({ initial }: { initial: number | undefined }) {
         ].join(" "),
       ).includes(q),
   );
-  function renderFilm(v: Film, topic: number) {
-    const noteKey = topic + ":" + v.id;
-    return (
-      <div data-guide="film" key={v.id} className="border-t mx-3">
-        <div className="pb-1">
-          <a
-            href={watchUrl(v.id, v.start)}
-            target="_blank"
-            rel="noreferrer"
-            className="flex min-w-0 items-center gap-3 pt-3 pb-2 text-sm leading-snug font-semibold [overflow-wrap:anywhere]"
-          >
-            <span className="grid size-9 place-items-center rounded-full bg-film/15 text-film shrink-0">
-              <Play size={16} fill="currentColor" aria-hidden />
-            </span>
-            <span>
-              {v.title}
-              <span className="block text-xs text-muted-foreground font-medium mt-0.5">
-                {v.kind} · {filmAuthor(v)}
-                {v.end
-                  ? " · " + formatOffset(v.start ?? 0) + "–" + formatOffset(v.end)
-                  : v.start
-                    ? " · od " + formatOffset(v.start)
-                    : v.duration
-                      ? " · " + v.duration
-                      : ""}
-              </span>
-            </span>
-          </a>
-          <div className="grid grid-cols-2 gap-1">
-            {" "}
-            <button
-              data-guide="note"
-              title={data.videoNotes?.[v.id] ? "Edytuj notatkę" : "Dodaj notatkę"}
-              aria-expanded={note === noteKey}
-              aria-label={"Notatka · " + v.title}
-              onClick={() => setNote(note === noteKey ? "" : noteKey)}
-              className={`min-h-11 flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-note ${note === noteKey ? "bg-note/15" : "active:bg-note/10"}`}
-            >
-              <NotebookPen size={16} />
-              {note === noteKey
-                ? "Zwiń notatkę"
-                : data.videoNotes?.[v.id]
-                  ? "Moja notatka"
-                  : "Dodaj notatkę"}
-            </button>
-            <LessonAssistant film={v} topic={topic} />
-          </div>
-        </div>
-        <Reveal open={note === noteKey}>
-          <Notes film={v} />
-        </Reveal>
-      </div>
-    );
-  }
   const rows = groups
     .filter(
       (g) =>
@@ -336,35 +208,29 @@ function Films({ initial }: { initial: number | undefined }) {
             )}
             <Reveal open={show}>
               {r.parts.map((t) => (
-                <div key={t.num} className="rounded-2xl bg-card border mb-3 last:mb-0">
-                  <h2 className="text-base px-3 pt-3 leading-snug">
-                    {initial ? (
-                      r.label + " · Filmy"
-                    ) : rows.length === 1 && r.label ? (
-                      r.label + " · " + t.title
-                    ) : byNumber.has(t.num) ? (
-                      <span className="flex gap-2 items-baseline">
-                        <span className="shrink-0 text-xs tabular-nums rounded-md bg-secondary text-primary px-2 py-1">
-                          {t.title.split(" ")[0]}
-                        </span>
-                        {t.title.slice(t.title.indexOf(" ") + 1)}
-                      </span>
-                    ) : (
-                      t.title
-                    )}
-                  </h2>
-                  {byNumber.has(t.num) && (
-                    <Link
-                      className="plain text-xs px-3 text-question"
-                      to="/biologia/$slug"
-                      params={{ slug: slug(byNumber.get(t.num)!) }}
-                    >
-                      Karta tematu i pytanie →
-                    </Link>
+                <div key={t.num} className="mb-5 last:mb-0">
+                  {!initial && (
+                    <h2 className="text-base leading-snug">
+                      {byNumber.has(t.num) ? (
+                        <Link
+                          className="flex items-center justify-between gap-2 min-h-11 py-2 px-1"
+                          to="/biologia/$slug"
+                          params={{ slug: slug(byNumber.get(t.num)!) }}
+                        >
+                          {t.title}
+                          <ChevronRight aria-hidden size={16} className="text-muted-foreground" />
+                        </Link>
+                      ) : (
+                        t.title
+                      )}
+                    </h2>
                   )}
-                  {t.films.map((v) =>
-                    renderFilm(v, t.ids.find((id) => v.topics.includes(id)) ?? t.num),
-                  )}
+                  <StudyMedia
+                    key={filter}
+                    films={t.films}
+                    number={t.num}
+                    showAll={filter !== "Polecane" || !!q}
+                  />
                 </div>
               ))}
             </Reveal>
