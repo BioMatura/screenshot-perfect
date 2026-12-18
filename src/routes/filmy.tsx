@@ -166,15 +166,17 @@ function Films({ initial }: { initial: number | undefined }) {
   function renderFilm(v: Film, topic: number) {
     const noteKey = topic + ":" + v.id;
     return (
-      <div data-guide="film" key={v.id} className="border-b last:border-0">
-        <div className="flex gap-1 items-center">
+      <div data-guide="film" key={v.id} className="border-t mx-3">
+        <div className="pb-1">
           <a
             href={watchUrl(v.id, v.start)}
             target="_blank"
             rel="noreferrer"
-            className="flex min-w-0 flex-1 items-center gap-2 py-3 text-sm font-semibold [overflow-wrap:anywhere]"
+            className="flex min-w-0 items-center gap-3 pt-3 pb-2 text-sm leading-snug font-semibold [overflow-wrap:anywhere]"
           >
-            <Play size={16} className="shrink-0 text-primary" fill="currentColor" />
+            <span className="grid size-9 place-items-center rounded-full bg-film/15 text-film shrink-0">
+              <Play size={16} fill="currentColor" aria-hidden />
+            </span>
             <span>
               {v.title}
               <span className="block text-xs text-muted-foreground font-medium mt-0.5">
@@ -189,17 +191,25 @@ function Films({ initial }: { initial: number | undefined }) {
               </span>
             </span>
           </a>
-          <button
-            data-guide="note"
-            title={data.videoNotes?.[v.id] ? "Edytuj notatkę" : "Dodaj notatkę"}
-            aria-expanded={note === noteKey}
-            aria-label={"Notatka · " + v.title}
-            onClick={() => setNote(note === noteKey ? "" : noteKey)}
-            className={`size-11 grid place-items-center shrink-0 rounded-xl ${data.videoNotes?.[v.id] || note === noteKey ? "bg-secondary text-primary" : "text-muted-foreground"}`}
-          >
-            <NotebookPen size={19} />
-          </button>
-          <LessonAssistant film={v} topic={topic} />
+          <div className="grid grid-cols-2 gap-1">
+            {" "}
+            <button
+              data-guide="note"
+              title={data.videoNotes?.[v.id] ? "Edytuj notatkę" : "Dodaj notatkę"}
+              aria-expanded={note === noteKey}
+              aria-label={"Notatka · " + v.title}
+              onClick={() => setNote(note === noteKey ? "" : noteKey)}
+              className={`min-h-11 flex items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-note ${note === noteKey ? "bg-note/15" : "active:bg-note/10"}`}
+            >
+              <NotebookPen size={16} />
+              {note === noteKey
+                ? "Zwiń notatkę"
+                : data.videoNotes?.[v.id]
+                  ? "Moja notatka"
+                  : "Dodaj notatkę"}
+            </button>
+            <LessonAssistant film={v} topic={topic} />
+          </div>
         </div>
         <Reveal open={note === noteKey}>
           <Notes film={v} />
@@ -282,13 +292,13 @@ function Films({ initial }: { initial: number | undefined }) {
           onChange={(e) => search(e.target.value)}
         />
       </div>
-      <div data-guide="filmFilters" className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1">
+      <div data-guide="filmFilters" className="switcher grid-cols-3">
         {["Polecane", "Zadania", "Notatki"].map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className="min-h-10 rounded-xl text-xs sm:text-sm font-medium aria-pressed:bg-card aria-pressed:shadow-sm"
+            className="text-xs sm:text-sm"
           >
             {f}
           </button>
@@ -297,44 +307,55 @@ function Films({ initial }: { initial: number | undefined }) {
       {!rows.length && (
         <p className="hint">
           {filter === "Notatki" && !query
-            ? "Dotknij ikony notesu obok filmu, aby dodać notatkę."
+            ? "Wybierz „Dodaj notatkę” pod filmem w zakładce „Polecane”."
             : "Brak pasujących nagrań."}
         </p>
       )}
       {rows.map((r) => {
         const show = rows.length === 1 || open === r.num;
         return (
-          <section key={r.num} className="rounded-2xl bg-card border">
+          <section key={r.num} className={show ? "space-y-2" : "rounded-2xl bg-card border"}>
             {rows.length > 1 && (
               <button
-                className="flex gap-2 items-center w-full text-left px-3 py-3 font-semibold text-sm"
+                className="flex gap-2.5 items-center w-full text-left px-3 py-3 font-bold leading-snug rounded-2xl aria-expanded:bg-secondary aria-expanded:text-foreground"
                 aria-expanded={show}
                 onClick={() => setOpen(show ? undefined : r.num)}
               >
                 <ModuleIcon number={r.icon} />
                 <span className="flex-1">
                   {r.label && (
-                    <span className="block text-xs text-muted-foreground">{r.label}</span>
+                    <span className="block text-xs font-medium mb-0.5 text-muted-foreground">
+                      {r.label}
+                    </span>
                   )}
                   {r.title}
                 </span>
-                <span className="text-xs text-muted-foreground">{r.count}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{r.count}</span>
                 <ChevronDown size={16} className={show ? "rotate-180" : ""} />
               </button>
             )}
             <Reveal open={show}>
               {r.parts.map((t) => (
-                <div key={t.num} className="px-3">
-                  <h2 className="rounded-xl bg-secondary text-sm px-3 py-2 my-1">
-                    {initial
-                      ? r.label + " · Filmy"
-                      : rows.length === 1 && r.label
-                        ? r.label + " · " + t.title
-                        : t.title}
+                <div key={t.num} className="rounded-2xl bg-card border mb-3 last:mb-0">
+                  <h2 className="text-base px-3 pt-3 leading-snug">
+                    {initial ? (
+                      r.label + " · Filmy"
+                    ) : rows.length === 1 && r.label ? (
+                      r.label + " · " + t.title
+                    ) : byNumber.has(t.num) ? (
+                      <span className="flex gap-2 items-baseline">
+                        <span className="shrink-0 text-xs tabular-nums rounded-md bg-secondary text-primary px-2 py-1">
+                          {t.title.split(" ")[0]}
+                        </span>
+                        {t.title.slice(t.title.indexOf(" ") + 1)}
+                      </span>
+                    ) : (
+                      t.title
+                    )}
                   </h2>
                   {byNumber.has(t.num) && (
                     <Link
-                      className="plain text-xs"
+                      className="plain text-xs px-3 text-question"
                       to="/biologia/$slug"
                       params={{ slug: slug(byNumber.get(t.num)!) }}
                     >

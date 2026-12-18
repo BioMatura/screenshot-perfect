@@ -251,7 +251,7 @@ function FocusPage() {
               <button
                 key={id}
                 aria-pressed={id === (f.ticking ? (f.sound ?? "clock") : "off")}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.1rem] text-xs font-semibold text-muted-foreground transition-colors duration-300 aria-pressed:bg-secondary aria-pressed:text-primary"
+                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-[1.1rem] text-xs font-semibold text-muted-foreground transition-colors duration-300 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 onClick={() => {
                   if (id === "off") return settings({ ticking: false });
                   const level = volume || 55;

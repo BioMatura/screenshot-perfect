@@ -20,17 +20,19 @@ function Reviews() {
         <Emoji>🧠</Emoji> Powtórki
       </h1>
       <Card className="space-y-4">
-        <div data-guide="reviews" className="row">
+        <div data-guide="reviews" className="row text-question">
           <Emoji>📅</Emoji>
           <h2>Na dziś · {due.length}</h2>
         </div>
         {due.length ? (
           <>
-            <ul className="space-y-2">
+            <ul className="divide-y">
               {[...new Set(due.map((e) => e.lesson))].map((l) => (
-                <li className="row justify-between" key={l.id}>
+                <li className="row justify-between py-3" key={l.id}>
                   {l.topic}
-                  <b>{due.filter((e) => e.lesson === l).length}</b>
+                  <b className="shrink-0 rounded-lg bg-question/10 text-question px-2 py-1 tabular-nums">
+                    {due.filter((e) => e.lesson === l).length}
+                  </b>
                 </li>
               ))}
             </ul>
@@ -61,7 +63,7 @@ function Reviews() {
         )}
       </Card>
       <Card className="space-y-2">
-        <h2>W kolejnych 7 dniach · {upcomingCount(data, today, 7)}</h2>
+        <h2 className="text-lg">W kolejnych 7 dniach · {upcomingCount(data, today, 7)}</h2>
         <p className="hint">
           Błędy i zadania bez pełnej punktacji wracają od razu. Po poprawnej odpowiedzi odstęp
           rośnie od 1 do 3, 7, 14 i 30 dni. Wcześniejsza nauka nie przesuwa terminu.

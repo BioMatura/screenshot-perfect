@@ -115,7 +115,7 @@ function Requirements() {
   return (
     <div className="stack gap-3">
       <StudyNav />
-      <section className="rounded-3xl bg-secondary p-4 space-y-2">
+      <section className="rounded-2xl border border-review/25 bg-review/10 p-4 space-y-2">
         <div className="row justify-between">
           <h1 className="text-xl">
             <Emoji>🎯</Emoji> Tematy z podręcznika
@@ -181,16 +181,13 @@ function Requirements() {
           }}
         />
       </div>
-      <div
-        data-guide="requirementFilters"
-        className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1"
-      >
+      <div data-guide="requirementFilters" className="switcher grid-cols-3">
         {["Wszystkie", "Do nauki", "Umiem"].map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className="min-h-10 rounded-xl text-sm font-medium aria-pressed:bg-card aria-pressed:shadow-sm"
+            className="text-xs sm:text-sm"
           >
             {f}
           </button>
@@ -281,7 +278,7 @@ function Requirements() {
                             className="flex w-full min-h-12 py-2 gap-2 items-center text-left text-sm font-semibold"
                             onClick={() => choose(show ? "" : id)}
                           >
-                            <span className={done[id] ? "flex-1 text-primary" : "flex-1"}>
+                            <span className={done[id] ? "flex-1 text-complete" : "flex-1"}>
                               {s.title}
                             </span>
                             <ChevronDown size={15} className={show ? "rotate-180" : ""} />
@@ -290,7 +287,7 @@ function Requirements() {
                             to="/biologia/$slug"
                             params={{ slug: slug(s) }}
                             aria-label={"Karta tematu · " + s.title}
-                            className="grid place-items-center size-11 shrink-0 text-primary rounded-xl ml-1 active:bg-secondary"
+                            className="grid place-items-center size-11 shrink-0 text-question rounded-xl ml-1 active:bg-secondary"
                           >
                             <BookOpen size={19} />
                           </Link>
@@ -301,7 +298,7 @@ function Requirements() {
                               <Link
                                 to="/filmy"
                                 search={{ dzial: topic }}
-                                className="plain text-xs rounded-xl bg-secondary px-2"
+                                className="plain text-xs text-film rounded-xl bg-film/10 px-2"
                               >
                                 <PlayCircle size={16} />
                                 {filmCount === 1 ? "Obejrzyj film" : "Filmy (" + filmCount + ")"}
@@ -320,7 +317,7 @@ function Requirements() {
                             ))}
                           </div>
 
-                          <p className="hint pb-2">
+                          <p className="text-review text-sm font-semibold py-2">
                             {checks.length
                               ? "Powiązane wymagania"
                               : "Brak osobnego wymagania na liście."}
@@ -329,7 +326,7 @@ function Requirements() {
                           {checks.map((g) => (
                             <label
                               key={g.id}
-                              className={`flex gap-2 px-2 py-3 items-start min-h-12 cursor-pointer border-t ${done[g.id] ? "bg-secondary/60 text-primary" : ""}`}
+                              className={`flex gap-2 px-2 py-3 items-start min-h-12 cursor-pointer border-t ${done[g.id] ? "bg-complete/10 text-complete" : ""}`}
                             >
                               <input
                                 type="checkbox"

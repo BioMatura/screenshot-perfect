@@ -42,14 +42,19 @@ function Stats() {
       </Card>
       <div className="grid grid-cols-2 gap-3">
         {[
-          ["✅", "Ukończone lekcje", s.lessonsCompleted + " / " + s.lessonsTotal],
-          ["🎯", "Poprawne odpowiedzi", s.accuracy === null ? "—" : s.accuracy + "%"],
-          ["🗂️", "Opanowane fiszki", s.flashMastered + " / " + s.flashTotal],
-          ["🔥", "Seria dni nauki", s.streak],
-        ].map(([symbol, label, val]) => (
-          <div data-guide="stats" key={label} className="rounded-3xl bg-secondary p-4">
+          ["text-complete", "✅", "Ukończone lekcje", s.lessonsCompleted + " / " + s.lessonsTotal],
+          [
+            "text-question",
+            "🎯",
+            "Poprawne odpowiedzi",
+            s.accuracy === null ? "—" : s.accuracy + "%",
+          ],
+          ["text-note", "🗂️", "Opanowane fiszki", s.flashMastered + " / " + s.flashTotal],
+          ["text-review", "🔥", "Seria dni nauki", s.streak],
+        ].map(([color, symbol, label, val]) => (
+          <div data-guide="stats" key={label} className="rounded-2xl border bg-card p-3 sm:p-4">
             <div className="flex items-center justify-between gap-1">
-              <strong className="text-2xl">{val}</strong>
+              <strong className={`text-2xl tabular-nums ${color}`}>{val}</strong>
               <Emoji>{String(symbol)}</Emoji>
             </div>
             <p className="hint">{label}</p>

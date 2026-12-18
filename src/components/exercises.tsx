@@ -37,13 +37,13 @@ function Feedback({ ok, title, children }: { ok: boolean; title?: string; childr
       className={cn(
         "feedback rounded-2xl border p-4",
         ok ? "success" : "retry",
-        ok ? "border-primary/30 bg-secondary" : "border-destructive/30 bg-destructive/10",
+        ok ? "border-complete/40 bg-complete/10" : "border-destructive/30 bg-destructive/10",
       )}
     >
       <p
         className={cn(
           "flex items-center gap-2 font-semibold",
-          ok ? "text-primary" : "text-destructive",
+          ok ? "text-complete" : "text-destructive",
         )}
       >
         {ok ? <Check className="size-5" aria-hidden /> : <X className="size-5" aria-hidden />}
@@ -70,7 +70,7 @@ export function FlashcardView({ item, onDone }: { item: Flashcard; onDone: DoneF
         onClick={() => setFlipped((f) => !f)}
         className={cn(
           "flip-card flex min-h-72 w-full flex-col items-center justify-center gap-4 rounded-3xl border p-6 text-center shadow-soft transition-colors",
-          flipped ? "reveal border-primary/40 bg-secondary" : "border-border bg-card",
+          flipped ? "reveal border-note/40 bg-note/10" : "border-border bg-card",
         )}
       >
         <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
@@ -142,7 +142,7 @@ export function QuizView({ item, onDone }: { item: QuizQuestion; onDone: DoneFn 
               className={cn(
                 "flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 text-left text-base transition-colors",
                 !checked && (picked ? "border-primary bg-secondary" : "border-border bg-card"),
-                checked && right && "score-pop border-primary bg-secondary",
+                checked && right && "score-pop border-complete bg-complete/10",
                 checked && !right && picked && "retry border-destructive bg-destructive/10",
                 checked && !right && !picked && "border-border bg-card opacity-60",
               )}
@@ -274,7 +274,7 @@ export function MatchingView({ item, onDone }: { item: MatchingItem; onDone: Don
         onClick={() => tap(side, i)}
         className={cn(
           "min-h-16 rounded-2xl border px-3 py-2.5 text-left text-base leading-normal transition-colors",
-          done && "score-pop border-primary/40 bg-secondary text-muted-foreground",
+          done && "score-pop border-complete/40 bg-complete/10 text-complete",
           !done && !selected && "border-border bg-card",
           !done && selected && !wrong && "border-primary bg-secondary ring-2 ring-primary/30",
           !done && selected && wrong && "border-destructive bg-destructive/10",
@@ -368,7 +368,7 @@ export function MemoryView({ item, onDone }: { item: MemoryItem; onDone: DoneFn 
                 "flex min-h-28 items-center justify-center rounded-2xl border p-2.5 text-center text-base leading-normal transition-colors",
                 !shown && "border-primary/30 bg-primary text-primary-foreground",
                 shown && !done && "reveal border-primary bg-card",
-                done && "score-pop border-primary/40 bg-secondary text-muted-foreground",
+                done && "score-pop border-complete/40 bg-complete/10 text-complete",
                 shown && c.term && "font-semibold",
               )}
             >

@@ -162,11 +162,11 @@ function Picker({ topic, choose }: { topic: Topic; choose: (t: Topic) => void })
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-4 gap-1 bg-secondary rounded-2xl p-1">
+          <div className="switcher grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
               <button
                 key={n}
-                className="min-h-11 rounded-xl text-sm font-semibold aria-pressed:bg-card aria-pressed:text-primary"
+                className="text-xs sm:text-sm"
                 aria-pressed={grade === n}
                 onClick={() =>
                   setChapter(n === topic.grade ? n * 100 + topic.chapter : n * 100 + 1)

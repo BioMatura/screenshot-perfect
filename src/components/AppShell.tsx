@@ -10,8 +10,8 @@ import { dueEntries, todayStr } from "@/lib/logic";
 import { useAppData } from "@/lib/store";
 
 const itemClass =
-  "flex min-h-12 sm:min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[clamp(0.65rem,3vw,0.8125rem)] font-medium text-muted-foreground transition-colors";
-const activeClass = "bg-secondary text-foreground";
+  "flex min-h-12 sm:min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[clamp(0.65rem,3vw,0.8125rem)] font-medium transition-colors";
+const activeClass = "nav-current";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -82,7 +82,7 @@ function Shell({ children }: { children: ReactNode }) {
       {focus ? null : (
         <nav
           aria-label="Główna nawigacja"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
+          className="text-muted-foreground fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
         >
           <div data-guide="navigation" className="mx-auto flex max-w-2xl gap-0 px-1 py-1.5 sm:py-2">
             <Link
@@ -111,7 +111,7 @@ function Shell({ children }: { children: ReactNode }) {
             <Link to="/skupienie" className={itemClass} activeProps={{ className: activeClass }}>
               <Sprout className="size-5" aria-hidden />
               {active ? (
-                <span className="tabular-nums font-bold text-primary">
+                <span className="tabular-nums font-bold">
                   <span className="sr-only">Skupienie </span>
                   {f.timer.state === "paused" ? "Ⅱ " : ""}
                   {time}

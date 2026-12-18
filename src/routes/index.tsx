@@ -281,7 +281,10 @@ function Home() {
               {show("reviews") &&
                 widget(
                   "reviews",
-                  <Link to="/powtorki" className="summary-stat bg-secondary">
+                  <Link
+                    to="/powtorki"
+                    className="summary-stat bg-question/10 text-question border border-question/25"
+                  >
                     <Emoji>🧠</Emoji>
                     <span>
                       Powtórki<span className="sr-only"> na dziś</span>
@@ -292,7 +295,10 @@ function Home() {
               {show("completed") &&
                 widget(
                   "completed",
-                  <Link to="/postepy" className="summary-stat bg-muted">
+                  <Link
+                    to="/postepy"
+                    className="summary-stat bg-complete/10 text-complete border border-complete/25"
+                  >
                     <Emoji>✅</Emoji>
                     <span>Ukończone</span>
                     <b>
@@ -317,7 +323,7 @@ function Home() {
               "requirements",
               <Link
                 to="/wymagania"
-                className="flex items-center justify-center gap-1.5 rounded-2xl bg-secondary px-1 min-h-12"
+                className="flex items-center justify-center gap-1.5 rounded-2xl bg-review/10 border border-review/25 text-review px-1 min-h-12"
               >
                 <Emoji>🎯</Emoji> Tematy
                 <span className="text-xs tabular-nums">
@@ -330,7 +336,7 @@ function Home() {
               "videos",
               <Link
                 to="/filmy"
-                className="flex items-center justify-center gap-2 rounded-2xl border bg-card min-h-12"
+                className="flex items-center justify-center gap-2 rounded-2xl border border-film/25 bg-film/10 text-film min-h-12"
               >
                 <Emoji>🎬</Emoji>
                 Filmy

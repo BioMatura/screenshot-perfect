@@ -104,14 +104,14 @@ const steps: Step[] = [
     target: "note",
     icon: NotebookPen,
     title: "Zapisz własną notatkę",
-    text: "Ikona notesu otwiera pole pod filmem. Tekst zapisuje się na urządzeniu. Filtr „Notatki” pokaże filmy, przy których coś zapisano.",
+    text: "Wybierz „Dodaj notatkę” pod filmem. Tekst zapisuje się na urządzeniu. Filtr „Notatki” pokaże filmy, przy których coś zapisano.",
   },
   {
     page: "/filmy",
     target: "assistant",
     icon: Sparkles,
     title: "Z filmu do lekcji",
-    text: "„Lekcja” kopiuje polecenie z linkiem do filmu. Wybierz Gemini, ChatGPT lub Claude. Wklej polecenie i wyślij. Pobierz JSON lub skopiuj kod.",
+    text: "„Utwórz lekcję” kopiuje polecenie z linkiem do filmu. Wybierz Gemini, ChatGPT lub Claude. Wklej polecenie i wyślij. Pobierz JSON lub skopiuj kod.",
   },
   {
     page: "/import",

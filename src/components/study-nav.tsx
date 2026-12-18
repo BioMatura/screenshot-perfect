@@ -31,7 +31,7 @@ export function StudyNav() {
     <nav
       data-guide="study"
       aria-label="Materiały do nauki"
-      className="sticky top-0 z-30 bg-background pt-[env(safe-area-inset-top)] -mt-[env(safe-area-inset-top)] py-1 border-b grid grid-cols-[.8fr_1fr_1fr_1.25fr] gap-1"
+      className="sticky top-0 z-30 bg-background pt-[calc(env(safe-area-inset-top)+0.25rem)] -mt-[env(safe-area-inset-top)] py-1 border-b grid grid-cols-[.8fr_1fr_1fr_1.25fr] gap-1"
     >
       <Back compact />
       {tabs.map(({ to, label, Icon }) => {
@@ -41,9 +41,7 @@ export function StudyNav() {
             key={to}
             to={to}
             search={{}}
-            className={
-              "study-tab " + (active ? "bg-secondary text-primary" : "text-muted-foreground")
-            }
+            className={"study-tab " + (active ? "study-current" : "text-muted-foreground")}
             onClick={(e) => {
               if (active && !filtered && !e.metaKey && !e.ctrlKey) {
                 e.preventDefault();
@@ -65,7 +63,7 @@ export function ModuleIcon({ number }: { number: number }) {
   return (
     <span
       aria-hidden
-      className="grid place-items-center rounded-xl size-9 shrink-0 bg-secondary text-xl"
+      className="grid place-items-center rounded-xl size-9 shrink-0 bg-background border text-xl"
     >
       {symbols[number - 1]}
     </span>

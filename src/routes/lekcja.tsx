@@ -101,7 +101,7 @@ function Topic() {
         >
           {!!l.notes.length && (
             <button
-              className="mini-card bg-secondary border-transparent"
+              className="mini-card bg-note/10 border-note/25 text-note"
               onClick={() => setNotes(true)}
             >
               <span className="activity-icon">
@@ -158,7 +158,7 @@ function Topic() {
                 >
                   <Check size={15} strokeWidth={3} />
                 </span>
-                <span className="peer-checked:text-primary">{r.text}</span>
+                <span className="peer-checked:text-complete">{r.text}</span>
               </label>
             ))}
           </div>

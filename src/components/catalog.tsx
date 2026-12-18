@@ -22,24 +22,30 @@ export function LessonLink({ lesson: l }: { lesson: Lesson }) {
   const mastered = l.requirements.filter((r) => data.masteredReqs[itemKey(l.id, r.id)]).length;
   return (
     <Link to="/lekcja" search={{ id: l.id }} className="tile row">
-      <span className="stamp">
+      <span
+        className={
+          data.completed[l.id] ? "stamp text-complete bg-complete/10" : "stamp text-note bg-note/10"
+        }
+      >
         <Icon />
       </span>
-      <div className="grow space-y-1.5">
+      <div className="grow min-w-0 space-y-1.5">
         {title.length > 0 && (
           <div className="text-xs text-muted-foreground leading-snug">{category}</div>
         )}
         <div className="font-semibold leading-snug">{title.join(" • ") || l.topic}</div>
         <div className="flex flex-wrap gap-1.5 text-xs font-medium">
           {count > 0 && (
-            <span className="rounded-lg bg-secondary px-2 py-1">Ćwiczenia: {count}</span>
+            <span className="rounded-lg text-question bg-question/10 px-2 py-1">
+              Ćwiczenia: {count}
+            </span>
           )}
           {l.requirements.length > 0 && (
-            <span className="rounded-lg bg-muted px-2 py-1">
+            <span className="rounded-lg text-review bg-review/10 px-2 py-1">
               Cele: {mastered}/{l.requirements.length}
             </span>
           )}
-          {data.completed[l.id] && <span className="py-1 text-primary">Ukończono</span>}
+          {data.completed[l.id] && <span className="py-1 text-complete">Ukończono</span>}
         </div>
       </div>
       <ChevronRight size={19} />

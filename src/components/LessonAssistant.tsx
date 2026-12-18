@@ -32,7 +32,7 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
   return (
     <>
       <button
-        className="shrink-0 flex min-h-11 items-center justify-center gap-1 px-2 text-xs max-[420px]:flex-col max-[420px]:gap-0.5 max-[420px]:text-[11px] max-[420px]:px-1.5 font-semibold rounded-xl bg-secondary text-primary"
+        className="flex min-h-11 items-center justify-center gap-1.5 text-xs font-semibold text-question rounded-lg active:bg-question/10"
         aria-haspopup="dialog"
         aria-label={"Utwórz lekcję · " + film.title}
         data-guide="assistant"
@@ -42,7 +42,7 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
         }}
       >
         <Sparkles size={15} />
-        Lekcja
+        Utwórz lekcję
       </button>
       {prompt && (
         <Modal
