@@ -108,10 +108,10 @@ const steps: Step[] = [
   },
   {
     page: "/filmy",
-    target: "more",
+    target: "assistant",
     icon: Sparkles,
     title: "Z filmu do lekcji",
-    text: "Rozwiń „Więcej”. Znajdziesz tam wymagania i pytanie. „Utwórz lekcję” kopiuje polecenie z linkiem do filmu. Wybierz Gemini, ChatGPT lub Claude. Wklej polecenie i wyślij. Pobierz JSON lub skopiuj kod.",
+    text: "Dotknij „Utwórz lekcję”, żeby skopiować polecenie z linkiem do filmu. Jeśli nie widzisz przycisku, rozwiń „Więcej”. Wklej polecenie w Gemini, ChatGPT lub Claude i wyślij. Pobierz plik JSON lub skopiuj kod.",
   },
   {
     page: "/import",
@@ -236,7 +236,11 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
   }
   useLayoutEffect(() => {
     if (busy || step.page !== path) return;
-    const target = document.querySelector<HTMLElement>(`[data-guide="${step.target}"]`);
+    const target =
+      step.target === "assistant"
+        ? (document.querySelector<HTMLElement>('[data-guide="film"] [data-guide="assistant"]') ??
+          document.querySelector<HTMLElement>('[data-guide="more"]'))
+        : document.querySelector<HTMLElement>(`[data-guide="${step.target}"]`);
     const panel = card.current!,
       ring = spot.current!,
       screen = dialog.current!;
@@ -262,6 +266,7 @@ export function Guide({ onExit, active }: { onExit: () => void; active: boolean 
           10,
           Math.min(h - panel.offsetHeight - 10, bottomSide ? below : above - panel.offsetHeight),
         ) + "px";
+      ring.hidden = !rect;
       if (rect) {
         Object.assign(ring.style, {
           left: rect.left - 4 + "px",
