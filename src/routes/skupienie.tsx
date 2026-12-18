@@ -29,7 +29,6 @@ import { useClock } from "@/components/FocusClock";
 import { Landscape, Grove } from "@/components/Garden";
 import { Button, Modal, ProgressBar } from "@/components/ui-kit";
 import { pageHead } from "@/lib/head";
-import { textbook, byNumber } from "@/lib/textbook";
 import { plants } from "@/lib/focus";
 import { todayStr } from "@/lib/logic";
 
@@ -87,7 +86,7 @@ function FocusPage() {
 
   const start = () => {
     setConfirm(false);
-    if (!active) settings({ plant, minutes });
+    if (!active) settings({ plant, minutes, topic: undefined });
     act(running ? "pause" : "start");
   };
   return (
@@ -210,27 +209,6 @@ function FocusPage() {
                 </button>
               </div>
             </>
-          )}
-          {!active && !finished ? (
-            <select
-              aria-label="Temat sesji"
-              className="field text-sm py-2 truncate"
-              value={f.topic ?? ""}
-              onChange={(e) => settings({ topic: Number(e.target.value) || undefined })}
-            >
-              <option value="">Bez tematu · wybierz temat sesji</option>
-              {textbook.map((g) => (
-                <optgroup key={g.number} label={g.label + " · " + g.title}>
-                  {g.topics.map((t) => (
-                    <option key={t.num} value={t.num}>
-                      {t.title}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          ) : (
-            f.topic && <p className="text-sm text-center">{byNumber.get(f.topic)?.title}</p>
           )}
           <div className="flex gap-2">
             {finished ? (

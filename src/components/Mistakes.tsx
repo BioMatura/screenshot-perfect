@@ -1,6 +1,3 @@
-import { PaperVisual } from "./PaperVisual";
-import { questions } from "@/lib/paper";
-import { savePaper } from "@/lib/store";
 import { useState } from "react";
 import { reviewable, itemKey } from "@/lib/logic";
 import { useAppData } from "@/lib/store";
@@ -30,10 +27,6 @@ function content(e: Entry) {
 export function Mistakes() {
   const { data } = useAppData();
   const [fixed, setFixed] = useState(false);
-  const paper = data.paper?.phase === "result" ? data.paper : undefined;
-  const reviewed = paper?.reviewed ?? [];
-  const missing = questions.map((_, i) => i).filter((i) => paper && paper.scores[i]! < 2);
-  const paperRows = missing.filter((i) => reviewed.includes(i) === fixed);
   const all = reviewable(data).filter(({ p }) => p.attempts > p.correct);
   const rows = all
     .filter(({ p }) => (fixed ? p.last === "ok" : p.last === "bad"))
@@ -41,10 +34,7 @@ export function Mistakes() {
   return (
     <details className="rounded-2xl border bg-card px-4">
       <summary className="font-semibold py-4">
-        Zeszyt błędów ·{" "}
-        {all.filter((x) => x.p.last === "bad").length +
-          missing.filter((i) => !reviewed.includes(i)).length}{" "}
-        do poprawy
+        Zeszyt błędów · {all.filter((x) => x.p.last === "bad").length} do poprawy
       </summary>
       <div className="switcher grid-cols-2 text-sm mb-3">
         {["Do poprawy", "Poprawione"].map((x, i) => (
@@ -53,7 +43,7 @@ export function Mistakes() {
           </button>
         ))}
       </div>
-      {!rows.length && !paperRows.length && (
+      {!rows.length && (
         <p className="hint pb-4">
           {fixed
             ? "Tutaj wrócą zadania poprawione po błędzie."
@@ -77,36 +67,6 @@ export function Mistakes() {
           </details>
         );
       })}
-      {paper &&
-        paperRows.map((i) => {
-          const [group, q, a, b] = questions[i]!;
-          return (
-            <details key={i} className="border-t py-3 text-sm">
-              <summary>
-                Arkusz · {i + 1}. {group} · {paper.scores[i]}/2 pkt
-              </summary>
-              <PaperVisual index={i} />
-              <p className="my-3">{q}</p>
-              <p className="whitespace-pre-wrap break-words mb-3">
-                {paper.answers[i] || "Brak odpowiedzi"}
-              </p>
-              <p className="bg-secondary p-3 rounded-xl">
-                {a} {b}
-              </p>
-              <button
-                className="plain"
-                onClick={() =>
-                  savePaper({
-                    ...paper,
-                    reviewed: fixed ? reviewed.filter((n) => n !== i) : [...reviewed, i],
-                  })
-                }
-              >
-                {fixed ? "Przywróć do poprawy" : "Oznacz jako poprawione"}
-              </button>
-            </details>
-          );
-        })}
     </details>
   );
 }
