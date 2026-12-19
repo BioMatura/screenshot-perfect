@@ -47,7 +47,7 @@ export const DEMO_FILE: ImportFile = {
         },
         {
           heading: "Transport bierny i aktywny",
-          body: "Transport bierny zachodzi zgodnie z gradientem stężeń i nie wymaga nakładu energii. Transport aktywny zachodzi wbrew gradientowi stężeń i wymaga energii, najczęściej z ATP.",
+          body: "Porównaj ruch cząsteczek obojętnych.\nTransport bierny | Transport aktywny\nZgodnie z gradientem stężeń | Wbrew gradientowi stężeń\nBez nakładu energii | Potrzebna energia, np. z ATP",
           examples: [
             "Dyfuzja prosta: tlen i dwutlenek węgla.",
             "Dyfuzja ułatwiona: glukoza przez białka nośnikowe, jony przez kanały jonowe.",
@@ -89,7 +89,7 @@ export const DEMO_FILE: ImportFile = {
           id: "f2",
           requirementId: "w3",
           front: "Czym jest roztwór hipotoniczny?",
-          back: "To roztwór o niższym stężeniu substancji osmotycznie czynnych niż wnętrze komórki – woda napływa do komórki.",
+          back: "Na zewnątrz stężenie substancji osmotycznie czynnych jest **niższe** niż w komórce.\nWyższy potencjał wody na zewnątrz → Napływ wody do komórki",
         },
         {
           id: "f3",
@@ -292,6 +292,13 @@ export const FORMAT_DOC = [
   "## Notatki (`notes`)",
   "",
   "Każda sekcja: `heading` (wymagane), `body` (tekst), `definitions` (lista `{ term, definition }`), `examples` (lista tekstów), `keyPoints` (lista tekstów – najważniejsze informacje do matury).",
+  "",
+  "### Opcjonalne formatowanie w notatkach, fiszkach i wyjaśnieniach",
+  "",
+  "- Wyróżnij pojęcie przez `**pojęcie**`. Nie używaj HTML.",
+  "- Schemat w osobnym wierszu, np. `DNA → mRNA → białko`. Używaj krótkich etapów.",
+  "- Lista kroków w osobnych wierszach zaczynających się od `1. `, `2. ` lub `- `.",
+  "- Porównanie w dwóch kolumnach, np. `Mitoza | Mejoza\\nJeden podział | Dwa podziały`. Zachowaj spacje wokół pionowej kreski. W JSON zapisuj nowy wiersz jako `\\n`.",
   "",
   "## Ćwiczenia",
   "",

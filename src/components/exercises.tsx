@@ -1,3 +1,5 @@
+import { StudyText } from "./StudyText";
+import { StudyDrawing } from "./StudyDrawing";
 import { useSwipe } from "@/hooks/useSwipe";
 // Uniwersalne widoki ćwiczeń. Każdy dostaje dane z importu i raz wywołuje onDone z wynikiem.
 import { ArrowLeft, ArrowRight, ArrowDown, ArrowUp, Check, Leaf, X } from "lucide-react";
@@ -78,9 +80,10 @@ export function FlashcardView({ item, onDone }: { item: Flashcard; onDone: DoneF
         </span>
         <span
           key={flipped ? "b" : "f"}
-          className="text-lg font-medium leading-relaxed animate-in fade-in zoom-in-95"
+          className="grid gap-3 w-full min-w-0 text-lg font-medium leading-relaxed animate-in fade-in zoom-in-95"
         >
-          {flipped ? item.back : item.front}
+          {flipped && <StudyDrawing title={item.front} />}
+          <StudyText text={flipped ? item.back : item.front} />
         </span>
         {flipped ? (
           <span className="text-xs text-muted-foreground [@media(hover:hover)]:hidden">
@@ -170,7 +173,7 @@ export function QuizView({ item, onDone }: { item: QuizQuestion; onDone: DoneFn 
       </div>
       {checked ? (
         <Feedback ok={ok}>
-          <p>{item.explanation}</p>
+          <StudyText text={item.explanation} />
         </Feedback>
       ) : (
         <Button
@@ -211,7 +214,7 @@ export function TrueFalseView({ item, onDone }: { item: TrueFalseItem; onDone: D
           <p className="font-medium">
             To stwierdzenie jest {item.answer ? "prawdziwe" : "fałszywe"}.
           </p>
-          <p>{item.explanation}</p>
+          <StudyText text={item.explanation} />
         </Feedback>
       )}
     </div>
@@ -306,7 +309,7 @@ export function MatchingView({ item, onDone }: { item: MatchingItem; onDone: Don
             mistakes === 0 ? "Wszystko dopasowane bez pomyłek!" : `Dopasowane, pomyłki: ${mistakes}`
           }
         >
-          {item.explanation ? <p>{item.explanation}</p> : null}
+          {item.explanation ? <StudyText text={item.explanation} /> : null}
         </Feedback>
       ) : null}
     </div>
@@ -478,7 +481,7 @@ export function OrderingView({ item, onDone }: { item: OrderingItem; onDone: Don
               </ol>
             </>
           )}
-          <p>{item.explanation}</p>
+          <StudyText text={item.explanation} />
         </Feedback>
       ) : (
         <Button
@@ -532,7 +535,7 @@ export function ExamView({ item, onDone }: { item: ExamTask; onDone: DoneFn }) {
             </div>
             <div>
               <p className="font-semibold">Wyjaśnienie</p>
-              <p className="mt-1 whitespace-pre-line">{item.explanation}</p>
+              <StudyText text={item.explanation} />
             </div>
           </div>
           <div>

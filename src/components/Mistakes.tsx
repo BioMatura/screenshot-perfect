@@ -1,9 +1,11 @@
+import { StudyText } from "./StudyText";
+import { StudyDrawing } from "./StudyDrawing";
 import { useState } from "react";
 import { reviewable, itemKey } from "@/lib/logic";
 import { useAppData } from "@/lib/store";
 import { EXERCISE_LABELS, type Entry } from "@/lib/types";
 
-function content(e: Entry) {
+function content(e: Entry): [string, string] {
   switch (e.type) {
     case "flashcards":
       return [e.item.front, e.item.back];
@@ -58,12 +60,17 @@ export function Mistakes() {
               <span className="text-xs text-muted-foreground">
                 {EXERCISE_LABELS[e.type]} · {e.lesson.topic}
               </span>
-              <strong className="block my-1">{q}</strong>
+              <strong className="block my-1">
+                <StudyText text={q} />
+              </strong>
               <span className="text-xs">
                 Błędy: {p.attempts - p.correct} · Ostatnia próba: {p.lastAt}
               </span>
             </summary>
-            <p className="whitespace-pre-line mt-2 rounded-xl bg-secondary p-3">{a}</p>
+            <div className="mt-2 rounded-xl bg-secondary p-3 space-y-2">
+              {e.type === "flashcards" && <StudyDrawing title={e.item.front} />}
+              <StudyText text={a} />
+            </div>
           </details>
         );
       })}
