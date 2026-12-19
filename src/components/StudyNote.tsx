@@ -6,7 +6,7 @@ import type { NoteSection } from "@/lib/types";
 export function StudyNote({ note }: { note: NoteSection }) {
   const parts = note.heading.match(/^(\d{1,2}:\d{2}.*?)\s+·\s+(.+)$/);
   return (
-    <article className="study-note space-y-3 [overflow-wrap:anywhere] overflow-y-auto overscroll-contain max-h-[56dvh] leading-[1.7]">
+    <article className="study-note -mr-4 pr-4 [scrollbar-width:thin] space-y-3 [overflow-wrap:anywhere] overflow-y-auto overscroll-contain max-h-[56dvh] leading-[1.7]">
       <header className="space-y-2">
         {parts && (
           <div className="flex items-center gap-1.5 text-primary text-xs font-semibold">
