@@ -1,3 +1,4 @@
+import { ChatTips } from "./StudyTips";
 import gemini from "@/assets/chat/gemini-color.svg";
 import chatGPT from "@/assets/chat/openai.svg";
 import claude from "@/assets/chat/claude-color.svg";
@@ -85,7 +86,7 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
             />
           </Reveal>
           <p className="text-sm">
-            1. Wklej polecenie do czatu i wyślij. Jeśli czat poprosi, dodaj transkrypcję filmu.
+            1. Wklej polecenie i wyślij. Z samym linkiem do YouTube zacznij od Gemini.
           </p>
           <div className="grid grid-cols-3 gap-1.5">
             {(
@@ -115,6 +116,7 @@ export function LessonAssistant({ film, topic }: { film: Film; topic: number }) 
               </a>
             ))}
           </div>
+          <ChatTips />
           <p className="text-sm">2. Pobierz JSON lub skopiuj kod z czatu, potem wróć tutaj.</p>
           <Link className={buttonClass("outline", "md")} to="/import">
             <FileInput size={17} />

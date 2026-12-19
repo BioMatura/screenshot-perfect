@@ -111,7 +111,7 @@ const steps: Step[] = [
     target: "assistant",
     icon: Sparkles,
     title: "Z filmu do lekcji",
-    text: "Dotknij „Utwórz lekcję”, żeby skopiować polecenie z linkiem do filmu. Jeśli nie widzisz przycisku, rozwiń „Więcej”. Wklej polecenie w Gemini, ChatGPT lub Claude i wyślij. Pobierz plik JSON lub skopiuj kod.",
+    text: "Dotknij „Utwórz lekcję”, żeby skopiować polecenie z linkiem do filmu. Jeśli nie widzisz przycisku, rozwiń „Więcej”. Z samym linkiem zacznij od Gemini. Jeśli czat nie widzi filmu, dołącz transkrypcję. Pobierz plik JSON lub skopiuj kod.",
   },
   {
     page: "/import",
@@ -132,7 +132,7 @@ const steps: Step[] = [
     target: "study",
     icon: BookOpen,
     title: "Przejdź do ćwiczeń",
-    text: "Górny pasek łączy lekcje, filmy i wymagania. W „Lekcjach” wyszukaj temat i otwórz go, żeby przejść do notatek, fiszek lub quizu.",
+    text: "Otwórz lekcję i spróbuj odpowiedzieć na fiszki z pamięci. Potem zrób quiz. Plan sesji znajdziesz pod „Jak się uczyć?” obok nagłówka lekcji.",
   },
   {
     page: "/skupienie",

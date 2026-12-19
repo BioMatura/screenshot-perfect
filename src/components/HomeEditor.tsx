@@ -1,3 +1,4 @@
+import { StudyTips, studyIntro } from "./StudyTips";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   PanelsTopLeft,
@@ -224,6 +225,7 @@ export function useHomeSetup({
   const heading = useRef<HTMLDivElement>(null);
   const step = page ?? -1;
   const group = homeGroups[step];
+  const tips = step === -2;
   const last = step === homeGroups.length - 1;
   function open(first: number) {
     setDraft(hidden);
@@ -261,11 +263,13 @@ export function useHomeSetup({
           if (!document.querySelector("dialog.guide[open]"))
             trigger.current?.focus({ preventScroll: true });
         }}
-        title={group ? group[0] : "Poznaj Biolcę"}
+        title={tips ? "Jak się uczyć?" : group ? group[0] : "Poznaj Biolcę"}
         description={
-          group
-            ? "Zaznacz widżety, które chcesz mieć na ekranie startowym."
-            : "Wybierz, od czego chcesz zacząć."
+          tips
+            ? studyIntro
+            : group
+              ? "Zaznacz widżety, które chcesz mieć na ekranie startowym."
+              : "Wybierz, od czego chcesz zacząć."
         }
       >
         <div ref={heading} tabIndex={-1} className="outline-none empty:hidden" aria-live="polite">
@@ -290,7 +294,14 @@ export function useHomeSetup({
             </>
           ) : null}
         </div>
-        {group ? (
+        {tips ? (
+          <>
+            <StudyTips />
+            <button className={button + " bg-secondary"} onClick={() => setPage(-1)}>
+              Wróć do poradnika
+            </button>
+          </>
+        ) : group ? (
           <>
             <div key={step} className="grid gap-2 widget-step">
               {group[1].map(([id, title, copy]) => {
@@ -349,6 +360,18 @@ export function useHomeSetup({
           </>
         ) : (
           <>
+            <button
+              className="flex gap-3 items-center rounded-2xl border p-4 text-left"
+              onClick={() => setPage(-2)}
+            >
+              <BookOpen className="shrink-0 text-primary" />
+              <span>
+                <strong>Jak się uczyć?</strong>
+                <span className="block text-sm mt-1">
+                  Od filmu do powtórek. Wybór czatu i plan na 25 minut.
+                </span>
+              </span>
+            </button>
             <button
               className="flex gap-3 items-center rounded-2xl p-4 bg-secondary text-left"
               onClick={() => setPage(0)}

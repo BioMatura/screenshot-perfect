@@ -1,3 +1,4 @@
+import { StudyHelp } from "@/components/StudyTips";
 import { Emoji } from "@/components/Emoji";
 import { Search } from "lucide-react";
 import { StudyNav } from "@/components/study-nav";
@@ -23,9 +24,12 @@ function Lessons() {
   return (
     <div className="stack">
       <StudyNav />
-      <h1>
-        <Emoji>📚</Emoji> Lekcje
-      </h1>
+      <div className="row justify-between flex-wrap">
+        <h1>
+          <Emoji>📚</Emoji> Lekcje
+        </h1>
+        <StudyHelp />
+      </div>
       <div className="relative">
         <Search
           size={17}
